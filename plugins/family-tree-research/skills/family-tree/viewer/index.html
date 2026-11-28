@@ -913,7 +913,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.94",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.95",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -3219,11 +3219,13 @@ function liveInit(){const c=D&&D.live;if(!c||!c.versie||!/^https?:$/.test(locati
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveTick()});liveTick()}
 async function liveTick(){clearTimeout(LIVE.timer);if(!LIVE.on)return;
   if(!document.hidden){try{const r=await fetch(LIVE.url+(LIVE.url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
-      LIVE.fails=0;await liveVersion(await r.json())}
+      LIVE.fails=0;const hd=Date.parse(r.headers.get("date")||"");await liveVersion(await r.json(),isNaN(hd)?null:hd/1000)}
     catch(e){LIVE.fails++;if(LIVE.n==null&&LIVE.fails>=5){LIVE.on=false;return}}} /* never answered: no live site here, stop quietly */
   LIVE.timer=setTimeout(liveTick,LIVE.every*1000*Math.min(6,1+LIVE.fails))}
-async function liveVersion(v){LIVE.v=v;const s=v.sessie||{};
-  LIVE.active=!!(s.laatst&&v.nu&&v.nu-s.laatst<LIVE_CFG.STALE_MIN*60);
+/* "now" = the server's clock at this answer (the Date header): a hosted version.json is a stored file whose `nu` is the
+   moment it was uploaded, so research would never end on screen. Its `nu` only when there is no header. */
+async function liveVersion(v,srvNow){LIVE.v=v;const s=v.sessie||{},now=srvNow||v.nu;
+  LIVE.active=!!(s.laatst&&now&&now-s.laatst<LIVE_CFG.STALE_MIN*60);
   LIVE.nieuw=new Set((v.nieuw||[]).map(String));LIVE.focusRaw=v.focus||null;
   if(LIVE.n==null)LIVE.n=v.n;
   else if(v.n!==LIVE.n&&!LIVE.busy){LIVE.busy=true;

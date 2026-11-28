@@ -286,7 +286,7 @@ For a site where data.json changes while research goes on (the Workshop's `/view
 | Field | Meaning |
 |---|---|
 | `n` | Goes up with every new data.json. A different `n` → the viewer fetches data.json and swaps it in. |
-| `nu` | The server's time (seconds since 1970), so the viewer never depends on the reader's clock. |
+| `nu` | The server's time when the file was written (seconds since 1970). The viewer prefers the answer's `Date` header (the server's clock now), because a hosted version.json is a stored file; `nu` is only the fallback. Either way the reader's own clock never counts. |
 | `sessie` | `start` and `laatst` (last sign of research). Research is "going on now" while `nu − laatst` is under 30 minutes (`LIVE_CFG.STALE_MIN`): the viewer then shows a live bar at the top. |
 | `focus` | Who research is about now: a GEDCOM id (or a name). Marked in every view (a pulsing ring or moving dashes, and a ⌕ badge in Family, Line, List, Cosmos and Timeline). Only while research is going on. |
 | `nieuw` | Ids of people the research added and that are not published yet (empty right after a full publish): "just found" (a dashed rim, a sheen that keeps sweeping over them and a "✦ just found" label; on their card and in Story: "Just found… Photos and a story will follow later."). |
