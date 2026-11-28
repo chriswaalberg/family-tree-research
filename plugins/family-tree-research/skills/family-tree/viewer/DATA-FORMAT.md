@@ -289,9 +289,9 @@ For a site where data.json changes while research goes on (the Workshop's `/view
 | `nu` | The server's time (seconds since 1970), so the viewer never depends on the reader's clock. |
 | `sessie` | `start` and `laatst` (last sign of research). Research is "going on now" while `nu − laatst` is under 30 minutes (`LIVE_CFG.STALE_MIN`): the viewer then shows a live bar at the top. |
 | `focus` | Who research is about now: a GEDCOM id (or a name). Marked in every view (a pulsing ring or moving dashes, and a ⌕ badge in Family, Line, List, Cosmos and Timeline). Only while research is going on. |
-| `nieuw` | Ids of people added in this session: "just found" (a dashed rim, a sheen that keeps sweeping over them and a "✦ just found" label; on their card and in Story: "Just found… Photos and a story will follow later."). |
+| `nieuw` | Ids of people the research added and that are not published yet (empty right after a full publish): "just found" (a dashed rim, a sheen that keeps sweeping over them and a "✦ just found" label; on their card and in Story: "Just found… Photos and a story will follow later."). |
 
-People are matched by `id`, never by their place in `personen` (places change when people are added or removed). Someone added in the last 14 days (`toegevoegd`) without a story or photo keeps the dashed rim, a slower sheen, a "✦ new" label and "New in the family tree since …" after the session. Live has no colour of its own: gold means adoption.
+People are matched by `id`, never by their place in `personen` (places change when people are added or removed). Only people in `nieuw`, and only while research is going on, are marked: once published or once the session is over they are simply part of the tree. Live has no colour of its own: gold means adoption.
 
 Put only confirmed finds in data.json: a site with `live` shows every change to whoever has it open.
 

@@ -118,6 +118,16 @@ You don't have to remember it: while the Workshop runs, a plugin hook does it fo
 
 `http://127.0.0.1:<port>/viewer/` is the normal viewer with live switched on: every new data.json comes in while it is open (new people spring in with sparks, a note says who), the live bar names who you `focus` on, and people added this session are marked "just found". Handy to show the user the tree itself growing, not only the night sky. Rebuild per find, as above.
 
+## A live website: `live-update.json`
+
+A tree whose website is live (see viewer.md, "Live") can let the Workshop update it by itself. Put `live-update.json` next to the settings file:
+
+```json
+{"data": "bash data/scripts/live_bijwerken.sh", "focus": "bash data/scripts/live_bijwerken.sh --alleen-versie"}
+```
+
+`data` runs a few seconds after every new data.json (so after every confirmed find you rebuild), `focus` after every `live.py focus`. One run at a time; a burst of changes is one run; what the command itself rebuilds doesn't count as a new find. The log shows "Live site: Site updated (12 s)" or why it failed. The commands are the tree's own (the plugin doesn't know where the site lives); they get `FTR_TREE` and `FTR_LIVE` (data/focus). Only confirmed finds belong in data.json: whatever is rebuilt goes online. After a full publish nobody on the site is marked "just found" any more.
+
 ## On a phone
 
 Always available: the Workshop also listens on the Wi-Fi. The user taps the **phone button** at the top of the Workshop on the computer; it shows a QR code to point the phone's camera at (no typing; the address is worked out on every tap, so it follows the laptop to another network). Mention it once when you open the Workshop: "Tap the phone button to watch on your phone." The first time, macOS may ask whether Python may accept incoming connections: the user clicks Allow, or the phone can't connect. `--local` (on `launch` or `serve`) keeps it to this computer, only when the user asks for that.

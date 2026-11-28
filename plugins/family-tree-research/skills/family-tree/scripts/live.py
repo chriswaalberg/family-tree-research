@@ -248,6 +248,24 @@ def warn_closed(where=None):  # the old name, kept for scripts that call it
 LAST = {}  # what the last emit() learned: {"state", "port", "viewers", "visible", ...}
 
 
+def live_hooks(root):
+    """The tree's live site commands, from live-update.json (Dutch: live-bijwerken.json) in the tree's folder:
+    {"data": "<command after a new data.json>", "focus": "<command after a new focus>"} (Dutch keys gegevens/versie;
+    a plain string = data only). Read every time, so an edit counts at once. No file: {}."""
+    for n in LIVE_FILES:
+        try:
+            with open(os.path.join(root or "", n), encoding="utf-8") as fh:
+                c = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if isinstance(c, str):
+            c = {"data": c}
+        if not isinstance(c, dict):
+            return {}
+        return {k: str(v) for k, v in (("data", c.get("data") or c.get("gegevens")), ("focus", c.get("focus") or c.get("versie"))) if v}
+    return {}
+
+
 def emit(kind, _where=None, _warn=True, **fields):
     """Send one event to the Workshop of this tree. Silent and fast when none is running or none belongs here.
     Inside a tree's folder it says on stderr (now and then) when the Workshop isn't running or nobody sees it.
@@ -376,6 +394,9 @@ class Hub:
         # live viewer (/viewer/ and /version.json): when research last happened, who it is about, who is new this session
         self.work, self.focus, self.data_n = None, None, 0
         self.ids0, self.ids, self.vdata = None, set(), None
+        # the tree's own live site (live-update.json): one run at a time, its own rebuild doesn't count as a find
+        self.live_root, self.live_data, self.live_busy, self.live_sig = None, None, False, None
+        self.live_pending, self.live_timers = set(), {}
 
     # ---- who sees it (the three states, see BEAT_FRESH / VIEWER_TTL)
     def _viewer(self, vid, local):
@@ -478,6 +499,7 @@ class Hub:
                 self.work = self.last
         if ev.get("kind") == "focus":
             self.focus = str(ev.get("person") or "").strip() or None
+            self.live_schedule("focus")
         if ev.get("kind") == "stop":  # live.py progress --stop, a helper that ended, a new session
             if ev.get("grey"):
                 self.drop_grey()
@@ -533,6 +555,60 @@ class Hub:
                 "sessie": {"start": round(self.start), "laatst": round(self.work) if self.work else None},
                 "nieuw": sorted(self.ids - self.ids0) if self.ids0 is not None else []}
 
+    # ---- the tree's live site: run live-update.json's command after a new data.json or a new focus
+    def live_schedule(self, kind):
+        if kind not in live_hooks(self.live_root):
+            return
+        with self.lock:
+            if self.live_busy:
+                self.live_pending.add(kind)
+                return
+            old = self.live_timers.get(kind)
+            if old:
+                old.cancel()  # more changes in a row: one run, LIVE_WAIT after the last
+            t = threading.Timer(LIVE_WAIT[kind], self.live_run, args=(kind,))
+            t.daemon = True
+            self.live_timers[kind] = t
+            t.start()
+
+    def live_run(self, kind):
+        cmd = live_hooks(self.live_root).get(kind)
+        if not cmd:
+            return
+        with self.lock:
+            if self.live_busy:
+                self.live_pending.add(kind)
+                return
+            self.live_busy = True
+            self.live_timers.pop(kind, None)
+            if kind == "data":
+                self.live_pending.discard("focus")  # the data run sends the focus along
+        ok, why, t0 = False, "", time.time()
+        try:
+            r = subprocess.run(cmd, shell=True, cwd=self.live_root or None, capture_output=True, text=True, timeout=LIVE_TIMEOUT,
+                               env=dict(os.environ, FTR_TREE=self.live_root or "", FTR_LIVE=kind))
+            ok = r.returncode == 0
+            lines = [x for x in ((r.stderr if not ok else r.stdout) or "").splitlines() if x.strip()]
+            why = lines[-1].strip()[:160] if lines else f"exit {r.returncode}"
+        except Exception as e:  # a site that can't be reached must never stop the Workshop
+            why = str(e)[:160]
+        finally:
+            try:
+                st = os.stat(self.live_data)
+                sig = (st.st_mtime_ns, st.st_size)
+            except (OSError, TypeError):
+                sig = None
+            with self.lock:
+                self.live_busy, self.live_sig = False, sig  # what the run itself rebuilt is not a new find
+                nxt = "data" if "data" in self.live_pending else ("focus" if "focus" in self.live_pending else None)
+                self.live_pending.clear()
+        secs = round(time.time() - t0)
+        self.send({"kind": "note", "t": round(time.time(), 2), "who": "Live site",
+                   "text": (("Site updated" if kind == "data" else "Focus put on the site") + f" ({secs} s)") if ok
+                   else f"Updating the site failed: {why}"}, use=False)
+        if nxt:
+            self.live_schedule(nxt)
+
     def join(self):
         q = queue.Queue()
         with self.lock:
@@ -550,6 +626,9 @@ MAX_VERSIONS, MAX_TIMELINE = 600, 60000  # ~150 kB per version of a 1,200-person
 TASK_QUIET = 30 * 60         # a bar without a new step this long turns grey: "stopped at 53 / 80"
 TASK_QUIET_GONE = 3 * 3600   # ...and leaves the list this long after its last step (the log keeps one line)
 TASK_STOPPED_GONE = 10 * 60  # a bar stopped on purpose (progress --stop, its helper ended) stays grey this long
+LIVE_FILES = ("live-update.json", "live-bijwerken.json")  # next to the settings file: the tree's own live site
+LIVE_WAIT = {"data": 4, "focus": 2}  # seconds after the last change before the site command runs (a burst = one run)
+LIVE_TIMEOUT = 600  # seconds a site command may take
 LIVE_EVERY = 3  # seconds between the live viewer's checks of /version.json here (the public site checks less often)
 IDLE_STOP = 6 * 3600  # a Workshop nobody has open and nobody sends anything to stops itself after this long
 KEEPER_CHECK = 3  # seconds between the keeper's checks that its Workshop still answers
@@ -584,6 +663,8 @@ def watch(path, hub, stop):
                 n = hub.add_version(raw)
                 try:
                     hub.live_seen(new)
+                    if last is not None and not hub.live_busy and sig != hub.live_sig:
+                        hub.live_schedule("data")  # a confirmed find was built: the tree's live site follows
                 except Exception:  # the live viewer must never stop the Workshop
                     pass
                 if last is not None:
@@ -900,6 +981,7 @@ def serve_here(a):
     if running_for(data):
         return
     hub = Hub()
+    hub.live_root, hub.live_data = root, data
     cfg = {"data": data, "media": media, "local": a.local, "token": secrets.token_urlsafe(9) if a.local else tree_key(data)}
     srv = None
     for port in ([a.port] if a.exact else range(a.port, a.port + 40)):  # another tree may have the first port

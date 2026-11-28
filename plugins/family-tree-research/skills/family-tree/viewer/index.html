@@ -902,7 +902,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.92",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.93",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2964,13 +2964,12 @@ function swRelang(){if(!SW)return;const g=SW.g,c=SW.c;swBuild();SW.g=Math.min(g,
    n changed → fetch data.json and swap it in (liveSwap). People are matched by their id (P[i].id), never by their place
    in the list: the place changes when people are added or removed. Swapping waits while someone reads (Story, Cards,
    an open card or dialog); then a quiet note says there is news, a tap brings it in.
-   sessie.laatst within LIVE_CFG.STALE_MIN of nu = research is going on now: the live bar, "just found" (dashed, a soft
-   pulse) for `nieuw`, the ⌕ mark for `focus`. Recently added people without a story or photo stay marked as work in
-   progress (dashed, no pulse) for NEW_DAYS. Every view tags a person's element with data-pid (liveTag); liveDecor sets
+   sessie.laatst within LIVE_CFG.STALE_MIN of nu = research is going on now: the live bar, "just found" for `nieuw`
+   (people the research added that are not published yet), the ⌕ mark for `focus`. Nothing else is marked: once
+   published (nieuw empty) or once the session is over, they are simply part of the tree. Every view tags a person's element with data-pid (liveTag); liveDecor sets
    the classes after every render, so the views themselves know nothing about live. */
 const LIVE_CFG={
   STALE_MIN:30,   /* minutes without a sign of research before the live bar and the pulse go away */
-  NEW_DAYS:14,    /* days a newly added person without story or photo keeps the "work in progress" look */
   POP_MS:1600,    /* how long the arrival animation of a new person runs */
   TOAST_MS:9000,  /* how long the note about new people stays */
   NAMES:2,        /* names in the note before "and n others" */
@@ -3167,17 +3166,13 @@ function liveFocus(){const f=LIVE.focusRaw;if(!f||!LIVE.active)return -1;let i=i
   const q=NORM(f).trim();i=P.findIndex(p=>NORM(p.n)===q);if(i<0)i=P.findIndex(p=>NORM(p.n).startsWith(q));return i}
 
 /* ---- the marks: after every render and every check */
-function liveWip(p){if(!p||(p.verhaal&&p.verhaal.length)||(p.media&&p.media.length))return "";
-  const a=p.toegevoegd,m=a&&/^(\d{4})-(\d{2})-(\d{2})/.exec(a[0]||"");if(!m)return "";
-  const t=new Date(+m[1],+m[2]-1,+m[3]);return (Date.now()-t)/864e5<=LIVE_CFG.NEW_DAYS?`${+m[3]} ${VH_MN[LANG][+m[2]-1]} ${m[1]}`:""}
-function liveNoteHtml(p){if(!LIVE.on||!p)return"";const id=String(p.id),now=LIVE.active&&LIVE.nieuw.has(id),bare=!(p.verhaal&&p.verhaal.length)&&!(p.media&&p.media.length),d=now?"":liveWip(p);
-  if(!now&&!d)return"";
-  return `<div class="lv-note${now?" now":""}"><span class="lv-dot" aria-hidden="true"></span><div>${now?_t("lv_found"):_t("lv_wip",{d})}${bare?" "+_t("lv_later"):""}</div></div>`}
+function liveNoteHtml(p){if(!LIVE.on||!p||!LIVE.active||!LIVE.nieuw.has(String(p.id)))return"";const bare=!(p.verhaal&&p.verhaal.length)&&!(p.media&&p.media.length);
+  return `<div class="lv-note now"><span class="lv-dot" aria-hidden="true"></span><div>${_t("lv_found")}${bare?" "+_t("lv_later"):""}</div></div>`}
 function liveDecor(){if(!LIVE.on)return;
   const fi=liveFocus(),fid=idOf(fi);LIVE.focus=fi;
   document.querySelectorAll(".lv-mag,.lv-shim,.lv-tag").forEach(e=>e.remove());
   document.querySelectorAll("#stage [data-pid]").forEach(el=>{const id=el.getAttribute("data-pid"),p=P[ixOf(id)],
-      now=LIVE.active&&LIVE.nieuw.has(id),wip=!now&&!!liveWip(p);
+      now=LIVE.active&&LIVE.nieuw.has(id),wip=false; /* only what the research is working on now; published = part of the tree */
     el.classList.toggle("lv-new",now);el.classList.toggle("lv-wip",wip);el.classList.toggle("lv-focus",id===fid);
     if(LIVE.pop.has(id))el.classList.add("lv-pop");else if(LIVE.chg.has(id))el.classList.add("lv-chg");
     if(el instanceof SVGElement&&(now||wip||id===fid)&&el.tagName!=="g"&&el.parentNode)el.parentNode.appendChild(el);
