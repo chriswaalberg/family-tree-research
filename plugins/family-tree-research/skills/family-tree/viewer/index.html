@@ -437,8 +437,8 @@ main{padding-top:6px}
 .vh-card{position:relative;z-index:1;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--lc,var(--gold));border-radius:14px;box-shadow:var(--shadow-card);padding:16px 20px 18px}
 .vh-k{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#9c7633;font-weight:600}
 .vh-card h3{margin:4px 0 4px;line-height:1.2;position:relative}
-.vh-nm{border:0;background:none;padding:0;text-align:left;cursor:pointer;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:23px;color:var(--walnut);font-variation-settings:"opsz" 72}
-.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);text-underline-offset:4px}
+button.vh-nm{cursor:pointer}.vh-nm{border:0;background:none;padding:0;text-align:left;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:23px;color:var(--walnut);font-variation-settings:"opsz" 72}
+button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);text-underline-offset:4px}
 .vh-facts{font-size:12.5px;color:#7d6b59;line-height:1.55;font-variant-numeric:tabular-nums}
 .vh-txt p,.vh-sib p{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:16.5px;line-height:1.65;margin:.55em 0;color:#2f241c}
 .vh-txt a,.vh-sib a,.vh-src a,.vh-cx a{color:#8a5a1c;text-decoration:underline;text-underline-offset:2px}
@@ -470,7 +470,7 @@ main{padding-top:6px}
 .vh-ev li:first-child{border-top:0}
 .vh-ev li b{flex:none;min-width:44px;font-family:Fraunces,Georgia,serif;color:#9c7633;font-variant-numeric:tabular-nums}
 .vh-ev a{font-size:12px}
-.vh-cert{margin:10px 0 2px}
+.vh-ct{margin:10px 0 2px}.vh-ct .ct{margin:8px 0 0;padding:10px 12px;background:#f4ead9;border-radius:10px;font-size:13px;line-height:1.5;color:#3b2a20;word-break:break-word}.vh-ct .ct a{color:#8a5a1c}
 .vh-chip{display:inline-flex;align-items:center;gap:4px;font:600 11.5px/1 Inter,system-ui,sans-serif;padding:4px 9px;border-radius:999px;color:color-mix(in srgb,var(--cc) 70%,#000);background:color-mix(in srgb,var(--cc) 16%,#fff);border:1px solid color-mix(in srgb,var(--cc) 40%,#fff)}
 .vh-chip.sm{font-size:10.5px;padding:3px 7px;align-self:flex-start}
 .vh-cx{font-size:12px;color:#7d6b59;margin-top:6px;line-height:1.5}
@@ -834,7 +834,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.90",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.91",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -959,6 +959,13 @@ function lcHtml(i,compact){const root=state.root;if(i===root||!P[root])return ""
   if(!compact&&last&&last.h){const y=last.h[0]===i?last.h[1]:last.h[0],j=(P[i].sp||[]).indexOf(y),mc=(P[i].spc&&P[i].spc[j])||(P[y].spc&&P[y].spc[(P[y].sp||[]).indexOf(i)]);
     mar=`<div class="ct"><b style="color:${col(last.st)}">${slEsc(certLabel(last.st))}</b> ${_t("lc_married",{name:slEsc(P[y].n)})}${mc&&mc[1]?`<div class="cw"><b>${_t("why_"+last.st)||""}</b> ${slLink(mc[1])}</div>`:""}</div>`}
   return `<div class="ct"><div>${_t("lc_line",{name:nm})} <b style="color:${col(st)}">${slEsc(certLabel(st))}</b></div>${lad}<div class="lc-why">${w?slEsc(lcWeakText(w)):_t("lc_all",{name:nm})}</div></div>${mar}`}
+/* certainty at one person, shared by the person card (slSheet) and every Story step: the line to the start person (lcHtml), then the link
+   to the child on the line with why and source. o.line:false leaves the line out, o.adopt:false the "took … as his own" line (Story shows it big) */
+function ctLinkHtml(i,child,o){if(child==null||child<0)return "";const c=certOf(child,i),p=P[i];o=o||{};
+  if(!c)return `<div class="ct">${_t("notAssessedRel",{name:slEsc(short(P[child]))})}</div>`;
+  const ad=o.adopt!==false&&c[3]&&!/^(biologisch|biological)$/i.test(c[3]);
+  return `<div class="ct"><b style="color:${CERT[c[0]]||"#7a7068"}">${slEsc(certLabel(c[0]))}</b>${_t("relWith",{name:slEsc(short(P[child]))})}${ad?`<br><b style="color:#9c7633">♥ ${slEsc(_t("vh_adopt_par",Object.assign({child:vhFn(P[child])},vhPro(p))))}</b>`:""}${(w=>w?(/^<div/.test(w)?w:"<br>"+w):"")(certWhy(c))}</div>`}
+function certBlock(i,child,o){o=o||{};return (o.line===false?"":lcHtml(i))+ctLinkHtml(i,child,o)}
 /* totals: links by status (all parent links), people by the certainty of their line to the root, and the weakest links that pull most people */
 function lcNum(n){return n?` <b class="lc-n">${Number(n).toLocaleString(LANG==="nl"?"nl-NL":"en-GB")}</b>`:""}
 function lcLinkCounts(){const n={_:0};P.forEach((p,k)=>{for(const o of [p.f,p.m]){if(o<0)continue;const c=certOf(k,o);if(c&&c[0])n[c[0]]=(n[c[0]]||0)+1;else n._++}});return n}
@@ -1379,12 +1386,10 @@ function slSheet(i,child,code,base,act){
   const p=P[i],hasChild=child!=null&&child>=0;
   const rel=hasChild?(P[child].f===i?_t("rel_fatherOf",{name:short(P[child])}):_t("rel_motherOf",{name:short(P[child])})):(i===base?_t("rel_start"):famSibs(base).includes(i)?_t("rel_sibOf",{name:short(P[base])}):"");
   const num=code?parseInt("1"+code.replace(/v/g,"0").replace(/m/g,"1"),2):0;
-  const c=hasChild?certOf(child,i):null;
   const line=(sym,d,pl)=>d||pl?`<div class="ln">${sym} ${[d,pl].filter(Boolean).map(slEsc).join(" · ")}</div>`:"";
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div>
     <header><p class="rel">${rel}${code?_t("genKw",{g:code.length,k:num}):""}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
-    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${ownSrcHtml(p)}${lcHtml(i)}
-    ${c?`<div class="ct"><b style="color:${CERT[c[0]]||"#7a7068"}">${slEsc(certLabel(c[0]))}</b>${_t("relWith",{name:slEsc(short(P[child]))})}${c[3]&&!/^(biologisch|biological)$/i.test(c[3])?`<br><b style="color:#9c7633">♥ ${slEsc(_t("vh_adopt_par",Object.assign({child:vhFn(P[child])},vhPro(p))))}</b>`:""}${(w=>w?(/^<div/.test(w)?w:"<br>"+w):"")(certWhy(c))}</div>`:hasChild?`<div class="ct">${_t("notAssessedRel",{name:slEsc(short(P[child]))})}</div>`:""}</section>
+    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${ownSrcHtml(p)}${certBlock(i,hasChild?child:null)}</section>
     <footer>${vhBtn(i)}${act?`<button type="button" class="btn" data-a="act">${act.label}</button>`:""}${i!==base?`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`:""}<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button></footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
@@ -1428,7 +1433,7 @@ Object.assign(I18N.nl,{v_verhaal:"Verhaal",
  vh_only:"Alleen {zijn} {rel} is bekend, dus het verhaal gaat verder met {name}.",vh_next:"Lees verder",
  vh_end_t:"Einde van dit spoor",vh_end:"Verder terug dan {fn} is nog niemand gevonden. Hier ligt nog onderzoek.",vh_forks:"Of ga terug naar een afslag:",vh_altBtn:"{name}, {rel} van {of}",
  vh_took:"Je volgde {zijn} {rel}.",vh_alt:"Volg toch {zijn} {rel}, {name}",
- vh_special:"Bijzonder familielid",vh_tg_life:"Het leven in {plaats}",vh_tg_events:"In die tijd",vh_adopt_big:"{fn} was niet de biologische {rel} van {child}. {Hij} nam {child} aan als {zijn} eigen kind en was in alles {czijn} {papa}. Vanaf hier volgen we de familie waarin {child} opgroeide.",vh_adopt:"aangenomen als eigen kind",vh_adopt_par:"nam {child} aan als eigen kind",vh_papa_v:"papa",vh_papa_m:"mama",vh_sib_M:"{Zijn} broer",vh_sib_F:"{Zijn} zus",vh_sib_X:"{Zijn} broer of zus",vh_sources:"Bronnen",vh_details:"Alle gegevens"});
+ vh_special:"Bijzonder familielid",vh_tg_life:"Het leven in {plaats}",vh_tg_events:"In die tijd",vh_adopt_big:"{fn} was niet de biologische {rel} van {child}. {Hij} nam {child} aan als {zijn} eigen kind en was in alles {czijn} {papa}. Vanaf hier volgen we de familie waarin {child} opgroeide.",vh_adopt:"aangenomen als eigen kind",vh_adopt_par:"nam {child} aan als eigen kind",vh_papa_v:"papa",vh_papa_m:"mama",vh_sib_M:"{Zijn} broer",vh_sib_F:"{Zijn} zus",vh_sib_X:"{Zijn} broer of zus",vh_sources:"Bronnen",vh_kw:" · kwartiernummer {k}"});
 Object.assign(I18N.en,{v_verhaal:"Story",
  vh_title:"The story of {name}",
  map_k:"On the map",mw_born:"{Fn} was born in {place}.",mw_kids1:"In {y} {wie} lived in {place}, where {list} was born.",mw_kidsN1:"In {y} {wie} lived in {place}, where {list} were born.",mw_kidsN:"From {y1} to {y2} {wie} lived in {place}, where {list} were born.",mw_fam:"the family",mw_kidsR1:"{from} {wie} lived in {place}{until}, where {list} was born.",mw_kidsRN:"{from} {wie} lived in {place}{until}, where {list} were born.",mwa_y:"In {y}",mwa_abt:"Around {y}",mwa_bef:"Before {y}",mwa_aft:"After {y}",mwa_dec:"In {dec}",mwa_bet:"Between {a} and {b}",mwa_from:"From {y}",mwa_to:"Until {y}",mwa_ft:"From {a} to {b}",mwa_ym:"In {mon} {y}",mws_ym:"From {mon} {y}",mwe_ym:"until {mon} {y}",mw_months:"January,February,March,April,May,June,July,August,September,October,November,December",mw_was:"{When} {hij} was in {place}{what}.",mw_bapt:"{When} {hij} was baptised in {place}.",mw_k_naturalisatie:"naturalisation",mw_k_verloving:"engagement",mw_k_scheiding:"divorce",mw_k_ondertrouw:"banns",mw_k_immigratie:"immigration",mw_k_arr:"arrival",mw_trip:"From {y1} to {y2} {hij} was in {land}, in these places:",mw_trip1:"In {y} {hij} was in {land}, in these places:",mws_y:"From {y}",mws_abt:"From around {y}",mws_bef:"From before {y}",mws_aft:"From some time after {y}",mws_dec:"From {dec}",mws_bet:"From some time between {a} and {b}",mws_from:"From {y}",mws_to:"From before {y}",mws_ft:"From {a}",mwe_y:"until {y}",mwe_abt:"until around {y}",mwe_bef:"until {y} at the latest",mwe_aft:"until after {y}",mwe_dec:"until {dec}",mwe_bet:"until some time between {a} and {b}",mwe_from:"until {y}",mwe_to:"until {y}",mwe_ft:"until {a}",mw_decW:"the {a}s",mw_dec:"the {a}s",mw_rel1:"{zijn} {rel} {name}",mw_relN:"{zijn} children {list}",mw_son:"son",mw_dau:"daughter",mw_kid:"child",mw_marr:"{When} {hij} married {partner} in {place}.",mw_marr0:"{When} {hij} married in {place}.",mw_bann:"{When} {hij} gave notice of marriage to {partner} in {place}.",mw_emig:"{When} {hij} left for {place}.",mw_immi:"{When} {hij} came to live in {place}.",mw_job:"{When} {hij} worked in {place} as {job}.",mw_school:"{When} {hij} went to school in {place}.",mw_lived:"{When} {hij} lived in {place}.",mw_lived0:"{Hij} lived in {place} for a while.",mw_died:"{Hij} died in {place} in {y}.",mw_died0:"{Hij} died in {place}.",mw_story:"Around {y} the story takes place in {place}.",mw_story0:"Part of the story takes place in {place}.",map_from:"{km} km from {from}",map_vague:"exact spot unknown",map_note:"Present-day coastlines and borders (Natural Earth).",
@@ -1455,7 +1460,7 @@ Object.assign(I18N.en,{v_verhaal:"Story",
  vh_only:"Only {zijn} {rel} is known, so the story continues with {name}.",vh_next:"Read on",
  vh_end_t:"End of this trail",vh_end:"No one has been found further back than {fn} yet. There's research left to do here.",vh_forks:"Or go back to a fork:",vh_altBtn:"{name}, {rel} of {of}",
  vh_took:"You followed {zijn} {rel}.",vh_alt:"Follow {zijn} {rel} instead, {name}",
- vh_special:"Remarkable relative",vh_tg_life:"Life in {plaats}",vh_tg_events:"Around that time",vh_adopt_big:"{fn} was not the biological {rel} of {child}. {Hij} took {child} as {zijn} own and was {czijn} {papa} in every way. From here on we follow the family {child} grew up in.",vh_adopt:"raised as own child",vh_adopt_par:"raised {child} as {zijn} own",vh_papa_v:"dad",vh_papa_m:"mum",vh_sib_M:"{Zijn} brother",vh_sib_F:"{Zijn} sister",vh_sib_X:"{Zijn} sibling",vh_sources:"Sources",vh_details:"All details"});
+ vh_special:"Remarkable relative",vh_tg_life:"Life in {plaats}",vh_tg_events:"Around that time",vh_adopt_big:"{fn} was not the biological {rel} of {child}. {Hij} took {child} as {zijn} own and was {czijn} {papa} in every way. From here on we follow the family {child} grew up in.",vh_adopt:"raised as own child",vh_adopt_par:"raised {child} as {zijn} own",vh_papa_v:"dad",vh_papa_m:"mum",vh_sib_M:"{Zijn} brother",vh_sib_F:"{Zijn} sister",vh_sib_X:"{Zijn} sibling",vh_sources:"Sources",vh_kw:" · Ahnentafel number {k}"});
 
 /* rijkste spoor: per stap telt wat er over die persoon bekend is (datums, plaatsen, eigen verhaal of een broer/zus met verhaal),
    gewogen naar hoe zeker de relatie is. Opgeteld over het hele spoor, dus verder terug telt mee. "fout" telt niet als aanbeveling. */
@@ -1463,7 +1468,6 @@ Object.assign(I18N.en,{v_verhaal:"Story",
 function vhFn(p){const f=firstName(p),m=String((p&&(p.g||p.n))||"").match(/['‘’]([^'‘’]+)['‘’]/);
   if(m&&/^[A-ZÀ-Þ][^\s]*$/.test(m[1])&&NORM(m[1]).slice(0,2)===NORM(f).slice(0,2))return m[1];return f}
 const VH_W={"zeker":1,"waarschijnlijk":.8,"mogelijk":.5,"niet gecheckt":.45,"onbekend":.35,"fout":0};
-const VH_RANK={"zeker":4,"waarschijnlijk":3,"mogelijk":2,"niet gecheckt":1,"onbekend":1,"fout":0};
 let VH_RICH=null,VH_DEPTH=null,VH_STO=null;
 function vhHas(p){return !!(p&&p.verhaal&&lab(p.verhaal))}
 function vhSibs(i){const p=P[i],s=new Set();for(const q of [p.f,p.m])if(q>=0)for(const c of P[q].ch)if(c!==i)s.add(c);return [...s]}
@@ -1808,24 +1812,24 @@ function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
   w.innerHTML=`<div class="vh-head"><h2>${slEsc(_t("vh_title",{name:rfn}))}</h2><p>${_t("vh_intro")}</p>
     <div class="vh-acts"><button type="button" class="btn" data-size="sm" data-a="auto">★ ${_t("vh_auto")}</button>${path.length>1?`<button type="button" class="btn" data-size="sm" data-variant="outline" data-a="restart">${_t("vh_restart")}</button>`:""}</div></div>
     ${path.length>1?`<nav class="vh-route" aria-label="${_t("vh_route")}">${route}<button type="button" class="vh-tree" data-a="tree" title="${_t("ln_btn_t")}"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>${_t("ln_btn")}</span></button></nav>`:""}`;
-  let prevRank=5;
+  const LCv=lineCert(path[0]),lineRk=x=>{const s=LCv.line(x);return s?lcRank(s):LC_RANK.length};
   path.forEach((i,k)=>{const p=P[i],child=k?path[k-1]:null,code=vhCode(path,k),last=k===path.length-1;
     const lc=k===0?"var(--gold)":(LINE_COL[code.length>=2?code.slice(0,2):(code==="v"?"vv":"mv")]||"var(--gold)");
     const pr=child!=null?vhPro(P[child]):null;
-    const relLabel=(k===0?_t("vh_step0"):_t("vh_stepN",{k,rel:vhCap(vhRelWord(k,p.x)),root:slEsc(rfn)}))+(k&&adoptSet(path[0]).has(i)?" · "+_t("ks_fam_adopt"):"");
-    /* zekerheid van de stap kind → deze persoon */
+    const relLabel=(k===0?_t("vh_step0"):_t("vh_stepN",{k,rel:vhCap(vhRelWord(k,p.x)),root:slEsc(rfn)})+_t("vh_kw",{k:parseInt("1"+code.replace(/v/g,"0").replace(/m/g,"1"),2)}))+(k&&adoptSet(path[0]).has(i)?" · "+_t("ks_fam_adopt"):"");
+    /* certainty of the step child → this person: the same block as the person card (line to the start person + the link with why);
+       a big box only where the line gets weaker (lineCert, as on the person card), where the link is wrong, or for adoption */
     let cert="";
-    if(child!=null){const st=vhStatus(child,i),c=certOf(child,i),rk=VH_RANK[st]!=null?VH_RANK[st]:1;
+    if(child!=null){const st=vhStatus(child,i),c=certOf(child,i);
       const key=st==="zeker"?"zeker":st==="waarschijnlijk"?"waarschijnlijk":st==="mogelijk"?"mogelijk":st==="fout"?"fout":"open";
       const rel=P[child].f===i?_t("father"):_t("mother");
-      const extra=certWhy(c);
       const adopt=c&&c[3]&&!/^(biologisch|biological)$/i.test(c[3]);
+      let big="";
       if(adopt){const pp=Object.assign({fn:slEsc(vhFn(p)),rel,child:slEsc(vhFn(P[child])),papa:_t(P[child].f===i?"vh_papa_v":"vh_papa_m"),czijn:vhPro(P[child]).zijn},vhPro(p)); /* czijn: the child's "his/her" ("was his mum") */
-        cert=`<div class="vh-warn adopt" style="--cc:#b48a3c"><b>♥</b><div><p>${_t("vh_adopt_big",pp)}</p>${extra?`<div class="vh-cx">${extra}</div>`:""}</div></div>`}
-      else if(key==="zeker")cert=`<div class="vh-cert ok"><span class="vh-chip" style="--cc:${CERT.zeker}">✓ ${_t("vh_c_zeker")}</span>${extra?`<div class="vh-cx">${extra}</div>`:""}</div>`;
-      else if((rk<prevRank&&!(P[child].levend||P[child].living))||key==="fout")cert=`<div class="vh-warn" style="--cc:${CERT[st]||CERT["niet gecheckt"]}"><b>${key==="fout"?"⚠":"?"}</b><div><p>${_t("vh_c_"+key+"_big",{fn:slEsc(vhFn(p)),rel,child:slEsc(vhFn(P[child]))})}</p>${extra?`<div class="vh-cx">${extra}</div>`:""}</div></div>`;
-      else cert=`<div class="vh-cert"><span class="vh-chip" style="--cc:${CERT[st]||CERT["niet gecheckt"]}">${_t("vh_c_"+key)}</span>${extra?`<div class="vh-cx">${extra}</div>`:""}</div>`;
-      if(!(P[child].levend||P[child].living)||key==="zeker")prevRank=rk}
+        big=`<div class="vh-warn adopt" style="--cc:#b48a3c"><b>♥</b><div><p>${_t("vh_adopt_big",pp)}</p></div></div>`}
+      else if(key==="fout"||(key!=="zeker"&&lineRk(i)>lineRk(child)&&!(P[child].levend||P[child].living)))
+        big=`<div class="vh-warn" style="--cc:${CERT[st]||CERT["niet gecheckt"]}"><b>${key==="fout"?"⚠":"?"}</b><div><p>${_t("vh_c_"+key+"_big",{fn:slEsc(vhFn(p)),rel,child:slEsc(vhFn(P[child]))})}</p></div></div>`;
+      cert=`${big}<div class="vh-ct">${certBlock(i,child,{adopt:!adopt})}</div>`}
     const facts=[p.bdate||p.bplac?`° ${[p.bdate,p.bplac].filter(Boolean).map(slEsc).join(" · ")}`:"",p.ddate||p.dplac?`† ${[p.ddate,p.dplac].filter(Boolean).map(slEsc).join(" · ")}`:""].filter(Boolean).join("<br>");
     const own=vhHas(p);
     const tpl=vhTemplate(i,child,flags);
@@ -1881,9 +1885,8 @@ function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
     const ch=document.createElement("section");ch.className="vh-ch"+(last&&k?" vh-new":"");ch.dataset.k=k;ch.style.setProperty("--lc",lc);
     ch.innerHTML=`<div class="vh-dot" aria-hidden="true">${p.living&&!p.by?"":slEsc(String(yr))}</div>
       <article class="vh-card">${por?`<button type="button" class="vh-por" data-mj="${imgs.indexOf(por)}" title="${slEsc(mediaName(por))}"><img src="${slEsc(por.bestand)}" alt="${slEsc(mediaName(por))}"><span class="vh-por-c">${por.titel?slEsc(por.titel):""}</span></button>`:""}<div class="vh-k">${relLabel}</div>
-      <h3><button type="button" class="vh-nm" data-i="${i}" title="${_t("vh_details")}">${slEsc(p.n)}</button>${akaHtml(p)}${p.living?"":`<button type="button" class="vh-lnk" data-lnk="${i}" title="${slEsc(_t("vh_link",{name:p.n}))}" aria-label="${slEsc(_t("vh_link",{name:p.n}))}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>`}</h3>
+      <h3><span class="vh-nm">${slEsc(p.n)}</span>${akaHtml(p)}${p.living?"":`<button type="button" class="vh-lnk" data-lnk="${i}" title="${slEsc(_t("vh_link",{name:p.n}))}" aria-label="${slEsc(_t("vh_link",{name:p.n}))}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>`}</h3>
       ${facts?`<div class="vh-facts">${facts}</div>`:""}${thumbs.length?`<div class="vh-media">${thumbs.slice(0,4).map(m=>`<button type="button" class="vh-mt" data-mj="${imgs.indexOf(m)}" title="${slEsc(mediaName(m))}"><img loading="lazy" src="${slEsc(m.bestand)}" alt=""></button>`).join("")}${thumbs.length>4?`<button type="button" class="vh-mt more" data-mj="${imgs.indexOf(thumbs[4])}">+${thumbs.length-4}</button>`:""}</div>`:""}${ownSrcHtml(p)}${cert}${body}${sib}${fork}</article>`;
-    ch.querySelector(`.vh-nm[data-i]`).onclick=()=>slSheet(i,child,code,path[0]);
     ch.querySelectorAll(".vh-mt,.vh-por").forEach(b=>b.onclick=()=>mediaView(imgs,+b.dataset.mj));
     ch.querySelectorAll(".vh-fimg").forEach(b=>b.onclick=()=>mediaView(vhScanItems(b.dataset.tgimg,b.dataset.scan,b.dataset.tgt),0));
     w.appendChild(ch)});
