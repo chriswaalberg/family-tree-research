@@ -644,10 +644,12 @@ main{padding-top:6px}
 .sw .sw-cap .sw-why{font-size:17px;line-height:1.4;margin:0 0 10px;opacity:1}
 .sw-trip{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;line-height:1.35}
 .sw-trip li{display:flex;align-items:baseline;gap:5px}
+.sw-trip.mg{flex-direction:column;flex-wrap:nowrap;gap:5px}
 .sw-trip i{font-style:normal;font-weight:700;font-size:11px;color:#fff;background:#b3342b;border-radius:9px;min-width:18px;padding:1px 5px;text-align:center}
 .vh-trip .sw-trip{display:block;margin:6px 0 4px;font-size:13px}.vh-trip .sw-trip li{display:block;margin:2px 0}.vh-trip .sw-trip i{margin-right:5px}.vh-trip .sw-trip span{opacity:.8}.vh-trip .vh-tl{display:block}
 .sw-cap .sw-trip b{display:inline;font-family:inherit;font-size:14px;line-height:inherit;margin:0}
 .sw-cap .sw-trip span{display:inline;margin:0;font-size:13px;opacity:.8}
+.sw-cap .sw-trip.mg span{font-size:14px;opacity:1}
 .sw .sw-opts{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 .sw .sw-opt{all:unset;cursor:pointer;display:block;padding:14px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
 .sw .sw-opt.rec{border-color:#dcb56a}
@@ -832,7 +834,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.89",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.90",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2715,10 +2717,17 @@ function swMapCard(p,MS,add,cards){const evs=mapEvents(p,MS);if(!evs.length)retu
     /* right after that story card (past its image), so the stable sort by year keeps it there */
     if(after>=0&&cards){const m=cards.pop(),ref=cards.filter(x=>x.kind==="story")[after];if(ref){let k=cards.indexOf(ref)+1;while(cards[k]&&(cards[k].kind==="img"||cards[k].kind==="map")&&cards[k].y===ref.y)k++;cards.splice(k,0,m)}else cards.push(m)}})}
 function swMapHtml(p,cs){const ms=cs.filter(c=>c.mapIt);if(!ms.length)return cs;mapChain(ms.map(c=>c.mapIt),p);
-  ms.forEach(c=>{const it=c.mapIt;
+  cs=swMapMerge(cs);
+  cs.filter(c=>c.mapIt).forEach(c=>{const it=c.mapIt;
+    if(it.merged){c.html=`<div class="sw-k">${_t("map_k")}</div><figure class="sw-map">${mapTrip(it)}</figure><div class="sw-cap"><ol class="sw-trip mg">${it.evs.map((e,k)=>`<li><i>${k+1}</i><span>${slEsc(mapWhy(p,e))}</span></li>`).join("")}</ol></div>`;return}
     if(it.trip){const T=mapTripText(p,it);c.html=`<div class="sw-k">${_t("map_k")}</div><figure class="sw-map">${mapTrip(it)}</figure><div class="sw-cap"><p class="sw-why">${slEsc(T.why)}</p>${T.list}${T.line?`<span>${slEsc(T.line)}</span>`:""}</div>`;return}
     const e=it,cp=mapCap(e);c.html=`<div class="sw-k">${_t("map_k")}</div><figure class="sw-map">${mapOf(e)}</figure><div class="sw-cap"><p class="sw-why">${slEsc(mapWhy(p,e))}</p><b>${slEsc(cp.name)}</b>${cp.sub?slEsc(cp.sub):""}${cp.line?`<span>${slEsc(cp.line)}</span>`:""}</div>`});
   return cs}
+/* map cards that follow each other directly (no card in between) become one map: numbered pins and each map's own sentence below.
+   A journey map (abroad, mapTrips) stays as it is. */
+function swMapMerge(cs){const out=[];let run=[];
+  const flush=()=>{if(run.length>1){const c=run[0];c.mapIt={trip:true,merged:true,evs:run.map(x=>x.mapIt)};c.mapN=run.length;c.len=60*run.length;out.push(c)}else out.push(...run);run=[]};
+  for(const c of cs){if(c.kind==="map"&&c.mapIt&&!c.mapIt.trip){run.push(c);continue}flush();out.push(c)}flush();return out}
 /* text on the image (like Stories): a story card and the story image right after it, or a life card and the zeitgeist image right
    after (else right before) it, become one card: the photo full-screen, the text over it, a small credit line below.
    Clippings, scans, documents and maps stay cards of their own. */
@@ -2750,7 +2759,7 @@ function swBudgetShow(){let el=$("swb");if(!el){el=document.createElement("div")
   const tbl=rs=>rs.length?`<table><thead><tr><th>${_t("bg_who")}</th><th>${_t("bg_n")}</th><th>${_t("bg_ownn")}</th><th>${_t("bg_viewer")}</th><th>${_t("bg_run")}</th><th>${_t("bg_where")}</th></tr></thead><tbody>${rs.map(r=>r.html).join("")}</tbody></table>`:`<p>${_t("bg_none")}</p>`;
   el.innerHTML=`<div class="swb-in"><button type="button" class="swb-x">${_t("bg_close")}</button><h2>${_t("bg_title")}</h2><p>${_t("bg_intro",{max:SW_BUDGET_MAX,run:SW_BUDGET_RUN})}</p><h3>${_t("bg_own")}</h3><div class="swb-t">${tbl(own)}</div><h3>${_t("bg_other")}</h3><div class="swb-t">${tbl(other)}</div></div>`;
   el.hidden=false;if(!/^#(kaartbudget|cardbudget)$/.test(location.hash))history.replaceState(null,"","#"+(LANG==="nl"?"kaartbudget":"cardbudget"));el.querySelector(".swb-x").onclick=()=>{el.hidden=true;history.replaceState(navSnap(),"",navUrl())}}
-function swDur(c){if(c.stay)return 0;if(c.kind==="map")return 8000;if(c.img)return c.paper?12000:7000;return Math.max(5000,Math.min(15000,3200+48*(c.len||60)))+(c.kind==="ov"?1500:0)}
+function swDur(c){if(c.stay)return 0;if(c.kind==="map")return Math.min(14000,8000+2000*((c.mapN||1)-1));if(c.img)return c.paper?12000:7000;return Math.max(5000,Math.min(15000,3200+48*(c.len||60)))+(c.kind==="ov"?1500:0)}
 function swOpen(root){hideTip();
   if(!$("sw")){const d=document.createElement("div");d.id="sw";d.className="sw";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
     d.innerHTML=`<button type="button" class="sw-nav l" data-nav="-1">‹</button><div class="sw-phone"><div class="sw-cards"></div><div class="sw-top"><div class="sw-bars"></div><div class="sw-head"><div class="sw-av"></div><div class="sw-who"><b></b><span></span></div><button type="button" class="sw-pp"></button><button type="button" class="sw-x">✕</button></div><div class="sw-route"></div></div><div class="sw-hint"></div></div><button type="button" class="sw-nav r" data-nav="1">›</button>`;
