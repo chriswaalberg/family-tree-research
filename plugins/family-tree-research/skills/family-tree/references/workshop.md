@@ -114,6 +114,10 @@ A find or a dead end: python3 -I <skill>/scripts/live.py note "<one line>" --kin
 
 You don't have to remember it: while the Workshop runs, a plugin hook does it for every helper. It names the helper after the Agent call's short description (`description`), shows it in the Workshop at once ("Joins the work"), gives it these instructions with the full paths, and puts `FTR_WHO`/`FTR_TREE` in front of any of the skill's scripts the helper runs without them. A brief that already sets `FTR_WHO` keeps its own name. So give helpers a description that reads well as a name ("Karlshamn 1790s", "reader Åhus").
 
+## The viewer next to it, live
+
+`http://127.0.0.1:<port>/viewer/` is the normal viewer with live switched on: every new data.json comes in while it is open (new people spring in with sparks, a note says who), the live bar names who you `focus` on, and people added this session are marked "just found". Handy to show the user the tree itself growing, not only the night sky. Rebuild per find, as above.
+
 ## On a phone
 
 Always available: the Workshop also listens on the Wi-Fi. The user taps the **phone button** at the top of the Workshop on the computer; it shows a QR code to point the phone's camera at (no typing; the address is worked out on every tap, so it follows the laptop to another network). Mention it once when you open the Workshop: "Tap the phone button to watch on your phone." The first time, macOS may ask whether Python may accept incoming connections: the user clicks Allow, or the phone can't connect. `--local` (on `launch` or `serve`) keeps it to this computer, only when the user asks for that.

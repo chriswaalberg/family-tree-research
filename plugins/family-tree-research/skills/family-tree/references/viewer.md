@@ -71,6 +71,10 @@ Writing rules: concrete and sensory (what did people see, do and fear), short, i
 
 The template text (written by the viewer for people without an own story) also gives ages: exact ages from full dates, and for the World Wars "he lived through the Second World War from age 3 to 8" (Netherlands: 10 May 1940 – 5 May 1945).
 
+### Live (people appearing while you research)
+
+`make_viewer_data.py --live version.json` (settings key `"live"`) makes the viewer check `version.json` next to data.json and bring new people in as they arrive, with sparks, a note and a live bar while research goes on. It only helps where data.json is updated during research and a `version.json` is kept next to it (format in viewer/DATA-FORMAT.md, "Live"): the Workshop's own viewer does this by itself (`/viewer/`), a hosted site needs a script that uploads both after every confirmed find. Never for an artifact or the standalone file (they don't change while open).
+
 ## 2. Publishing
 
 **With the Artifact tool** (tools `mcp__claude-artifacts__*`), the best route:

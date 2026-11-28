@@ -913,6 +913,7 @@ CONFIG_KEYS = {  # key in the settings file (English or Dutch) -> argparse dest
     "updated": "bijgewerkt", "bijgewerkt": "bijgewerkt", "living_years": "levend_grens", "levend_grens": "levend_grens",
     "coords": "coordinaten", "coordinaten": "coordinaten", "media_dir": "media_map", "media_map": "media_map",
     "media_max": "media_max", "media_base": "media_basis", "media_basis": "media_basis",
+    "live": "live", "live_every": "live_elke", "live_elke": "live_elke",
 }
 CONFIG_PATHS = {"gedcom", "uit", "csv", "regios", "tijdgeest", "verhalen", "coordinaten", "media_map", "media_basis"}
 CONFIG_IGNORED = ("publish", "publiceren")  # from 0.9.52 (publishing was taken out again): ignored, so old files keep working
@@ -963,7 +964,12 @@ def load_config(path):
             v = out
         elif dest == "taal" and v not in ("en", "nl"):
             sys.exit(f"Settings file {path}: \"{k}\" must be \"en\" or \"nl\", got {v!r}")
-        elif dest in ("levend_grens", "media_max"):
+        elif dest == "live" and isinstance(v, dict):  # {"version": "...", "every": 20} (Dutch: versie, elke)
+            if v.get("every", v.get("elke")) is not None:
+                opts["live_elke"] = int(v.get("every", v.get("elke")))
+            v = v.get("version") or v.get("versie") or ""
+            if not v: sys.exit(f"Settings file {path}: \"{k}\" needs \"version\" (the address of version.json)")
+        elif dest in ("levend_grens", "media_max", "live_elke"):
             v = int(v)
         elif dest == "levenden_verbergen":
             v = bool(v)
@@ -994,6 +1000,10 @@ def main():
     ap.add_argument("--stories", "--verhalen", dest="verhalen", help="own stories per person as JSON (optional, for the Story view)")
     ap.add_argument("--updated", "--bijgewerkt", dest="bijgewerkt", help="'last updated' moment shown in the viewer's footer, "
                     "YYYY-MM-DD or YYYY-MM-DDTHH:MM (default: now; 'none' leaves it out)")
+    ap.add_argument("--live", dest="live", help="the address of version.json (e.g. version.json, next to data.json): the viewer checks it "
+                    "and shows new people as they arrive. Only for a site that updates data.json while you research")
+    ap.add_argument("--live-every", "--live-elke", dest="live_elke", type=int, default=20,
+                    help="seconds between the viewer's checks of version.json (default 20)")
     ap.add_argument("--living-years", "--levend-grens", dest="levend_grens", type=int, default=100, help="years (default 100)")
     ap.add_argument("--coords", "--coordinaten", dest="coordinaten", help="coordinates per place as JSON, from geocode_places.py (optional, for the maps)")
     ap.add_argument("--media-dir", "--media-map", dest="media_map", help="copy local photos/documents into this folder (as media/<name>)")
@@ -1363,6 +1373,7 @@ def main():
     if a.titel: out["titel"] = a.titel
     if fam: out["familienaam"] = fam
     out["startpersonen"] = starts
+    if a.live: out["live"] = {"versie": a.live, "elke": max(5, a.live_elke or 20)}
     if a.stamlijn_start: out["startpersoon_per_weergave"] = {"stamlijn": resolve(a.stamlijn_start)}
     if not a.levenden_verbergen: out["levenden_tonen"] = True
     if regios: out["regios"] = regios

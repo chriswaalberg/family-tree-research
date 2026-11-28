@@ -373,6 +373,9 @@ class Hub:
         self.changes = []  # [{t, n?, title?, items}] every real change to the tree in this session, for the Changes tab
         self.viewers = {}  # page id → {"sse": open event streams, "vis": in view, "beat": last report, "local": this computer}
         self.last = time.time()  # last sign of use (an event, a page): IDLE_STOP counts from here
+        # live viewer (/viewer/ and /version.json): when research last happened, who it is about, who is new this session
+        self.work, self.focus, self.data_n = None, None, 0
+        self.ids0, self.ids, self.vdata = None, set(), None
 
     # ---- who sees it (the three states, see BEAT_FRESH / VIEWER_TTL)
     def _viewer(self, vid, local):
@@ -471,6 +474,10 @@ class Hub:
     def send(self, ev, keep=True, use=True):
         if use:
             self.last = time.time()
+            if ev.get("kind") not in ("stop", "hello"):
+                self.work = self.last
+        if ev.get("kind") == "focus":
+            self.focus = str(ev.get("person") or "").strip() or None
         if ev.get("kind") == "stop":  # live.py progress --stop, a helper that ended, a new session
             if ev.get("grey"):
                 self.drop_grey()
@@ -508,6 +515,24 @@ class Hub:
             for q in list(self.clients):
                 q.put(ev)
 
+    def live_seen(self, doc):
+        """A new data.json: count it, remember who is in it, and keep the viewer's copy with live switched on."""
+        ids = {str(p.get("id")) for p in (doc.get("personen") or doc.get("people") or [])
+               if isinstance(p, dict) and p.get("id") is not None}
+        if self.ids0 is None:
+            self.ids0 = ids
+        self.ids, self.data_n = ids, self.data_n + 1
+        self.vdata = json.dumps(dict(doc, live={"versie": "version.json", "elke": LIVE_EVERY}),
+                                ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+    def live_version(self, now=None):
+        """/version.json for the live viewer: n changes with every data.json; sessie = when research started and was
+        last seen (the viewer shows its live bar while that is recent); nieuw = people added since the Workshop started."""
+        now = now if now is not None else time.time()
+        return {"n": self.data_n, "nu": round(now), "focus": self.focus,
+                "sessie": {"start": round(self.start), "laatst": round(self.work) if self.work else None},
+                "nieuw": sorted(self.ids - self.ids0) if self.ids0 is not None else []}
+
     def join(self):
         q = queue.Queue()
         with self.lock:
@@ -525,6 +550,7 @@ MAX_VERSIONS, MAX_TIMELINE = 600, 60000  # ~150 kB per version of a 1,200-person
 TASK_QUIET = 30 * 60         # a bar without a new step this long turns grey: "stopped at 53 / 80"
 TASK_QUIET_GONE = 3 * 3600   # ...and leaves the list this long after its last step (the log keeps one line)
 TASK_STOPPED_GONE = 10 * 60  # a bar stopped on purpose (progress --stop, its helper ended) stays grey this long
+LIVE_EVERY = 3  # seconds between the live viewer's checks of /version.json here (the public site checks less often)
 IDLE_STOP = 6 * 3600  # a Workshop nobody has open and nobody sends anything to stops itself after this long
 KEEPER_CHECK = 3  # seconds between the keeper's checks that its Workshop still answers
 KEEPALIVE = 10  # seconds between keep-alive lines on an event stream: a page that went away is noticed within ~2 of them
@@ -556,6 +582,10 @@ def watch(path, hub, stop):
                     raw = fh.read()
                 new = json.loads(raw.decode("utf-8"))
                 n = hub.add_version(raw)
+                try:
+                    hub.live_seen(new)
+                except Exception:  # the live viewer must never stop the Workshop
+                    pass
                 if last is not None:
                     ev = {"kind": "data", "t": round(time.time(), 2), "v": sig[0]}
                     if n is not None:
@@ -629,8 +659,12 @@ def make_handler(cfg, hub):
             p = unquote(u.path)
             if p in ("/", "/index.html"):
                 return self.file(os.path.join(VIEWER, "live.html"), extra)
+            if p == "/viewer/data.json" and hub.vdata:  # the viewer here is live: it watches version.json
+                return self.body(200, hub.vdata, "application/json", extra)
             if p in ("/data.json", "/viewer/data.json"):
                 return self.file(cfg["data"], extra)
+            if p in ("/version.json", "/viewer/version.json"):
+                return self.body(200, json.dumps(hub.live_version()).encode("utf-8"), "application/json", extra)
             if p in ("/viewer", "/viewer/"):
                 return self.file(os.path.join(VIEWER, "index.html"), extra)
             if p == "/events":

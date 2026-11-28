@@ -27,6 +27,7 @@ python3 make_viewer_data.py tree.ged data.json --start @I1@:Femke \
 | `plaatsen` | object | no | Place → region code, for people without `r`. Keys are compared without capitals and accents; first the whole place name, then each comma-separated part (`"Leiden, Zuid-Holland, Nederland"` → `leiden`, `zuid-holland`, `nederland`). |
 | `tijdgeest` | object | no | Life and times per place (see "Zeitgeist" below). |
 | `coordinaten` | object | no | Coordinates for the maps: `{place: [lat, lon, precision]}`, e.g. `"Åhus, Skåne, Zweden": [55.9235, 14.2955, "plaats"]`. Keys are the place names exactly as in `bplac`, `dplac`, `woon` and `verhaal_plekken`. Precision: `plaats` (town or village: a pin), `regio` (province, county, state) or `land` (country): then the map says the exact spot is unknown and shows no pin. Made by `make_viewer_data.py --coords` from the file of `geocode_places.py` (see "Coordinates" below); places without coordinates are left out. |
+| `live` | object | no | A site whose data.json grows while research goes on: `{"versie": "version.json", "elke": 20}`. The viewer reads `versie` every `elke` seconds (while the tab is visible) and swaps a new data.json in without losing the reader's place; new people arrive with an animation and a note at the bottom. See "Live" below. Made by `make_viewer_data.py --live <address>` (`--live-every`, settings key `live`: an address or `{"version", "every"}`). The Workshop's `/viewer/` switches it on by itself. Ignored in the standalone file (no `http(s)`) and when the address never answers. |
 | `landkaart` | object | no | The base map for the maps, made by `make_viewer_data.py --coords` from Natural Earth (public domain, `scripts/geo/natural-earth.json`): `fijn` = detailed coastlines, lakes and land borders, cut into cells of `cel` degrees around the places (`{"x,y": {"l": land, "lk": coast, "m": lakes, "mk": lake shores, "g": borders, "r": rivers}}`; an empty cell is sea), `grof` = the whole world, coarse (`land`, `meren`, `grenzen`, and `rivieren` with scalerank ≤ 6 near the places), for overviews, routes and the globe. A river line starts with its Natural Earth scalerank: `[rank, x0, y0, dx1, …]`; rivers are drawn quietly (a soft bed with a thin line) on detail and route maps, without names. Rings are delta-encoded integers in 1/`q` degree. Maps up to `fijn_max_km` wide use `fijn`. Don't edit by hand. |
 
 Without a region code the viewer also recognises the country from the last part of the birth or death place (`…, Sweden`). A place that matches nothing gets the "Unknown" colour. It never throws an error.
@@ -271,6 +272,28 @@ Field names: `plaatsen` = places, `naam` = name, `van`/`tot` = from/to year, `ja
 `make_viewer_data.py --coords data/place-coords.json` puts the coordinates of the places that are used into `coordinaten`, and warns about places without coordinates. Names are matched exactly first, then without capitals and accents; a short name without a comma in a story ("Amersfoort") matches the one place that starts with it.
 
 **What the viewer does with them.** One map at every moment a place is new on the trail (the people shown so far; the same place = the same core name, so Katwijk, Katwijk aan Zee and Katwijk aan de Rijn are one, Den Haag = 's-Gravenhage, a street in a town ("Rapenburg, Leiden, …": four or more parts) belongs to that town, or two spots within 1 km; neighbouring villages a few km apart each get their own map) or someone moves 300 km or more, in Story and in Cards alike, so a known place never comes back. The trail starts at the birthplace of the person before. **A map never stands without a sentence that names its place and says why.** Each map sits right after the paragraph (or card) that names its place (for a move abroad also the country; a story place's `alinea`/`kaart`). Otherwise the viewer writes a short sentence from the data and puts it right before the map, at the year of that moment: born there, married there (with whom), children born there ("In 1807 the family lived in Ameide, where Johanna was born."), lived, worked, went to school, left or arrived there (`woon_feiten`), died there, or "Around 1958 the story takes place in …" for a story place. Without an own story the birthplace map follows the birth text and the map of the place of death follows the death sentence. In Cards that sentence is the caption of every map card. `make_viewer_data.py` notes the stories whose map places the text doesn't name. Near: a detail map (120 km) with a small overview in a free corner; far: a route with the distance; over 5,000 km a globe turned to the middle of the two places. A map card counts as a card in the card budget but is not a text card (it breaks a run). **A journey in Cards:** three or more map moments in a row in one country abroad (a `woon` period with a country), at most 5 years apart, become one map card: numbered pins in time order, a dotted line from each to the next, a small overview, the sentence "From 1955 to 1959 he was in Australia, in these places:" and a list (place, year or month, what happened there: arrival, the occupation, the event type). It counts as one card. A story can turn it off with `"journey_map": false`. Story keeps one map per place. **The order maps are shown in:** a map shows the distance from where the person was before; when that place only gets its own map further on (a paragraph named a later place first), the distance is from the map shown just before it instead (the birthplace always stays). The numbers are in `const MAP` in index.html.
+
+## Live (`version.json`)
+
+For a site where data.json changes while research goes on (the Workshop's `/viewer/`, a Cloudflare site that updates its data per find). data.json says where to look (`live`, above); the small file it points to:
+
+```json
+{"n": 7, "nu": 1795881802, "focus": "I4",
+ "sessie": {"start": 1795881771, "laatst": 1795881801},
+ "nieuw": ["I1_jan", "I1_griet"]}
+```
+
+| Field | Meaning |
+|---|---|
+| `n` | Goes up with every new data.json. A different `n` → the viewer fetches data.json and swaps it in. |
+| `nu` | The server's time (seconds since 1970), so the viewer never depends on the reader's clock. |
+| `sessie` | `start` and `laatst` (last sign of research). Research is "going on now" while `nu − laatst` is under 30 minutes (`LIVE_CFG.STALE_MIN`): the viewer then shows a live bar at the top. |
+| `focus` | Who research is about now: a GEDCOM id (or a name). Marked in every view (a pulsing ring or moving dashes, and a ⌕ badge in Family, Line, List, Cosmos and Timeline). Only while research is going on. |
+| `nieuw` | Ids of people added in this session: "just found" (a dashed rim, a sheen that keeps sweeping over them and a "✦ just found" label; on their card and in Story: "Just found… Photos and a story will follow later."). |
+
+People are matched by `id`, never by their place in `personen` (places change when people are added or removed). Someone added in the last 14 days (`toegevoegd`) without a story or photo keeps the dashed rim, a slower sheen, a "✦ new" label and "New in the family tree since …" after the session. Live has no colour of its own: gold means adoption.
+
+Put only confirmed finds in data.json: a site with `live` shows every change to whoever has it open.
 
 ## Old format (v1)
 
