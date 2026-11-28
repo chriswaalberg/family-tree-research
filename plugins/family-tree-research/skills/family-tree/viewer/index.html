@@ -235,7 +235,7 @@ svg text{font-family:Inter,sans-serif}
 .sheet .ln{font-size:13.5px;color:#4a423b;line-height:1.6}
 .sheet .ct{margin:12px 0 4px;padding:10px 12px;background:var(--secondary);border-radius:calc(var(--radius) - 2px);font-size:13px;line-height:1.5;word-break:break-word}
 .sheet .ct a{color:var(--foreground)}
-.ct .cw{margin-top:6px}.ct>div+div{margin-top:10px}.cw b{font-weight:600}.cw .cw-src{opacity:.8}
+.ct .cw{margin-top:6px}.lc-lad{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:6px 0 2px}.lc-lad i{width:14px;height:5px;border-radius:3px;flex:none}.lc-lad i.h{width:9px;height:9px;border-radius:50%}.lc-lad i.wk{height:9px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--lcw)}.lc-lad i.h.wk{height:9px}.lc-lad em{font-style:normal;font-size:11.5px;color:var(--muted-foreground);margin:0 4px}.lc-lad em:first-child{margin-left:0}.lc-why{margin-top:4px;opacity:.85}.lc-n{font-weight:600}#lcTop{font-size:12.5px;color:var(--muted-foreground);padding:0 0 8px}.lc-top{margin-top:2px}.lc-top ol{margin:2px 0 0;padding-left:18px}.lc-top li{margin:1px 0}.lc-tb{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:#cfc3b3;text-underline-offset:2px}.lc-tb:hover{text-decoration-color:currentColor}.lc-top small{opacity:.75}.ct>div+div{margin-top:10px}.cw b{font-weight:600}.cw .cw-src{opacity:.8}
 .sheet>footer{flex-direction:row!important;flex-wrap:wrap;padding:16px 22px 18px!important}
 .btn.vhgo{background:var(--gold2);color:var(--walnut);border-color:var(--gold2)}.btn.vhgo:hover{background:#e6c27c;border-color:#e6c27c}
 .sbtn{justify-content:flex-start!important;min-width:250px;color:var(--muted-foreground)!important;font-weight:400!important;gap:8px!important}
@@ -571,6 +571,7 @@ main{padding-top:6px}
 .ls-r:hover{background:#fffaf1}.ls-r:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .ls-n{font:600 17px/1.25 Fraunces,Georgia,serif}.ls-r .aka{color:#7a7068;font-style:italic}
 .ls-y{color:#7a7068;font-size:13px;margin-left:8px;white-space:nowrap}.ls-rel{color:var(--gold);font-weight:600}
+.ls-lzs{font-size:13px;max-width:100%}.ls-lz{white-space:nowrap}.ls-top{font-size:12.5px;color:#7a7068;padding:2px 12px 10px;border-bottom:1px solid var(--line)}
 .ls-none{padding:40px 0;text-align:center;color:#7a7068}
 /* a row: two lines, the date of the sort on the right */
 .ls .ls-r{grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:baseline}
@@ -756,7 +757,7 @@ main{padding-top:6px}
   </div>
 </header></div>
 <div class="legwrap" id="setbar"><div class="setctl"><div id="genWrap" class="ctlgrp"><span class="ctllab" data-t="gens"></span><div id="gens" class="gsl" role="slider" tabindex="0" aria-valuemin="3" aria-valuemax="12" aria-valuenow="7"><div class="gsl-track"><div class="gsl-fill"></div></div><div class="gsl-ticks"></div><div class="gsl-thumb"><span>7</span></div></div></div>
-  <div id="colorWrap" class="ctlgrp"><span class="ctllab" data-t="color"></span><select id="color" class="select" data-t-aria="color"></select></div><label id="sibsWrap" class="ctlgrp sibs"><input type="checkbox" id="ksSibs" class="input"><span data-t="ks_sibs"></span></label></div><div id="legend"></div></div>
+  <div id="colorWrap" class="ctlgrp"><span class="ctllab" data-t="color"></span><select id="color" class="select" data-t-aria="color"></select></div><label id="sibsWrap" class="ctlgrp sibs"><input type="checkbox" id="ksSibs" class="input"><span data-t="ks_sibs"></span></label></div><div id="legend"></div><div id="lcTop" hidden></div></div>
 <main>
   <div class="linebar" id="lineBar" hidden></div>
   <div class="stage" id="stage"><div id="loading">…</div></div>
@@ -831,8 +832,13 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.88",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
-function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s}
+const PLUGIN_VERSION="0.9.89",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
+/* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
+const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
+function isWater(v){const t=String(v==null?"":v).replace(/<[^>]*>/g,"").split(",")[0].trim();return !!t&&WATER_RE.test(t)&&!/^(de|het|the)\s/i.test(t)}
+function waterPrep(s,tok){return LANG==="nl"?s.split(" in "+tok).join(" op de "+tok).split(" naar "+tok).join(" naar de "+tok).split("In "+tok).join("Op de "+tok)
+  :s.split(" in "+tok).join(" in the "+tok).split(" to "+tok).join(" to the "+tok).split(" for "+tok).join(" for the "+tok).split("In "+tok).join("In the "+tok)}
 function lab(x){if(x==null)return"";if(typeof x==="string")return x;return x[LANG]||x.nl||x.en||Object.values(x)[0]||""}
 const GEN_NL=["","Ouders","Grootouders","Overgrootouders","Betovergrootouders","Oudouders","Oudgrootouders","Oudovergrootouders","Oudbetovergrootouders","Stamouders","Stamgrootouders","Stamovergrootouders","Stambetovergrootouders","Edelouders","Edelgrootouders","Edelovergrootouders","Edelbetovergrootouders"];
 function ordEn(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
@@ -903,6 +909,76 @@ function hideTip(){tip.style.opacity=0}
 /* ---------- helpers ---------- */
 function parentsOf(i){const p=P[i],r=[];if(p.f>=0)r.push(p.f);if(p.m>=0)r.push(p.m);return r}
 function certOf(child,parent){const c=P[child].c;if(!c)return null;const k=P[child].f===parent?"f":"m";return c[k]||null}
+/* ===== ZEKERHEID VAN DE LIJN: certainty relative to the start person (it changes with the start person, so computed here, not in data.json).
+   line(i) = the weakest link on the best route from the root (doubt bubbles up): ancestors only upwards through parent links; others up to an
+   ancestor and then down; partners through their marriage (spc) or a shared child. link(i) = the link that ties i to the line: for an ancestor
+   "is he the parent of the child on the line", for a side branch the link to his own parent, for a partner the marriage.
+   A link marked "fout" is never a link. weak/last: {k: child, o: parent, st} or {h: [a, b], st} (marriage). */
+const LC_RANK=["zeker","waarschijnlijk","mogelijk","onbekend","niet gecheckt"];let LC_CACHE=null;
+function lcRank(st){const r=LC_RANK.indexOf(st);return st==="fout"?-1:r<0?LC_RANK.length-1:r}
+function lineCert(root){if(LC_CACHE&&LC_CACHE.root===root&&LC_CACHE.P===P)return LC_CACHE;
+  const n=P.length,best=new Int8Array(n).fill(99),weak=new Array(n).fill(null),last=new Array(n).fill(null);
+  const pst=(k,o)=>{const c=certOf(k,o);return c&&c[0]?c[0]:"niet gecheckt"};
+  const kids=P.map(()=>[]);P.forEach((p,k)=>{for(const o of [p.f,p.m])if(o>=0)kids[o].push(k)});
+  /* bottleneck search: buckets by rank, a node keeps the best (lowest) worst link */
+  const search=(starts,nb)=>{const b=LC_RANK.map(()=>[]);starts.forEach(x=>b[best[x]].push(x));
+    for(let r=0;r<b.length;r++)while(b[r].length){const x=b[r].pop();if(best[x]<r)continue;
+      for(const [y,st,sch] of nb(x)){const rk=lcRank(st);if(rk<0)continue;const w=Math.max(r,rk);
+        if(w<best[y]){best[y]=w;last[y]=Object.assign({},sch,{st});weak[y]=rk>r?last[y]:weak[x];b[w].push(y)}}}};
+  best[root]=0;
+  search([root],x=>[P[x].f,P[x].m].filter(o=>o>=0).map(o=>[o,pst(x,o),{k:x,o}]));
+  const anc=new Set();for(let i=0;i<n;i++)if(best[i]<99)anc.add(i);
+  for(let round=0;round<4;round++){
+    search([...Array(n).keys()].filter(i=>best[i]<99),x=>kids[x].filter(k=>!anc.has(k)).map(k=>[k,pst(k,x),{k,o:x}]));
+    let added=0;
+    for(let x=0;x<n;x++){if(best[x]<99)continue;let opt=null;
+      (P[x].sp||[]).forEach((y,j)=>{if(best[y]>=99)return;const mc=(P[x].spc&&P[x].spc[j])||(P[y].spc&&P[y].spc[(P[y].sp||[]).indexOf(x)]),st=mc&&mc[0]?mc[0]:"niet gecheckt",rk=lcRank(st);
+        if(rk<0)return;const w=Math.max(best[y],rk);if(!opt||w<opt.w)opt={w,y,rk,sch:{h:[y,x],st}}});
+      kids[x].forEach(k=>{if(best[k]>=99)return;const st=pst(k,x),rk=lcRank(st);if(rk<0)return;const w=Math.max(best[k],rk);if(!opt||w<opt.w)opt={w,y:k,rk,sch:{k,o:x,st}}});
+      if(opt){best[x]=opt.w;last[x]=opt.sch;weak[x]=opt.rk>best[opt.y]?opt.sch:weak[opt.y];added++}}
+    if(!added)break}
+  LC_CACHE={root,P,best,weak,last,anc,
+    line:i=>best[i]<99?LC_RANK[best[i]]:null,
+    link:i=>i===root?null:last[i]};
+  return LC_CACHE}
+/* the route of links from the root to i (each {k,o,st} or {h,st}), root first */
+function lcRoute(L,i){const out=[];let x=i,guard=0;while(x!==L.root&&L.last[x]&&guard++<400){const l=L.last[x];out.push(l);x=l.h?(l.h[0]===x?l.h[1]:l.h[0]):(l.o===x?l.k:l.o)}return out.reverse()}
+function lcRel(par){return _t(P[par].x==="M"?"lc_father":P[par].x==="F"?"lc_mother":"lc_parent")}
+function lcWeakText(w){if(!w)return "";const st=w.st,adv=["zeker","waarschijnlijk","mogelijk"].includes(st);
+  if(w.h)return _t(adv?"lc_weak_h":"lc_weak_hn",{a:P[w.h[0]].n,b:P[w.h[1]].n,st:certLabel(st).toLowerCase(),adv:_t("lc_adv_"+st)});
+  return _t(adv?"lc_weak":"lc_weak_n",{p:P[w.o].n,c:P[w.k].n,rel:lcRel(w.o),st:certLabel(st).toLowerCase(),adv:adv?_t("lc_adv_"+st):""})}
+/* person card: "Line to {start person}: probable", the route as a ladder (one bar per link, the weakest one ringed), the weakest link in words;
+   for someone on the line through a marriage also that marriage ("Link: certain · married to …" + why) */
+function lcHtml(i,compact){const root=state.root;if(i===root||!P[root])return "";const L=lineCert(root),st=L.line(i),nm=slEsc(P[root].n);
+  if(!st)return `<div class="ct">${_t("lc_none",{name:nm})}</div>`;
+  const rt=lcRoute(L,i),w=L.best[i]>0?L.weak[i]:null,col=s=>CERT[s]||CERT["niet gecheckt"];
+  const lad=rt.length>1?`<div class="lc-lad" style="--lcw:${col(st)}" aria-hidden="true"><em>${slEsc(firstName(P[root]))}</em>${rt.map(l=>`<i class="${l.h?"h":""}${l===w?" wk":""}" style="background:${col(l.st)}"></i>`).join("")}<em>${slEsc(firstName(P[i]))}</em></div>`:"";
+  const last=L.last[i];let mar="";
+  if(!compact&&last&&last.h){const y=last.h[0]===i?last.h[1]:last.h[0],j=(P[i].sp||[]).indexOf(y),mc=(P[i].spc&&P[i].spc[j])||(P[y].spc&&P[y].spc[(P[y].sp||[]).indexOf(i)]);
+    mar=`<div class="ct"><b style="color:${col(last.st)}">${slEsc(certLabel(last.st))}</b> ${_t("lc_married",{name:slEsc(P[y].n)})}${mc&&mc[1]?`<div class="cw"><b>${_t("why_"+last.st)||""}</b> ${slLink(mc[1])}</div>`:""}</div>`}
+  return `<div class="ct"><div>${_t("lc_line",{name:nm})} <b style="color:${col(st)}">${slEsc(certLabel(st))}</b></div>${lad}<div class="lc-why">${w?slEsc(lcWeakText(w)):_t("lc_all",{name:nm})}</div></div>${mar}`}
+/* totals: links by status (all parent links), people by the certainty of their line to the root, and the weakest links that pull most people */
+function lcNum(n){return n?` <b class="lc-n">${Number(n).toLocaleString(LANG==="nl"?"nl-NL":"en-GB")}</b>`:""}
+function lcLinkCounts(){const n={_:0};P.forEach((p,k)=>{for(const o of [p.f,p.m]){if(o<0)continue;const c=certOf(k,o);if(c&&c[0])n[c[0]]=(n[c[0]]||0)+1;else n._++}});return n}
+function lcPersonCounts(root){const L=lineCert(root),n={_:0};P.forEach((p,i)=>{if(i===root)return;const s=L.line(i);if(s)n[s]=(n[s]||0)+1;else n._++});return n}
+function lcTop(root,max){const L=lineCert(root),m=new Map();
+  P.forEach((p,i)=>{const w=L.best[i]>0?L.weak[i]:null;if(!w)return;if(!m.has(w))m.set(w,{w,n:0});m.get(w).n++});
+  return [...m.values()].sort((a,b)=>lcRank(b.w.st)-lcRank(a.w.st)||b.n-a.n).slice(0,max||5)}
+/* the person to open for a weak link: the parent (or the partner off the line) whose link is in doubt */
+function lcWho(w){return w.h?w.h[1]:w.o}
+function lcTopHtml(root,max){const t=lcTop(root,max);if(!t.length)return "";
+  return `<div class="lc-top"><b>${_t("lc_top")}</b><ol>${t.map(({w,n})=>`<li><button type="button" class="lc-tb" data-lcp="${lcWho(w)}"><span style="color:${CERT[w.st]||NONE}">●</span> ${slEsc(w.h?P[w.h[0]].n+" ⚭ "+P[w.h[1]].n:P[w.o].n+" → "+P[w.k].n)}</button> <small>${_t(n===1?"lc_pull1":"lc_pullN",{n})}</small></li>`).join("")}</ol></div>`}
+function lcTopWire(el){el.querySelectorAll("[data-lcp]").forEach(b=>b.onclick=()=>personSheet(+b.dataset.lcp))}
+Object.assign(I18N.nl,{ls_lz_all:"Elke zekerheid van de lijn",ls_lz:"Lijn tot {name}:",c_zek_l:"Zekerheid van de lijn tot {name}",lc_loose:"Niet verbonden",lc_top:"Zwakste schakels",lc_pull1:"trekt 1 persoon mee",lc_pullN:"trekt {n} personen mee"});
+Object.assign(I18N.en,{ls_lz_all:"Any certainty of the line",ls_lz:"Line to {name}:",c_zek_l:"Certainty of the line to {name}",lc_loose:"Not connected",lc_top:"Weakest links",lc_pull1:"pulls 1 person along",lc_pullN:"pulls {n} people along"});
+Object.assign(I18N.nl,{lc_line:"Lijn tot {name}:",lc_none:"Niet verbonden met {name}.",lc_all:"Elke schakel tot {name} is zeker.",lc_father:"de vader",lc_mother:"de moeder",lc_parent:"een ouder",
+ lc_adv_zeker:"zeker",lc_adv_waarschijnlijk:"waarschijnlijk",lc_adv_mogelijk:"mogelijk",
+ lc_weak:"Zwakste schakel: {p} is {adv} {rel} van {c}.",lc_weak_n:"Zwakste schakel: {p} als {rel} van {c}: {st}.",
+ lc_weak_h:"Zwakste schakel: het huwelijk van {a} en {b} is {adv}.",lc_weak_hn:"Zwakste schakel: het huwelijk van {a} en {b}: {st}.",lc_married:"getrouwd met {name}"});
+Object.assign(I18N.en,{lc_line:"Line to {name}:",lc_none:"Not connected to {name}.",lc_all:"Every link to {name} is certain.",lc_father:"the father",lc_mother:"the mother",lc_parent:"a parent",
+ lc_adv_zeker:"certainly",lc_adv_waarschijnlijk:"probably",lc_adv_mogelijk:"possibly",
+ lc_weak:"Weakest link: {p} is {adv} {rel} of {c}.",lc_weak_n:"Weakest link: {p} as {rel} of {c}: {st}.",
+ lc_weak_h:"Weakest link: the marriage of {a} and {b} is {adv} right.",lc_weak_hn:"Weakest link: the marriage of {a} and {b}: {st}.",lc_married:"married to {name}"});
 /* aangenomen / adoptie / pleeg: vierde element van c.f of c.m */
 const ADOPT_COL="#b48a3c";let ADOPT_CACHE=null,HAS_ADOPT=null;
 function isAdopt(child,parent){const c=certOf(child,parent);return !!(c&&c[3]&&!/^(biologisch|biological)$/i.test(c[3]))}
@@ -936,7 +1012,8 @@ function colorLegend(mode){
     return Object.keys(LINE_COL).filter(k=>ln[k]).map(k=>[`${ln[k]} <span style="opacity:.7">(${lab[k]})</span>`,LINE_COL[k]])}
   if(mode==="land"){const cnt=new Map();P.forEach(p=>{const c=landOf(p);if(c)cnt.set(c,(cnt.get(c)||0)+1)});
     return [...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a)).map(c=>[landName(c),landCol({_land:c})]).concat([[_t("unknown"),NONE]])}
-  if(mode==="zekerheid")return Object.keys(CERT).map(k=>[certLabel(k),CERT[k]]).concat([[_t("notAssessed"),NONE]]);
+  if(mode==="zekerheid"){const n=lcLinkCounts();return Object.keys(CERT).map(k=>[certLabel(k)+lcNum(n[k]),CERT[k]]).concat([[_t("notAssessed")+lcNum(n._),NONE]])}
+  if(mode==="lijnzek"){const n=lcPersonCounts(state.root);return Object.keys(CERT).filter(k=>n[k]).map(k=>[certLabel(k)+lcNum(n[k]),CERT[k]]).concat(n._?[[_t("lc_loose")+lcNum(n._),NONE]]:[])}
 }
 
 /* ================= WAAIER ================= */
@@ -963,6 +1040,7 @@ function drawFan(){
     if(mode==="lijn"){if(g<2)return"#4a423b";const key=slot.slice(0,2);const base=LINE_COL[key];return base}
     if(mode==="land")return landCol(P[i]);
     if(mode==="zekerheid"){if(child==null)return"#4a423b";const c=certOf(child,i);return c?(CERT[c[0]]||NONE):NONE}
+    if(mode==="lijnzek"){if(i===root)return"#4a423b";return CERT[lineCert(root).line(i)]||NONE}
   }
   function seg(i,g,a0,a1,slot,child){
     const ri=RI(g),ro=RO(g),rw=ro-ri,s0=gSeg.childNodes.length,t0=gTxt.childNodes.length;
@@ -1079,6 +1157,7 @@ function drawCosmos(){
   for(let g=gmin;g<=gmax;g++){if(rad(g))el("circle",{cx,cy,r:rad(g),fill:"none",stroke:g===0?"#d9cfc2":"#efe9df","stroke-dasharray":g===0?"":"2 4"},svg)}
   if(GAPS.length){const gG=el("g",{fill:"none",stroke:"#cdbfae","stroke-width":1},svg);GAPS.forEach(q=>{const r=rad(q.g);el("circle",{cx:cx+r*Math.cos(q.a),cy:cy+r*Math.sin(q.a),r:Math.min(3,Math.max(.8,r*q.w*.3))},gG)})}
   const col=n=>{if(mode==="land")return landCol(P[n.x]);if(mode==="zekerheid"){const ch=n.bb?n.ped:null;const c=ch!=null?certOf(ch,n.x):null;return c?CERT[c[0]]||NONE:(n.x===root?"#2a2622":NONE)}
+    if(mode==="lijnzek")return n.x===root?"#2a2622":CERT[lineCert(root).line(n.x)]||NONE;
     return n.line?LINE_COL[n.line]:"#4a423b"};
   const AD=adoptSet(root);{const markS=s=>{s.ad=true;s.sp.forEach(x=>x.ad=true);s.kids.forEach(markS)};for(const n of B)if(AD.has(n.x)){n.sp.forEach(x=>x.ad=true);n.side.forEach(markS)}}
   const gE=el("g",{fill:"none"},svg),gN=el("g",{},svg);
@@ -1188,7 +1267,7 @@ function drawTijdlijn(){
     const c=n.child?certOf(n.child.i,n.i):null;const spl=pl=>pl.split(",").slice(0,2).map(x=>x.trim()).join(", ");
     pop.innerHTML=`<button class="x" aria-label="${_t("close")}">✕</button><div class="nm">${slEsc(p.n)}</div>
       <div class="ln">${p.bdate?"° "+p.bdate:n.est&&!p.living?_t("estBorn",{y:n.y}):""}${p.bplac?" · "+spl(p.bplac):""}</div>${p.ddate||p.dplac?`<div class="ln">† ${p.ddate||"?"}${p.dplac?" · "+spl(p.dplac):""}${p.by&&p.dy?" "+_t("age",{n:p.dy-p.by}):""}</div>`:""}
-      ${c?`<div class="ln"><span class="exc" style="background:${CERT[c[0]]||"#bfb6a8"}"></span>${_t("relToChild")}${certLabel(c[0])}</div>`:""}
+      ${c?`<div class="ln"><span class="exc" style="background:${CERT[c[0]]||"#bfb6a8"}"></span>${_t("relToChild")}${certLabel(c[0])}</div>`:""}${lcHtml(n.i,true)}
       ${g>0?`<table><tr><th>${relName}</th><th>${_t("th_exp")}</th><th>${_t("th_found")}</th><th>${_t("th_dup")}</th><th>${_t("th_miss")}</th></tr><tr><td>${_t("genN",{n:g})}</td><td>${exp}</td><td>${found}</td><td>${found-un}</td><td>${exp-found}</td></tr></table>`:""}
       <div class="btns">${vhBtn(n.i,"sm")}${n.i!==base?`<button class="btn" data-variant="outline" data-size="sm" data-a="root">${_t("makeRoot")}</button>`:""}${n.i!==base?`<button class="btn" data-variant="outline" data-size="sm" data-a="kw">${_t("openLine")}</button>`:""}</div>`;
     pop.style.display="";placePop(n);
@@ -1302,7 +1381,7 @@ function slSheet(i,child,code,base,act){
   const line=(sym,d,pl)=>d||pl?`<div class="ln">${sym} ${[d,pl].filter(Boolean).map(slEsc).join(" · ")}</div>`:"";
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div>
     <header><p class="rel">${rel}${code?_t("genKw",{g:code.length,k:num}):""}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
-    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${ownSrcHtml(p)}
+    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${ownSrcHtml(p)}${lcHtml(i)}
     ${c?`<div class="ct"><b style="color:${CERT[c[0]]||"#7a7068"}">${slEsc(certLabel(c[0]))}</b>${_t("relWith",{name:slEsc(short(P[child]))})}${c[3]&&!/^(biologisch|biological)$/i.test(c[3])?`<br><b style="color:#9c7633">♥ ${slEsc(_t("vh_adopt_par",Object.assign({child:vhFn(P[child])},vhPro(p))))}</b>`:""}${(w=>w?(/^<div/.test(w)?w:"<br>"+w):"")(certWhy(c))}</div>`:hasChild?`<div class="ct">${_t("notAssessedRel",{name:slEsc(short(P[child]))})}</div>`:""}</section>
     <footer>${vhBtn(i)}${act?`<button type="button" class="btn" data-a="act">${act.label}</button>`:""}${i!==base?`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`:""}<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button></footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
@@ -1673,7 +1752,7 @@ function vhRedraw(focus,sib,glide){const st=$("stage"),hold=st.offsetHeight;st.s
 
 /* tijdgeest: data.json → "tijdgeest": {plaatsen:[{id,naam,match,leven,gebeurtenissen,beelden}], algemeen:{gebeurtenissen}} */
 /* label boven een tijdgeest-beeld, naar soort (foto, tekening, prent, schilderij, kaart, munt, affiche; Engelse namen mogen ook) */
-function vhKind(b){const m={photo:"foto",drawing:"tekening",print:"prent",painting:"schilderij",map:"kaart",coin:"munt",poster:"affiche",newspaper:"krant",clipping:"krant",krantenknipsel:"krant"},s=String((b&&b.soort)||"").trim().toLowerCase(),k=m[s]||s;return _t(I18N.en["tg_k_"+k]!=null?"tg_k_"+k:"tg_k_x")}
+function vhKind(b){const m={photo:"foto",drawing:"tekening",print:"prent",painting:"schilderij",map:"kaart",coin:"munt",poster:"affiche",newspaper:"krant",clipping:"krant",krantenknipsel:"krant",scan:"document",deed:"document",record:"document",akte:"document"},s=String((b&&b.soort)||"").trim().toLowerCase(),k=m[s]||s;return _t(I18N.en["tg_k_"+k]!=null?"tg_k_"+k:"tg_k_x")}
 function vhTG(){return (typeof D!=="undefined"&&D&&D.tijdgeest)||null}
 function vhSpan(p){const s=p.by;if(!s)return null;const e=p.dy||(p.levend?new Date().getFullYear():s+60);return [s,Math.max(s,e)]}
 /* zeitgeist places where this person lived, with the years they provably lived there ("woon": own events, marriages, children's births).
@@ -1705,8 +1784,8 @@ function vhTijdgeest(i,seen){const T=vhTG();if(!T)return"";const p=P[i];if(p.liv
   const [s,e]=sp,mid=(s+e)/2,pls=vhPlacesOf(p);let html="";
   for(const {pl,iv} of pls)for(const [a,b] of iv)for(const [li,L] of (pl.leven||[]).entries()){const key="L:"+pl.id+":"+L.van,m=(a+b)/2;
     if(m>=L.van&&m<L.tot&&!seen.has(key)){seen.add(key);html+=`<div class="vh-k" data-y="${Math.max(L.van,a)}" data-tgp="${slEsc(pl.id)}" data-tgl="${li}">${slEsc(lab(L.titel)||_t("vh_tg_life",{plaats:lab(pl.naam)}))}</div>${vhParas(lab(L.tekst))}`}}
-  for(const best of (seen.assign&&seen.assign.get(i))||[]){seen.add("B:"+best.bestand);const t=lab(best.titel);
-    html+=`<figure class="vh-fig" data-y="${best.jaar||Math.round(((best.van||0)+(best.tot||best.van||0))/2)||""}"${best.soort?` data-soort="${slEsc(best.soort)}"`:""}><div class="vh-fk">${slEsc(vhKind(best))}</div><button type="button" class="vh-fimg" data-tgimg="${slEsc(best.bestand)}" data-tgt="${slEsc(t)}" title="${slEsc(t)}"><img loading="lazy" src="${slEsc(best.bestand)}" alt="${slEsc(t)}"></button><figcaption><b>${slEsc(t)}</b>${best.maker?" · "+slEsc(best.maker):""}${best.datering?" · "+slEsc(best.datering):""}${best.bron?` · <a href="${slEsc(best.bron[1])}" target="_blank" rel="noopener">${slEsc(best.bron[0])}</a>`:""}${best.bijschrift?`<span>${slEsc(lab(best.bijschrift))}</span>`:""}</figcaption></figure>`}
+  for(const best of (seen.assign&&seen.assign.get(i))||[]){seen.add("B:"+best.bestand);const t=lab(best.titel),bp=(T.plaatsen||[]).find(q=>(q.beelden||[]).includes(best));
+    html+=`<figure class="vh-fig" data-y="${best.jaar||Math.round(((best.van||0)+(best.tot||best.van||0))/2)||""}"${bp?` data-tgp="${slEsc(bp.id)}"`:""}${best.soort?` data-soort="${slEsc(best.soort)}"`:""}><div class="vh-fk">${slEsc(vhKind(best))}</div><button type="button" class="vh-fimg" data-tgimg="${slEsc(best.bestand)}" data-tgt="${slEsc(t)}" title="${slEsc(t)}"><img loading="lazy" src="${slEsc(best.bestand)}" alt="${slEsc(t)}"></button><figcaption><b>${slEsc(t)}</b>${best.maker?" · "+slEsc(best.maker):""}${best.datering?" · "+slEsc(best.datering):""}${best.bron?` · <a href="${slEsc(best.bron[1])}" target="_blank" rel="noopener">${slEsc(best.bron[0])}</a>`:""}${best.bijschrift?`<span>${slEsc(lab(best.bijschrift))}</span>`:""}</figcaption></figure>`}
   const evs=[];const add=(ev,lok,iv)=>{const a=ev.van||ev.jaar,b=ev.tot||ev.jaar,key="E:"+(lok||"alg")+":"+ev.jaar+":"+lab(ev.tekst).slice(0,24);
     if(seen.has(key)||b<s+6||a>e||(iv&&!vhInIv(iv,a,b)))return;evs.push({ev,key,lok})};
   for(const {pl,iv} of pls)for(const ev of pl.gebeurtenissen||[])add(ev,pl.id,iv);
@@ -2002,7 +2081,7 @@ function famSheet(i,info){
   if(i!==r)btns.push(`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`);
   btns.push(`<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button>`);
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div><header><p class="rel">${rel}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
-    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${ownSrcHtml(p)}${hasPar?`<div class="ct">${crow(_t("Father"),p.f,cf)}${crow(_t("Mother"),p.m,cm)}</div>`:""}</section><footer>${btns.join("")}</footer></div>`;
+    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${ownSrcHtml(p)}${lcHtml(i)}${hasPar?`<div class="ct">${crow(_t("Father"),p.f,cf)}${crow(_t("Mother"),p.m,cm)}</div>`:""}</section><footer>${btns.join("")}</footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
   const b=a=>dlg.querySelector(`[data-a="${a}"]`);
@@ -2420,16 +2499,16 @@ Object.assign(I18N.nl,{sw_btn:"Kaarten",sw_btn_t:"Het verhaal als kaarten die va
  sw_hint:"Tik rechts: verder · tik links: terug · vasthouden: pauze · omhoog vegen: een generatie verder terug",
  sw_family:"Gezin",sw_sibs:"Broers en zussen",
  bg_title:"Kaartbudget",bg_intro:"Hoeveel kaarten laat Kaarten zien als je bij deze persoon begint, en hoe lang is de langste reeks met alleen tekst? Doel: hooguit {max} kaarten en {run} tekstkaarten op rij. Kaarten met een beeld (ook tekst óp een beeld) breken een reeks.",
- bg_who:"Persoon",bg_n:"Kaarten",bg_run:"Tekst op rij",bg_where:"Waar",bg_ok:"in orde",bg_close:"Sluiten",bg_card:"kaart {n}",
+ bg_who:"Persoon",bg_ownn:"Uit het verhaal",bg_viewer:"Van de viewer",bg_g_map:"landkaart",bg_g_era:"meegemaakt",bg_g_events:"in die tijd",bg_g_life:"leven",bg_g_tgimg:"tijdgeestbeeld",bg_g_person:"persoon en gezin",bg_g_sib:"bijzonder familielid",bg_n:"Kaarten",bg_run:"Tekst op rij",bg_where:"Waar",bg_ok:"in orde",bg_close:"Sluiten",bg_card:"kaart {n}",
  bg_many:"Te veel kaarten: voeg verhaalkaarten samen of laat er een paar weg.",bg_long:"Te lange reeks tekst: geef een kaart in deze reeks een beeld (\"kaart\" bij het beeld) of voeg kaarten samen.",
- bg_own:"Met een eigen verhaal",bg_other:"Zonder eigen verhaal, maar boven het doel",bg_none:"Niemand.",sw_era:"Meegemaakt",sw_doc:"Bekijk document",sw_view:"Bekijk beeld",sw_nextp:"hierna: {name}",sw_route:"Afgelegde route",sw_death:"Afscheid",sw_scan:"Hele krant",tg_k_foto:"Een foto uit die tijd",tg_k_tekening:"Een tekening uit die tijd",tg_k_prent:"Een prent uit die tijd",tg_k_schilderij:"Een schilderij uit die tijd",tg_k_kaart:"Een kaart uit die tijd",tg_k_munt:"Een munt uit die tijd",tg_k_affiche:"Een affiche uit die tijd",tg_k_krant:"Uit de krant",tg_k_x:"Een beeld uit die tijd",sw_birth:"Geboren"});
+ bg_own:"Met een eigen verhaal",bg_other:"Zonder eigen verhaal, maar boven het doel",bg_none:"Niemand.",sw_era:"Meegemaakt",sw_doc:"Bekijk document",sw_view:"Bekijk beeld",sw_nextp:"hierna: {name}",sw_route:"Afgelegde route",sw_death:"Afscheid",sw_scan:"Hele krant",sw_page:"Hele bladzijde",tg_k_document:"Uit het archief",tg_k_foto:"Een foto uit die tijd",tg_k_tekening:"Een tekening uit die tijd",tg_k_prent:"Een prent uit die tijd",tg_k_schilderij:"Een schilderij uit die tijd",tg_k_kaart:"Een kaart uit die tijd",tg_k_munt:"Een munt uit die tijd",tg_k_affiche:"Een affiche uit die tijd",tg_k_krant:"Uit de krant",tg_k_x:"Een beeld uit die tijd",sw_birth:"Geboren"});
 Object.assign(I18N.en,{sw_btn:"Cards",sw_btn_t:"The story as cards that play by themselves",sw_close:"Close",sw_pause:"Pause",sw_play:"Play",sw_next:"Next",sw_prev:"Previous",
  sw_hint:"Tap right: next · tap left: back · hold: pause · swipe up: one generation further back",
  sw_family:"Family",sw_sibs:"Brothers and sisters",
  bg_title:"Card budget",bg_intro:"How many cards does Cards show when you start at this person, and how long is the longest run of text only? Aim: at most {max} cards and {run} text cards in a row. Cards with an image (also text on an image) break a run.",
- bg_who:"Person",bg_n:"Cards",bg_run:"Text in a row",bg_where:"Where",bg_ok:"fine",bg_close:"Close",bg_card:"card {n}",
+ bg_who:"Person",bg_ownn:"From the story",bg_viewer:"From the viewer",bg_g_map:"map",bg_g_era:"lived through",bg_g_events:"around that time",bg_g_life:"life",bg_g_tgimg:"zeitgeist image",bg_g_person:"person and family",bg_g_sib:"remarkable relative",bg_n:"Cards",bg_run:"Text in a row",bg_where:"Where",bg_ok:"fine",bg_close:"Close",bg_card:"card {n}",
  bg_many:"Too many cards: merge story cards or leave a few out.",bg_long:"Too much text in a row: give a card in this run an image (\"card\" on the image) or merge cards.",
- bg_own:"With an own story",bg_other:"Without an own story, but over the aim",bg_none:"Nobody.",sw_era:"Lived through",sw_doc:"View document",sw_view:"View image",sw_nextp:"next: {name}",sw_route:"Route so far",sw_death:"Farewell",sw_scan:"Whole page",tg_k_foto:"A photo from that time",tg_k_tekening:"A drawing from that time",tg_k_prent:"A print from that time",tg_k_schilderij:"A painting from that time",tg_k_kaart:"A map from that time",tg_k_munt:"A coin from that time",tg_k_affiche:"A poster from that time",tg_k_krant:"From the newspaper",tg_k_x:"An image from that time",sw_birth:"Born"});
+ bg_own:"With an own story",bg_other:"Without an own story, but over the aim",bg_none:"Nobody.",sw_era:"Lived through",sw_doc:"View document",sw_view:"View image",sw_nextp:"next: {name}",sw_route:"Route so far",sw_death:"Farewell",sw_scan:"Whole page",sw_page:"Whole page",tg_k_document:"From the archive",tg_k_foto:"A photo from that time",tg_k_tekening:"A drawing from that time",tg_k_prent:"A print from that time",tg_k_schilderij:"A painting from that time",tg_k_kaart:"A map from that time",tg_k_munt:"A coin from that time",tg_k_affiche:"A poster from that time",tg_k_krant:"From the newspaper",tg_k_x:"An image from that time",sw_birth:"Born"});
 let SW=null;
 const SW_KIND={vh_begin:"b",vh_born_dp:"b",vh_born_d:"b",vh_born_p:"b",vh_born_none:"b",vh_age:"b",vh_ageX:"b",vh_living:"b",
   vh_job:"b",vh_kidsN:"k",vh_kids1:"k",vh_kidsSolo:"k",vh_kidsN_living:"k",vh_kids1_living:"k",vh_kidsSolo_living:"k",vh_other1:"f",vh_otherN:"f",vh_sibs1:"b",vh_sibsN:"b",vh_half1:"b",vh_halfN:"b",vh_moveLand:"f",vh_movePlace:"k",
@@ -2498,8 +2577,8 @@ function swBuild(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
     if(kidS.length)add("family",`<div class="sw-k">${_t("sw_family")}</div><div class="sw-big">${p.ch.length>1?p.ch.length:""}</div><div class="sw-t">${T(kidS)}</div>`,{len:lenOf(kidS),y:Math.min(...p.ch.map(c=>P[c].by||Infinity))});
     if(vhHas(p)){const paras=vhParaList(swCardText(p)),imgs=swCardImgs(p),slot=vhImgSlots(paras,imgs),py=vhParaYears(paras,p);
       /* each paragraph (or each card of the card version) a card, and the images that belong to it right after it */
-      paras.forEach((x,j)=>{add("story",`<div class="sw-k">✦ ${slEsc(_t("vh_title",{name:fn}))}</div><div class="sw-t"><p>${vhMd(x)}</p></div>${j===paras.length-1?`<div class="sw-note">${vhSources(p)}</div>`:""}`,{len:x.length,y:py[j],hook:j===0&&swCardText(p)!==lab(p.verhaal)});
-        imgs.forEach((b,k)=>{if(slot[k]!==j)return;add("img",`${b.soort?`<div class="sw-k">${slEsc(vhKind(b))}</div>`:""}<figure class="sw-fig"><img src="${slEsc(b.bestand)}" alt=""></figure><div class="sw-cap"><b>${slEsc(lab(b.titel)||"")}</b>${[b.maker,b.datering].filter(Boolean).map(slEsc).join(" · ")}${b.bijschrift?`<span>${slEsc(lab(b.bijschrift))}</span>`:""}${b.scan?`<button type="button" class="sw-scan" data-scan="1">⤢ ${_t("sw_scan")}</button>`:""}</div>`,{img:1,paper:SW_PAPER.test(b.soort||""),y:py[j],scan:b.scan?vhScanItems(b.bestand,b.scan,lab(b.titel)||""):null,
+      paras.forEach((x,j)=>{add("story",`<div class="sw-k">✦ ${slEsc(_t("vh_title",{name:fn}))}</div><div class="sw-t"><p>${vhMd(x)}</p></div>${j===paras.length-1?`<div class="sw-note">${vhSources(p)}</div>`:""}`,{own:1,len:x.length,y:py[j],hook:j===0&&swCardText(p)!==lab(p.verhaal)});
+        imgs.forEach((b,k)=>{if(slot[k]!==j)return;add("img",`${b.soort?`<div class="sw-k">${slEsc(vhKind(b))}</div>`:""}<figure class="sw-fig"><img src="${slEsc(b.bestand)}" alt=""></figure><div class="sw-cap"><b>${slEsc(lab(b.titel)||"")}</b>${[b.maker,b.datering].filter(Boolean).map(slEsc).join(" · ")}${b.bijschrift?`<span>${slEsc(lab(b.bijschrift))}</span>`:""}${b.scan?`<button type="button" class="sw-scan" data-scan="1">⤢ ${_t(vhKind(b)===_t("tg_k_krant")?"sw_scan":"sw_page")}</button>`:""}</div>`,{img:1,own:1,hookImg:j===0&&swCardText(p)!==lab(p.verhaal),paper:SW_PAPER.test(b.soort||""),y:py[j],scan:b.scan?vhScanItems(b.bestand,b.scan,lab(b.titel)||""):null,
           ov:{from:"story",src:b.bestand,cred:[b.soort?vhKind(b):"",lab(b.titel),b.maker,b.datering].filter(Boolean).map(slEsc).join(" · ")}})})})}
     /* a separate family card only when there is more than the children (another partner, a move to another country); otherwise the children (and a move within the country) are on the intro card */
     else if(S.f.length)add("family",`<div class="sw-k">${_t("sw_family")}</div><div class="sw-big">${p.ch.length>1?p.ch.length:""}</div><div class="sw-t">${T(S.k.concat(S.f))}</div>`,{len:S.k.concat(S.f).join(" ").length,y:Math.min(...p.ch.map(c=>P[c].by||Infinity))});
@@ -2514,10 +2593,10 @@ function swBuild(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
         const sp=vhSpan(p);
         els.forEach(el=>{const f=swFrontYear(el.textContent);
           if(f&&sp){const lo=sp[0]-SW_LIFE_BEFORE,hi=sp[1];if(f.dir>0?hi<f.y:f.dir<0?lo>f.y:(f.y<lo||f.y>hi))return}
-          add("life",`<div class="sw-k">${slEsc(x.head)}</div><div class="sw-t">${el.outerHTML}</div>`,{len:el.textContent.length,y:f&&f.dir>=0?Math.max(f.y,x.y||0)||f.y:x.y})})}
+          add("life",`<div class="sw-k">${slEsc(x.head)}</div><div class="sw-t">${el.outerHTML}</div>`,{tgp:x.ref?x.ref[0]:null,len:el.textContent.length,y:f&&f.dir>=0?Math.max(f.y,x.y||0)||f.y:x.y})})}
       else if(x.type==="img"){const im=x.el.querySelector("img"),cap=x.el.querySelector("figcaption");
         add("img",`<div class="sw-k">${slEsc((x.el.querySelector(".vh-fk")||{}).textContent||_t("tg_k_x"))}</div><figure class="sw-fig"><img src="${slEsc(im.getAttribute("src"))}" alt="${slEsc(im.alt)}"></figure><div class="sw-cap">${cap?cap.innerHTML.replace("</b> · ","</b>"):""}</div>`,{img:1,paper:SW_PAPER.test(x.el.dataset.soort||""),y:x.y,
-          ov:{from:"tg",src:im.getAttribute("src"),cred:(()=>{const k=(x.el.querySelector(".vh-fk")||{}).textContent||"";if(!cap)return slEsc(k);const c=cap.cloneNode(true);c.querySelectorAll("span").forEach(e=>e.remove());c.querySelectorAll("a").forEach(a=>a.textContent=a.textContent.replace(/\s*\(.*\)\s*$/,""));
+          ov:{from:"tg",tgp:x.el.dataset.tgp||null,src:im.getAttribute("src"),cred:(()=>{const k=(x.el.querySelector(".vh-fk")||{}).textContent||"";if(!cap)return slEsc(k);const c=cap.cloneNode(true);c.querySelectorAll("span").forEach(e=>e.remove());c.querySelectorAll("a").forEach(a=>a.textContent=a.textContent.replace(/\s*\(.*\)\s*$/,""));
             return (k?slEsc(k)+" · ":"")+c.innerHTML.replace(/<\/?b>/g,"")})()}})}
       else evq.push(x)}
     const evs=swPickEvents(evq),evLen=x=>{const d=document.createElement("div");d.innerHTML=x.html;return d.textContent.length};
@@ -2542,8 +2621,8 @@ function swBuild(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
         return `<button type="button" class="sw-opt${q===nxt?" rec":""}" data-go="${q}">${q===vhBest(i)?`<span class="st">★ ${_t("vh_rec")}</span>`:""}<small>${slEsc(_t("vh_parent",Object.assign({rel:p.f===q?_t("father"):_t("mother")},vhPro(p))))}</small><b>${slEsc(qq.n)}</b><span>${slEsc(yrs(qq))}${pl?" · "+slEsc(pl):""}</span></button>`}).join("")}</div>`,{len:120})}
     else if(!par.length)add("end",`<div class="sw-k">${_t("vh_end_t")}</div><p class="sw-t">${_t("vh_end",{fn:slEsc(fn)})}</p><div class="sw-btns"><button type="button" class="sw-btn" data-a="restart">↺ ${_t("vh_restart")}</button><button type="button" class="sw-btn" data-a="close">${_t("sw_close")}</button></div>`,{stay:1});
     /* one timeline: intro first, death and the fork/end last, everything in between by year (stable; no year = stays after the card before it) */
-    /* the first card of a card version is the hook: always right after the intro */
-    const head=cards.filter(c=>c.kind==="intro"||c.hook),tail=cards.filter(c=>c.kind==="death"||c.kind==="fork"||c.kind==="end"),mid=vhSortByYear(cards.filter(c=>!head.includes(c)&&!tail.includes(c)));
+    /* the first card of a card version is the hook: always right after the intro, with its own image (kaart: 1) right behind it, so the image becomes its background */
+    const head=cards.filter(c=>c.kind==="intro"||c.hook||c.hookImg),tail=cards.filter(c=>c.kind==="death"||c.kind==="fork"||c.kind==="end"),mid=vhSortByYear(cards.filter(c=>!head.includes(c)&&!tail.includes(c)));
     const merged=[];for(const c of mid){const l=merged[merged.length-1];if(c.kind==="events"&&l&&l.kind==="events"&&l.len+c.len<=220){l.li+=c.li;l.len+=c.len;l.html=`<div class="sw-k">${slEsc(l.head)}</div><ul class="sw-ev">${l.li}</ul>`}else merged.push(c)}
     return {i,lc,fn,cards:swOverlay(swMapHtml(p,head.concat(merged,tail)))}})}
 /* the map moments of one person on the trail (Story and Cards alike): walking through their life from where the trail was (MS.here = the birthplace
@@ -2646,25 +2725,29 @@ function swMapHtml(p,cs){const ms=cs.filter(c=>c.mapIt);if(!ms.length)return cs;
 function swOverlay(cs){const ok=(c,from)=>c&&c.kind==="img"&&!c.paper&&!c.scan&&c.ov&&c.ov.from===from&&!c.used,pair=new Map();
   /* a story card takes the story image right after it */
   cs.forEach((c,j)=>{if(c.kind==="story"&&ok(cs[j+1],"story")){cs[j+1].used=1;pair.set(c,cs[j+1])}});
-  /* a life card takes this person's zeitgeist image closest in year (a neighbour wins a tie) */
+  /* a life card takes this person's zeitgeist image of the same place closest in year (a neighbour wins a tie); none of that place = no background */
   cs.forEach((c,j)=>{if(c.kind!=="life")return;let best=null,bd=Infinity;
-    cs.forEach((d,k)=>{if(!ok(d,"tg"))return;const dy=Math.abs((d.y!=null?d.y:c.y||0)-(c.y||0))+Math.abs(k-j)/100;if(dy<bd){bd=dy;best=d}});
+    cs.forEach((d,k)=>{if(!ok(d,"tg")||!c.tgp||d.ov.tgp!==c.tgp)return;const dy=Math.abs((d.y!=null?d.y:c.y||0)-(c.y||0))+Math.abs(k-j)/100;if(dy<bd){bd=dy;best=d}});
     if(best){best.used=1;pair.set(c,best)}});
   return cs.filter(c=>!c.used).map(c=>{const im=pair.get(c);if(!im)return c;
-    return Object.assign({},c,{kind:"ov",bg:im.ov.src,html:`<figure class="sw-fig"><img src="${slEsc(im.ov.src)}" alt=""></figure>${c.html}${im.ov.cred?`<div class="sw-ovc">${im.ov.cred}</div>`:""}`})})}
+    return Object.assign({},c,{kind:"ov",was:c.kind,bg:im.ov.src,html:`<figure class="sw-fig"><img src="${slEsc(im.ov.src)}" alt=""></figure>${c.html}${im.ov.cred?`<div class="sw-ovc">${im.ov.cred}</div>`:""}`})})}
 /* card budget (#kaartbudget / #cardbudget): per person the real number of cards when Cards starts there, and the longest run of text cards */
 const SW_BUDGET_MAX=15,SW_BUDGET_RUN=3;
 function swBudgetOf(i){const keep=SW;let cs;try{SW={path:swPlan([i])};swBuild();cs=SW.gens[0].cards}finally{SW=keep}
   cs=cs.filter(c=>c.kind!=="fork"&&c.kind!=="end");let run=[],best=[],sn=0;
   const cardLab=c=>{if(c.kind==="story"){sn++;return _t("bg_card",{n:sn})}const d=document.createElement("div");d.innerHTML=c.html;const k=d.querySelector(".sw-k");return (k?k.textContent:c.kind).replace(/^✦\s*/,"").trim()||c.kind};
   cs.forEach(c=>{const l=cardLab(c);if(c.kind==="img"||c.kind==="ov"||c.kind==="map"){run=[]}else{run.push(l);if(run.length>best.length)best=run.slice()}});
-  return {n:cs.length,run:best.length,where:best}}
+  const vk={};cs.forEach(c=>{if(c.own)return;const g=SW_BG_GROUP[c.was||c.kind]||"person";vk[g]=(vk[g]||0)+1});
+  return {n:cs.length,own:cs.filter(c=>c.own).length,vk,run:best.length,where:best}}
+/* card budget: which viewer cards (not from the story) there are, by group */
+const SW_BG_GROUP={map:"map",era:"era",events:"events",life:"life",img:"tgimg",intro:"person",family:"person",sibs:"person",sib:"sib",death:"person"};
+function swBudgetViewer(b){return Object.keys(b.vk).sort((x,y)=>b.vk[y]-b.vk[x]).map(g=>b.vk[g]+" "+_t("bg_g_"+g)).join(" · ")}
 function swBudgetShow(){let el=$("swb");if(!el){el=document.createElement("div");el.id="swb";el.className="swb";el.setAttribute("role","dialog");document.body.appendChild(el)}
   const row=i=>{const b=swBudgetOf(i),many=b.n>SW_BUDGET_MAX,long=b.run>SW_BUDGET_RUN;
-    return {i,b,bad:many||long,html:`<tr class="${many||long?"bad":""}"><td>${slEsc(P[i].n)}<small>${slEsc(yrs(P[i]))}</small></td><td class="num${many?" x":""}">${b.n}</td><td class="num${long?" x":""}">${b.run}</td><td>${long?slEsc(b.where.join(" · ")):""}${many||long?`<small>${[many?_t("bg_many"):"",long?_t("bg_long"):""].filter(Boolean).join(" ")}</small>`:`<small>${_t("bg_ok")}</small>`}</td></tr>`}};
+    return {i,b,bad:many||long,html:`<tr class="${many||long?"bad":""}"><td>${slEsc(P[i].n)}<small>${slEsc(yrs(P[i]))}</small></td><td class="num${many?" x":""}">${b.n}</td><td class="num">${b.own}</td><td><small>${slEsc(swBudgetViewer(b))}</small></td><td class="num${long?" x":""}">${b.run}</td><td>${long?slEsc(b.where.join(" · ")):""}${many||long?`<small>${[many?_t("bg_many"):"",long?_t("bg_long"):""].filter(Boolean).join(" ")}</small>`:`<small>${_t("bg_ok")}</small>`}</td></tr>`}};
   const own=P.map((p,i)=>i).filter(i=>vhHas(P[i])).map(row).sort((a,b)=>b.bad-a.bad||b.b.n-a.b.n);
   const other=P.map((p,i)=>i).filter(i=>!vhHas(P[i])&&!P[i].living).map(i=>({i,b:swBudgetOf(i)})).filter(x=>x.b.n>SW_BUDGET_MAX).map(x=>row(x.i));
-  const tbl=rs=>rs.length?`<table><thead><tr><th>${_t("bg_who")}</th><th>${_t("bg_n")}</th><th>${_t("bg_run")}</th><th>${_t("bg_where")}</th></tr></thead><tbody>${rs.map(r=>r.html).join("")}</tbody></table>`:`<p>${_t("bg_none")}</p>`;
+  const tbl=rs=>rs.length?`<table><thead><tr><th>${_t("bg_who")}</th><th>${_t("bg_n")}</th><th>${_t("bg_ownn")}</th><th>${_t("bg_viewer")}</th><th>${_t("bg_run")}</th><th>${_t("bg_where")}</th></tr></thead><tbody>${rs.map(r=>r.html).join("")}</tbody></table>`:`<p>${_t("bg_none")}</p>`;
   el.innerHTML=`<div class="swb-in"><button type="button" class="swb-x">${_t("bg_close")}</button><h2>${_t("bg_title")}</h2><p>${_t("bg_intro",{max:SW_BUDGET_MAX,run:SW_BUDGET_RUN})}</p><h3>${_t("bg_own")}</h3><div class="swb-t">${tbl(own)}</div><h3>${_t("bg_other")}</h3><div class="swb-t">${tbl(other)}</div></div>`;
   el.hidden=false;if(!/^#(kaartbudget|cardbudget)$/.test(location.hash))history.replaceState(null,"","#"+(LANG==="nl"?"kaartbudget":"cardbudget"));el.querySelector(".swb-x").onclick=()=>{el.hidden=true;history.replaceState(navSnap(),"",navUrl())}}
 function swDur(c){if(c.stay)return 0;if(c.kind==="map")return 8000;if(c.img)return c.paper?12000:7000;return Math.max(5000,Math.min(15000,3200+48*(c.len||60)))+(c.kind==="ov"?1500:0)}
@@ -2907,7 +2990,7 @@ Object.assign(I18N.en,{v_lijst:"List",ls_find:"Search the list…",ls_name:"Name
 /* a row: name + years, below it relation, added and changed; the date of the sort on the right (chosen from three) */
 const LS_CFG={MAX_ROWS:2000};
 function lsState(){if(!state.ls){let s={};try{s=JSON.parse(localStorage.getItem("ftrList")||"{}")}catch(e){}
-  state.ls={sort:["naam","toeg","wijz"].includes(s.sort)?s.sort:"wijz",rev:!!s.rev,anc:!!s.anc,q:""}}return state.ls}
+  state.ls={sort:["naam","toeg","wijz"].includes(s.sort)?s.sort:"wijz",rev:!!s.rev,anc:!!s.anc,q:"",lz:""}}return state.ls}
 function lsSave(){const s=state.ls;try{localStorage.setItem("ftrList",JSON.stringify({sort:s.sort,rev:s.rev,anc:s.anc}))}catch(e){}}
 /* "2026-11-23 14:35" -> "23 nov 2026, 14:35" (today / yesterday in words) */
 function lsDate(w,short){const m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?/.exec(w||"");if(!m)return"";
@@ -2920,7 +3003,8 @@ function lsWhat(st){if(!st)return _t("ls_orig");const[,k,t,o]=st;
   if(k==="v")return _t("ls_story");if(k==="m")return _t("ls_photo")+(t?": "+t:"");return _t("ls_prog")}
 function lsRel(i,gen){if(i===state.root)return _t("ls_root");const g=gen.get(i);return g?vhRelWord(g,P[i].x):""}
 function lsRows(){const s=lsState(),gen=ancestorStats(state.root).gen,q=(s.q||"").trim().toLowerCase();
-  let ids=P.map((p,i)=>i).filter(i=>!s.anc||gen.has(i));
+  const LC=s.lz?lineCert(state.root):null;
+  let ids=P.map((p,i)=>i).filter(i=>(!s.anc||gen.has(i))&&(!LC||(s.lz==="los"?!LC.line(i)&&i!==state.root:LC.line(i)===s.lz)));
   if(q){const ws=q.split(/\s+/);ids=ids.filter(i=>{const p=P[i],h=[p.n,...(p.aka||[]),p.by||"",p.dy||""].join(" ").toLowerCase();return ws.every(w=>h.includes(w))})}
   const key=st=>st?st[0]+"|"+String(st[3]||0).padStart(9,"0"):"";
   const sur=p=>(p.s||p.n||"").replace(/^((van|de|der|den|ter|ten|het|von|du|la|le|'t)\s+)+/i,""),  /* by surname without "van der": De Vries under V */
@@ -2936,7 +3020,7 @@ function lsRowHtml(i,gen){const p=P[i],s=lsState(),rel=lsRel(i,gen),a=p.toegevoe
   /* added: date + round number only (or "original tree"); changed: date + what, with the round's title */
   const added=a?dA+(a[1]==="r"?" · "+_t("ls_round",{n:Math.floor((a[3]||0)/100000)}):""):lsWhat(null),badge=s.sort==="toeg"?dA:dC;
   return`<button type="button" class="ls-r" data-i="${i}"><span class="ls-l1">${nm}<span class="ls-y">${slEsc(y)}</span></span>`
-    +`<span class="ls-l2">${rel?`<span class="ls-rel">${slEsc(rel)}</span>`:""}<span>${slEsc(_t("ls_added"))} ${slEsc(added)}</span>${c?`<span>${slEsc(_t("ls_changed"))} ${slEsc(dC)} · ${slEsc(lsWhat(c))}</span>`:""}</span>`
+    +`<span class="ls-l2">${rel?`<span class="ls-rel">${slEsc(rel)}</span>`:""}${(st=>st&&st!=="zeker"?`<span class="ls-lz"><b style="color:${CERT[st]||NONE}">●</b> ${slEsc(certLabel(st))}</span>`:"")(i===state.root?null:lineCert(state.root).line(i))}<span>${slEsc(_t("ls_added"))} ${slEsc(added)}</span>${c?`<span>${slEsc(_t("ls_changed"))} ${slEsc(dC)} · ${slEsc(lsWhat(c))}</span>`:""}</span>`
     +`<span class="ls-d">${slEsc(badge||"")}</span></button>`}
 function lsListHtml(){const{ids,gen}=lsRows();if(!ids.length)return`<p class="ls-none">${_t("ls_none")}</p>`;
   return ids.slice(0,LS_CFG.MAX_ROWS).map(i=>lsRowHtml(i,gen)).join("")}
@@ -2945,12 +3029,15 @@ function drawLijst(){const s=lsState(),w=document.createElement("div");w.classNa
   w.innerHTML=`<div class="ls-bar"><input type="search" class="ls-q" placeholder="${slEsc(_t("ls_find"))}" value="${slEsc(s.q)}" autocomplete="off">
     <div class="ls-seg" role="group" aria-label="${slEsc(_t("ls_sortT"))}">${sortBtn("naam","ls_name")}${sortBtn("toeg","ls_added")}${sortBtn("wijz","ls_changed")}</div>
     <div class="ls-seg" role="group">${[["0","ls_all"],["1","ls_anc"]].map(([v,l])=>`<button type="button" data-anc="${v}" aria-pressed="${s.anc===(v==="1")}">${_t(l)}</button>`).join("")}</div>
-    <span class="ls-count"></span></div><div class="ls-list"></div>`;
+    ${(()=>{const n=lcPersonCounts(state.root),o=[["",_t("ls_lz_all")]].concat(Object.keys(CERT).filter(k=>n[k]).map(k=>[k,certLabel(k)+" ("+n[k].toLocaleString(LANG)+")"]),n._?[["los",_t("lc_loose")+" ("+n._+")"]]:[]);
+      return `<select class="select ls-lzs" aria-label="${slEsc(_t("ls_lz",{name:P[state.root].n}))}">${o.map(([k,l])=>`<option value="${k}"${s.lz===k?" selected":""}>${slEsc(k?_t("ls_lz",{name:firstName(P[state.root])})+" "+l.toLowerCase():l)}</option>`).join("")}</select>`})()}
+    <span class="ls-count"></span></div>${s.lz&&s.lz!=="zeker"?`<div class="ls-top">${lcTopHtml(state.root,5)}</div>`:""}<div class="ls-list"></div>`;
   const list=w.querySelector(".ls-list"),count=w.querySelector(".ls-count");
   const fill=()=>{list.innerHTML=lsListHtml();const n=lsRows().ids.length;count.textContent=n===1?_t("ls_n1"):_t("ls_n",{n:n.toLocaleString(LANG)})};
   w.querySelector(".ls-q").addEventListener("input",e=>{s.q=e.target.value;fill()});
   w.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(s.sort===k)s.rev=!s.rev;else{s.sort=k;s.rev=false}lsSave();render()});
   w.querySelectorAll("[data-anc]").forEach(b=>b.onclick=()=>{s.anc=b.dataset.anc==="1";lsSave();render()});
+  w.querySelector(".ls-lzs").onchange=e=>{s.lz=e.target.value;render()};lcTopWire(w);
   list.addEventListener("click",e=>{const r=e.target.closest(".ls-r");if(r)personSheet(+r.dataset.i)});
   fill();return w}
 
@@ -3003,7 +3090,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst")state.lastTree=v;
   document.querySelectorAll("#starts [data-p]").forEach(b=>b.dataset.variant=+b.dataset.p===state.root?"primary":"outline");
   const hasP=parentsOf(state.root).length>0,ctl=(v==="waaier"||v==="kosmos")&&hasP;$("genWrap").style.display=ctl||(v==="tijdlijn"&&hasP)?"":"none";$("colorWrap").style.display=ctl?"":"none";$("sibsWrap").style.display=v==="kosmos"&&hasP?"":"none";$("ksSibs").checked=!!state.ksSibs;$("sibsWrap").title=_t("ks_sibs_t");if(typeof GSL_SHOW==="function")GSL_SHOW();
-  const opts=[["lijn",_t("c_lijn")],["land",_t("c_land")],["zekerheid",v==="waaier"?_t("c_zek_v"):_t("c_zek_d")]];
+  const opts=[["lijn",_t("c_lijn")],["land",_t("c_land")],["zekerheid",v==="waaier"?_t("c_zek_v"):_t("c_zek_d")],["lijnzek",_t("c_zek_l",{name:firstName(P[state.root])})]];
   $("color").innerHTML=opts.map(([k,l])=>`<option value="${k}"${k===state.color?" selected":""}>${l}</option>`).join("");
   $("back").disabled=!state.hist.length;
   const st=ancestorStats(state.root),n=st.gen.size-1,maxG=n?Math.max(...st.gen.values()):0,rp=P[state.root];
@@ -3026,6 +3113,7 @@ function render(){
   if(v==="tijdlijn"){stage.appendChild(drawTijdlijn());legend([[_t("lg_fl"),"#5b93c2"],[_t("lg_ml"),"#d47896"],[_t("lg_dash"),"#bfb6a8"],[_t("lg_est"),"#d9cfc2"],[_t("lg_red"),"#c0392b"]].concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]));$("hint").textContent=_t("hint_tijdlijn")}
   if(v==="waaier"){stage.appendChild(drawFan());legend(colorLegend(state.color).concat([[_t("lg_dup"),"#c0392b","ring"],[_t("lg_missing"),"#f6f1ea"]],adoptSet(state.root).size?[[_t("lg_adopt"),ADOPT_COL]]:[]));$("hint").textContent=_t("hint_waaier")}
   if(v==="kosmos"){stage.appendChild(drawCosmos());legend(colorLegend(state.color).concat(state.ksSibs?[[_t("lg_inlaw"),"#8d7f6e","ring"]]:[[_t("lg_missing"),"#cdbfae","ring"]],adoptSet(state.root).size?[[_t("lg_adopt_k"),ADOPT_COL,"ring"]]:[]));$("hint").textContent=_t(state.ksSibs?"hint_kosmos":"hint_kosmos_anc")}
+  {const t=$("lcTop"),on=(v==="waaier"||v==="kosmos")&&state.color==="lijnzek";t.innerHTML=on?lcTopHtml(state.root,5):"";t.hidden=!t.innerHTML;lcTopWire(t)}
   }
   $("setbar").hidden=$("legend").style.display==="none"&&$("genWrap").style.display==="none";
   lineBar();

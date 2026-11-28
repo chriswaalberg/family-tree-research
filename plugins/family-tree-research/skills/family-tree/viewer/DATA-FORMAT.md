@@ -42,6 +42,7 @@ Without a region code the viewer also recognises the country from the last part 
 | `f`, `m` | number | no | Position of father / mother, or `-1` if unknown. |
 | `ch` | list of numbers | no | Children. |
 | `sp` | list of numbers | no | Partners. |
+| `spc` | list | no | Certainty of each marriage, in the same order as `sp`: `[status, why]` or `null` (not assessed). From a round step `event` type marriage with `certainty`/`zekerheid` and `why`/`waarom` (GEDCOM `2 _CERT` / `2 _WHY` under `MARR`). The viewer uses it for the certainty of the line (a partner hangs on the line through the marriage or a shared child). |
 | `bdate`, `bplac` | text | no | Birth (or baptism) date and place, as in the GEDCOM. |
 | `ddate`, `dplac` | text | no | Death (or burial). |
 | `by`, `dy` | number | no | Birth and death year (for the timeline and sorting). |
@@ -90,6 +91,8 @@ The script takes them from the GEDCOM: every `OBJE` under a person (also under a
 | `not checked` | `niet gecheckt` |
 
 Both are accepted everywhere; the script stores the Dutch value and the viewer shows the label in the viewer language.
+
+**Certainty of the line.** The viewer also works out, for the chosen start person, how certain each person's line is: the weakest link on the best route from the start person (an ancestor only upwards through parent links; others up to an ancestor and then down; a partner through the marriage, `spc`, or a shared child). A link marked `fout` is never a link. Nothing extra is stored in data.json: it changes with the start person. Person cards show it ("Line to {start person}: probable", the route as a ladder, the weakest link in words), Fan and Cosmos can colour by it, the List can filter on it, and the Workshop shows a second bar.
 
 ## Certainty CSV (optional, for the script)
 
@@ -242,7 +245,7 @@ Optional top-level field. Per place it paints a picture of how people lived ther
 Field names: `plaatsen` = places, `naam` = name, `van`/`tot` = from/to year, `jaar` = year, `titel` = title, `tekst` = text, `bron` = source, `algemeen` = general.
 
 - Images are spread over the whole trail: each image goes to someone who lived in that place in the image's year (`jaar`, else the middle of `van`–`tot`) and whose mid-life is closest to it (first one per person, then at most two). Nobody on the trail lived there then: the image is not shown on that trail. Set `"gebeurtenis": true` on an image of a specific event (a sea battle, a stranded whale); it only appears for people alive at the time. Also set `"kind": true` on an image about children (children in a famine, at school): it only goes to someone on the trail who was younger than 16 at the time (at most two per person). If nobody on the trail was a child then, the image is not shown on that trail.
-- `soort` on an image (kind): `foto`, `tekening`, `prent`, `schilderij`, `kaart`, `munt`, `affiche` or `krant` (newspaper clipping) (English also works in the input: photo, drawing, print, painting, map, coin, poster, newspaper; `make_viewer_data.py` stores the Dutch value). The Story view and Cards show it above the image: "A drawing from that time" / "Een tekening uit die tijd", "From the newspaper" / "Uit de krant"; without `soort`: "An image from that time". Not to be confused with `kind`, the flag for images about children. In Cards, `krant`, `scan`, `document` and `kaart` are shown whole (not cropped) on a paper colour with the caption below, for about 12 seconds; the card scrolls when the image is tall.
+- `soort` on an image (kind): `foto`, `tekening`, `prent`, `schilderij`, `kaart`, `munt`, `affiche` or `krant` (newspaper clipping) (English also works in the input: photo, drawing, print, painting, map, coin, poster, newspaper; `make_viewer_data.py` stores the Dutch value). The Story view and Cards show it above the image: "A drawing from that time" / "Een tekening uit die tijd", "From the newspaper" / "Uit de krant"; `document` or `scan` (a deed, register entry): "From the archive" / "Uit het archief", with a "Whole page" / "Hele bladzijde" button when it has a `scan` (a newspaper clipping: "Hele krant"); without `soort`: "An image from that time". Not to be confused with `kind`, the flag for images about children. In Cards, `krant`, `scan`, `document` and `kaart` are shown whole (not cropped) on a paper colour with the caption below, for about 12 seconds; the card scrolls when the image is tall.
 - `match`: text fragments that must occur in a place from `woon` (without capitals and accents). A data.json without `woon` (made by an older script) falls back to birth and death place for the whole life.
 - Lifespan: birth year to death year; without a death year the viewer assumes 60 years.
 - Texts can also be `{"en": …, "nl": …}`. Publish images as `media/tijdgeest/<name>` next to index.html. Only use images that are free to use (public domain or CC0), and credit artist and source.

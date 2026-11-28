@@ -894,9 +894,23 @@ class Rebuild:
             out.append(f"2 PLAC {p}")
         if g(e, "age", "leeftijd"):
             out.append(f"2 AGE {g(e, 'age', 'leeftijd')}")
+        out += self.cert_lines(e)
         if g(e, "note", "notitie"):
             out += text_lines(2, "NOTE", g(e, "note", "notitie"))
         out += self.cite(g(e, "source", "bron") or src, 2)
+        return out
+
+    def cert_lines(self, e):
+        """Certainty of an event (a marriage: is this the right couple?): 2 _CERT <status> and 2 _WHY <reason>."""
+        if not isinstance(e, dict):
+            return []
+        st = g(e, "certainty", "zekerheid", "status")
+        if not st:
+            return []
+        out = [f"2 _CERT {str(st).strip()}"]
+        why = g(e, "why", "waarom", "reason")
+        if why:
+            out += text_lines(2, "_WHY", why)
         return out
 
     def insert_event(self, x, blk):
@@ -1081,7 +1095,16 @@ class Rebuild:
             rest = [l for l in rest if not (lvl(l) == 2 and tag_of(l) == sub)]
             new.append(f"2 {sub} {v}")
         # keep the original order: DATE, PLAC first, then the rest
-        new += rest
+        cert = self.cert_lines(e)
+        if cert:  # a new certainty replaces the old one (with its CONT lines)
+            keep_, skip = [], False
+            for l in rest:
+                if lvl(l) <= 2:
+                    skip = lvl(l) == 2 and tag_of(l) in ("_CERT", "_WHY")
+                if not skip:
+                    keep_.append(l)
+            rest = keep_
+        new += rest + cert
         if g(e, "note", "notitie"):
             new += text_lines(2, "NOTE", g(e, "note", "notitie"))
         for n_ in notes:

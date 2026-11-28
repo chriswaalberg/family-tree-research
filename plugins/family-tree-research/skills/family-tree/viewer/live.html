@@ -36,7 +36,7 @@ header{display:flex;flex-direction:column;gap:6px;padding:10px 18px 6px;flex:non
 .cb-bar .z{background:var(--gold)}.cb-bar .w{background:color-mix(in srgb,var(--gold) 55%,transparent)}.cb-bar .p{background:color-mix(in srgb,var(--gold) 28%,transparent)}
 .cb-bar .x{background:var(--red)}.cb-bar .n{background:transparent}
 .cb-lg{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:4px;font:600 10px var(--sans);letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
-.cb-lg b{color:var(--ink);font-weight:700}.cbar.bump .cb-bar{animation:cbump 1.4s ease-out}@keyframes cbump{0%{box-shadow:0 0 18px var(--gold)}100%{}}
+.cb-lg b{color:var(--ink);font-weight:700}#lbar{margin-top:6px}.cb-lg .cb-k{color:var(--ink);opacity:.7}.cbar.bump .cb-bar{animation:cbump 1.4s ease-out}@keyframes cbump{0%{box-shadow:0 0 18px var(--gold)}100%{}}
 .slot.nada{animation:nada 1.8s ease-out}@keyframes nada{0%{fill:rgba(160,160,160,.35);stroke:var(--mut);stroke-width:2}100%{}}
 .lk.shine{animation:shine 2.2s ease-out}@keyframes shine{0%{stroke:var(--gold2);stroke-opacity:1;stroke-width:5}100%{}}
 @keyframes bump{0%{color:var(--gold2);text-shadow:0 0 18px var(--gold)}100%{}}
@@ -240,6 +240,7 @@ dialog input{width:100%;font:15px var(--sans);padding:9px 12px;border-radius:10p
  </div>
  <div class="stats"><span class="stat" id="c-p"><b>–</b> <span data-t="people">people</span></span><span class="stat" id="c-r"><b>–</b> <span data-t="links">links</span></span><span class="stat" id="c-g"><b>–</b> <span data-t="open">open</span></span><span class="stat" id="c-s"><b>–</b> <span data-t="sources">sources</span></span></div>
  <div class="cbar" id="cbar"><div class="cb-bar"></div><div class="cb-lg"></div></div>
+ <div class="cbar" id="lbar"><div class="cb-bar"></div><div class="cb-lg"></div></div>
 </header>
 <main>
  <div id="stage">
@@ -286,7 +287,7 @@ en:{title:"Workshop",treeOf:"Family tree of",people:"people",links:"links",open:
  r_sisterOf:"sister of {n}",r_brotherOf:"brother of {n}",r_siblingOf:"sibling of {n}",v_fan:"Fan",v_cos:"Cosmos",nothing:"Nothing found",why:"Reason or source added: {c} → {p}",whyN:"{n} links got a source or a reason",whyNd:"{names} and others",
  storyEdit:"Story updated: {n}",tg:"Life and times of {p}",tgD:"{e} events · {b} images · {l} periods",tgNew:"new place",certN:"{n} links changed certainty",
  st_note:"Note on {n}",st_event:"{t}: {n}",st_drop_event:"Removed: {t} of {n}",st_aka:"Also known as: {t}",st_places:"{n} place names made uniform",stN:"{t}: {n} new steps",
- c_z:"certain",c_w:"probable",c_p:"possible",c_n:"not checked",c_x:"wrong",
+ lc_loose:"not connected",lk_links:"links",lk_line:"line to {name}",c_z:"certain",c_w:"probable",c_p:"possible",c_n:"not checked",c_x:"wrong",
  ev_baptism:"Baptism",ev_burial:"Burial",ev_birth:"Birth",ev_death:"Death",ev_marriage:"Marriage",ev_residence:"Residence",ev_divorce:"Divorce",ev_census:"Census",ev_emigration:"Emigration",taskStart:"Started: {t}",helperJoin:"Joins the work",taskDone:"Finished: {t}",taskStopped:"Stopped: {t}",stoppedAt:"stopped at {d} / {n}",eta:"about {m} min to go",etaS:"almost done",ring:"A generation further back",ringD:"Your tree grows by a generation."},
 nl:{title:"Werkplaats",treeOf:"Stamboom van",people:"mensen",links:"relaties",open:"open vragen",sources:"bronnen",now:"Wat Claude nu doet",
  waiting:"Wacht op Claude…",live:"live",offline:"verbinding kwijt",viewer:"Viewer",loose:"Niet in de waaier",pick:"Wie staat in het midden?",find:"Zoek iemand…",
@@ -305,7 +306,7 @@ nl:{title:"Werkplaats",treeOf:"Stamboom van",people:"mensen",links:"relaties",op
  r_sisterOf:"zus van {n}",r_brotherOf:"broer van {n}",r_siblingOf:"broer of zus van {n}",v_fan:"Waaier",v_cos:"Kosmos",nothing:"Niets gevonden",why:"Bron of reden erbij: {c} → {p}",whyN:"{n} koppelingen kregen een bron of reden",whyNd:"{names} en anderen",
  storyEdit:"Verhaal bijgewerkt: {n}",tg:"Tijdgeest van {p}",tgD:"{e} gebeurtenissen · {b} beelden · {l} periodes",tgNew:"nieuwe plaats",certN:"{n} koppelingen veranderden van zekerheid",
  st_note:"Notitie bij {n}",st_event:"{t}: {n}",st_drop_event:"Weggehaald: {t} van {n}",st_aka:"Ook bekend als: {t}",st_places:"{n} plaatsnamen gelijkgetrokken",stN:"{t}: {n} nieuwe stappen",
- c_z:"zeker",c_w:"waarschijnlijk",c_p:"mogelijk",c_n:"niet gecheckt",c_x:"fout",
+ lc_loose:"niet verbonden",lk_links:"koppelingen",lk_line:"lijn tot {name}",c_z:"zeker",c_w:"waarschijnlijk",c_p:"mogelijk",c_n:"niet gecheckt",c_x:"fout",
  ev_baptism:"Doop",ev_burial:"Begrafenis",ev_birth:"Geboorte",ev_death:"Overlijden",ev_marriage:"Huwelijk",ev_residence:"Woonplaats",ev_divorce:"Scheiding",ev_census:"Volkstelling",ev_emigration:"Emigratie",taskStart:"Gestart: {t}",helperJoin:"Doet mee",taskDone:"Klaar: {t}",taskStopped:"Gestopt: {t}",stoppedAt:"gestopt bij {d} / {n}",eta:"nog ±{m} min",etaS:"bijna klaar",ring:"Een generatie verder terug",ringD:"Je boom groeit een generatie."}};
 /* the Changes tab */
 Object.assign(I18N.en,{tabChg:"Changes",tabChgS:"Changes",chgFull:"Full screen",chgClose:"Close",chgEmpty:"Nothing in the tree has changed in this session yet.",
@@ -448,10 +449,27 @@ function renderCounts(){const n=counts(P,ROOT);for(const k of["p","r","g","s"]){
  if(lastCounts&&lastCounts[k]!==n[k]){el.classList.remove("bump","down");void el.offsetWidth;el.classList.add(n[k]>lastCounts[k]?"bump":"down")}}lastCounts=n}
 function certCounts(Pa){const n={z:0,w:0,p:0,n:0,x:0};for(const p of Pa)for(const s of["f","m"]){if(p[s]<0)continue;const st=normS(p.c&&p.c[s]&&p.c[s][0]);
  n[st==="zeker"?"z":st==="waarschijnlijk"?"w":st==="mogelijk"?"p":st==="fout"?"x":"n"]++}return n}
-let lastCert=null;
-function renderCert(){const n=certCounts(P),tot=n.z+n.w+n.p+n.n+n.x||1,el=$("#cbar");
+/* people by the certainty of their line to the start person: the weakest link on the best route (same rule as the viewer's lineCert) */
+function lineCounts(Pa,root){const n=Pa.length,RK=["zeker","waarschijnlijk","mogelijk","onbekend","niet gecheckt"],best=new Int8Array(n).fill(99),out={z:0,w:0,p:0,n:0,x:0};if(root<0)return out;
+ const rk=st=>{st=normS(st);if(st==="fout")return -1;const r=RK.indexOf(st);return r<0?4:r},pst=(k,o)=>{const p=Pa[k],c=p.c&&p.c[p.f===o?"f":"m"];return c&&c[0]};
+ const kids=Pa.map(()=>[]);Pa.forEach((p,k)=>{for(const o of[p.f,p.m])if(o>=0)kids[o].push(k)});
+ const search=(starts,nb)=>{const b=RK.map(()=>[]);starts.forEach(x=>b[best[x]].push(x));for(let r=0;r<b.length;r++)while(b[r].length){const x=b[r].pop();if(best[x]<r)continue;
+  for(const[y,st]of nb(x)){const q=rk(st);if(q<0)continue;const w=Math.max(r,q);if(w<best[y]){best[y]=w;b[w].push(y)}}}};
+ best[root]=0;search([root],x=>[Pa[x].f,Pa[x].m].filter(o=>o>=0).map(o=>[o,pst(x,o)]));
+ const anc=new Set();for(let i=0;i<n;i++)if(best[i]<99)anc.add(i);
+ for(let round=0;round<4;round++){search([...Array(n).keys()].filter(i=>best[i]<99),x=>kids[x].filter(k=>!anc.has(k)).map(k=>[k,pst(k,x)]));let added=0;
+  for(let x=0;x<n;x++){if(best[x]<99)continue;let w=99;
+   (Pa[x].sp||[]).forEach((y,j)=>{if(best[y]>=99)return;const mc=(Pa[x].spc&&Pa[x].spc[j])||(Pa[y].spc&&Pa[y].spc[(Pa[y].sp||[]).indexOf(x)]),q=rk(mc&&mc[0]);if(q>=0)w=Math.min(w,Math.max(best[y],q))});
+   kids[x].forEach(k=>{if(best[k]>=99)return;const q=rk(pst(k,x));if(q>=0)w=Math.min(w,Math.max(best[k],q))});
+   if(w<99){best[x]=w;added++}}if(!added)break}
+ for(let i=0;i<n;i++){if(i===root)continue;const b=best[i];out[b===0?"z":b===1?"w":b===2?"p":b===99?"x":"n"]++}return out}
+function barFill(el,n,label,lg){const tot=n.z+n.w+n.p+n.n+n.x||1;
  el.querySelector(".cb-bar").innerHTML=["z","w","p","x","n"].map(k=>`<i class="${k}" style="width:${(100*n[k]/tot).toFixed(2)}%"></i>`).join("");
- el.querySelector(".cb-lg").innerHTML=["z","w","p","n","x"].filter(k=>n[k]).map(k=>`<span><b>${n[k]}</b> ${esc(_t("c_"+k))}</span>`).join("");
+ el.querySelector(".cb-lg").innerHTML=`<span class="cb-k">${esc(label)}</span>`+["z","w","p","n","x"].filter(k=>n[k]).map(k=>`<span><b>${n[k]}</b> ${esc(lg[k])}</span>`).join("")}
+let lastCert=null;
+function renderCert(){const n=certCounts(P),el=$("#cbar"),lg={};for(const k of["z","w","p","n","x"])lg[k]=_t("c_"+k);
+ barFill(el,n,_t("lk_links"),lg);
+ const ri=idx(P,ROOT);barFill($("#lbar"),lineCounts(P,ri),_t("lk_line",{name:ri>=0?first(P[ri]):""}),Object.assign({},lg,{x:_t("lc_loose")}));
  if(lastCert&&JSON.stringify(lastCert)!==JSON.stringify(n)){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}lastCert=n}
 function renderTitle(){const i=idx(P,ROOT),p=P[i];$("#rootBtn").innerHTML=p?`${esc(_t("treeOf"))} <b>${esc(p.n)}</b> ▾`:"";document.title=`${_t("title")} · ${p?short(p):""}`}
 function applyTexts(){$$("[data-t]").forEach(e=>e.textContent=_t(e.dataset.t));

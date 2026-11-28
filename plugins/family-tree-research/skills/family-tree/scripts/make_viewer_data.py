@@ -1084,6 +1084,10 @@ def main():
                 j = idx.get(o["v"]) if o else None
                 if j is not None and j != i and j not in people[i]["sp"]:
                     people[i]["sp"].append(j)
+                    # certainty of the marriage (round step "event" type marriage with certainty/why -> 2 _CERT / 2 _WHY)
+                    mc = next((x for x in subs(fam, "MARR") if sub(x, "_CERT")), None)
+                    people[i].setdefault("spc", []).append(
+                        [norm_status(sub(mc, "_CERT")["v"]), (sub(mc, "_WHY") or {}).get("v", "")] if mc else None)
             for ch in subs(fam, "CHIL"):
                 j = idx.get(ch["v"])
                 if j is not None and j not in people[i]["ch"]:
@@ -1364,6 +1368,7 @@ def main():
     if regios: out["regios"] = regios
     if table: out["plaatsen"] = {k: v for k, v in sorted(table.items())}
     for p in people:
+        if not any(p.get("spc") or []): p.pop("spc", None)
         for k in ("ch", "sp"):
             if not p[k]: del p[k]
         if p.get("g") == "": del p["g"]
