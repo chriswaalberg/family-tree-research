@@ -120,13 +120,18 @@ You don't have to remember it: while the Workshop runs, a plugin hook does it fo
 
 ## A live website: `live-update.json`
 
-A tree whose website is live (see viewer.md, "Live") can let the Workshop update it by itself. Put `live-update.json` next to the settings file:
+A tree whose website is live (see viewer.md, "Live") can let the Workshop update it by itself. The website only needs two files next to the viewer: `data.json` and `version.json`. The plugin makes both; how they get online is the tree's own business (a folder a web server serves, a `git push` to GitHub Pages, an upload to a hosting service). Put `live-update.json` next to the settings file, with the tree's own commands:
 
 ```json
-{"data": "bash data/scripts/live_bijwerken.sh", "focus": "bash data/scripts/live_bijwerken.sh --alleen-versie"}
+{"data": "python3 -I <skill>/scripts/make_viewer_data.py --config family-tree.json --live version.json && python3 -I <skill>/scripts/live.py version --site web --out data/version.json && cp data/data.json data/version.json /var/www/family/",
+ "focus": "python3 -I <skill>/scripts/live.py version --site web --keep-n --out data/version.json && cp data/version.json /var/www/family/"}
 ```
 
-`data` runs a few seconds after every new data.json (so after every confirmed find you rebuild), `focus` after every `live.py focus`. One run at a time; a burst of changes is one run; what the command itself rebuilds doesn't count as a new find. The log shows "Live site: Site updated (12 s)" or why it failed. The commands are the tree's own (the plugin doesn't know where the site lives); they get `FTR_TREE` and `FTR_LIVE` (data/focus). Only confirmed finds belong in data.json: whatever is rebuilt goes online. After a full publish nobody on the site is marked "just found" any more.
+(GitHub Pages: replace the `cp` by copying both files into the site's repository and `git commit … && git push`.)
+
+- `data` runs a few seconds after data.json changed **and the tree really changed** (people, links, certainty, names, dates: a rebuild after a plugin update doesn't count); `focus` after every `live.py focus`. One run at a time; a burst of changes is one run; what the command itself rebuilds doesn't count. The log shows "Live site: Site updated (12 s)" or why it failed. The commands get `FTR_TREE` and `FTR_LIVE` (data/focus).
+- `live.py version` writes version.json: research activity, focus and the people found this session come from this tree's running Workshop (no Workshop: no live bar). Only real research counts as activity (focus, notes, searches, new round steps), not a rebuilt data.json; a focus counts for 10 minutes, so put a new one on whoever you turn to. `--keep-n` = only focus/session changed (viewers don't fetch data.json again). After a **full publish** (new viewer, photos) run `live.py version --site web --published data/data.json`: the session on the site ends and nobody stays "just found".
+- Only confirmed finds belong in data.json: whatever is rebuilt goes online.
 
 ## On a phone
 

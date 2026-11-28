@@ -392,7 +392,7 @@ class Hub:
         self.viewers = {}  # page id → {"sse": open event streams, "vis": in view, "beat": last report, "local": this computer}
         self.last = time.time()  # last sign of use (an event, a page): IDLE_STOP counts from here
         # live viewer (/viewer/ and /version.json): when research last happened, who it is about, who is new this session
-        self.work, self.focus, self.data_n = None, None, 0
+        self.work, self.focus, self.focus_t, self.data_n = None, None, 0.0, 0
         self.ids0, self.ids, self.vdata = None, set(), None
         # the tree's own live site (live-update.json): one run at a time, its own rebuild doesn't count as a find
         self.live_root, self.live_data, self.live_busy, self.live_sig = None, None, False, None
@@ -495,10 +495,9 @@ class Hub:
     def send(self, ev, keep=True, use=True):
         if use:
             self.last = time.time()
-            if ev.get("kind") not in ("stop", "hello"):
-                self.work = self.last
         if ev.get("kind") == "focus":
             self.focus = str(ev.get("person") or "").strip() or None
+            self.focus_t = time.time()
             self.live_schedule("focus")
         if ev.get("kind") == "stop":  # live.py progress --stop, a helper that ended, a new session
             if ev.get("grey"):
@@ -530,6 +529,8 @@ class Hub:
                 self.tasks.pop(name, None)
             # the log keeps only the start and the end of a task (finished or stopped), never the bar leaving
             keep = keep and not ev.get("gone") and (first or done or bool(ev.get("stopped")))
+        if use and ev.get("kind") not in ("hello", "data"):
+            self.work = time.time()  # research: focus, notes, searches, NEW round steps (seen ones returned above); a rebuilt data.json alone is not
         if keep:
             self.history.append(ev)
         self.record(ev)
@@ -551,7 +552,7 @@ class Hub:
         """/version.json for the live viewer: n changes with every data.json; sessie = when research started and was
         last seen (the viewer shows its live bar while that is recent); nieuw = people added since the Workshop started."""
         now = now if now is not None else time.time()
-        return {"n": self.data_n, "nu": round(now), "focus": self.focus,
+        return {"n": self.data_n, "nu": round(now), "focus": self.focus if now - self.focus_t < LIVE_FOCUS_MAX else None,
                 "sessie": {"start": round(self.start), "laatst": round(self.work) if self.work else None},
                 "nieuw": sorted(self.ids - self.ids0) if self.ids0 is not None else []}
 
@@ -629,6 +630,7 @@ TASK_STOPPED_GONE = 10 * 60  # a bar stopped on purpose (progress --stop, its he
 LIVE_FILES = ("live-update.json", "live-bijwerken.json")  # next to the settings file: the tree's own live site
 LIVE_WAIT = {"data": 4, "focus": 2}  # seconds after the last change before the site command runs (a burst = one run)
 LIVE_TIMEOUT = 600  # seconds a site command may take
+LIVE_FOCUS_MAX = 10 * 60  # a focus counts this long: work goes on with others without a new focus, so it must not stick
 LIVE_EVERY = 3  # seconds between the live viewer's checks of /version.json here (the public site checks less often)
 IDLE_STOP = 6 * 3600  # a Workshop nobody has open and nobody sends anything to stops itself after this long
 KEEPER_CHECK = 3  # seconds between the keeper's checks that its Workshop still answers
@@ -663,8 +665,6 @@ def watch(path, hub, stop):
                 n = hub.add_version(raw)
                 try:
                     hub.live_seen(new)
-                    if last is not None and not hub.live_busy and sig != hub.live_sig:
-                        hub.live_schedule("data")  # a confirmed find was built: the tree's live site follows
                 except Exception:  # the live viewer must never stop the Workshop
                     pass
                 if last is not None:
@@ -678,6 +678,8 @@ def watch(path, hub, stop):
                     if g:
                         ev["ch"] = g
                     hub.send(ev, keep=False)
+                    if g and not hub.live_busy and sig != hub.live_sig:
+                        hub.live_schedule("data")  # the tree really changed (a confirmed find): the tree's live site follows
                 last, doc = sig, new
             except (OSError, ValueError):
                 pass  # still being written: try again in a moment
@@ -1127,6 +1129,57 @@ def cmd_note(a):
               file=sys.stderr)
 
 
+def cmd_version(a):
+    """version.json for a hosted live site (viewer/DATA-FORMAT.md, "Live"); the site's own command uploads it with data.json.
+    n changes on every call (--keep-n: only focus and session changed). Research activity, focus and the people found
+    this session come from this tree's running Workshop; without one there is no live bar. --published <data.json>: a
+    full publish just happened: the session on the site ends and everyone in that file is simply part of the tree."""
+    root = os.path.realpath(a.tree or tree_root() or os.getcwd())
+    state = a.state or os.path.join(root, "data" if os.path.isdir(os.path.join(root, "data")) else "", ".live", a.site + ".json")
+    now = int(time.time())
+    old = {}
+    try:
+        with open(state, encoding="utf-8") as fh:
+            old = json.load(fh)
+    except (OSError, ValueError):
+        pass
+    ws = None
+    p = workshop_for(root)
+    if p:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{int(p['port'])}/version.json", timeout=3) as r:
+                ws = json.load(r)
+        except Exception:
+            ws = None  # no answer: as if there were no Workshop
+    n = old.get("n") if a.keep_n and old.get("n") else int(time.time() * 1000)
+    base = set(old.get("gepubliceerd") or [])
+    if a.published:
+        with open(a.published, encoding="utf-8") as fh:
+            d = json.load(fh)
+        base = {str(q.get("id")) for q in (d.get("personen") or d.get("people") or []) if isinstance(q, dict) and q.get("id") is not None}
+        v = {"n": n, "nu": now, "focus": None, "sessie": {"start": None, "laatst": None}, "nieuw": []}
+    elif ws:  # the last sign of research comes from the Workshop, never "now" (else every upload would look like research)
+        s = ws.get("sessie") or {}
+        v = {"n": n, "nu": now, "focus": ws.get("focus"), "sessie": {"start": s.get("start"), "laatst": s.get("laatst")},
+             "nieuw": [i for i in (ws.get("nieuw") or []) if i not in base]}
+    else:  # no Workshop: no research going on; the session stays as it was
+        s = old.get("sessie") or {}
+        v = {"n": n, "nu": now, "focus": None, "sessie": {"start": s.get("start"), "laatst": s.get("laatst")},
+             "nieuw": [i for i in (old.get("nieuw") or []) if i not in base]}
+    os.makedirs(os.path.dirname(state), exist_ok=True)
+    with open(state, "w", encoding="utf-8") as fh:
+        json.dump(dict(v, gepubliceerd=sorted(base)), fh)
+    out = json.dumps(v)
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(out)
+    else:
+        print(out)
+    print(f"version.json {a.site}: n={n}" + (f", focus {v['focus']}" if v["focus"] else "") +
+          (f", {len(v['nieuw'])} just found" if v["nieuw"] else "") + (", published: session closed" if a.published else "") +
+          ("" if ws or a.published else " (no Workshop: no live bar)"), file=sys.stderr)
+
+
 def cmd_status(a):
     """Which of the three states this tree's Workshop is in (exit 0 only when the user can see it)."""
     if a.tree:
@@ -1192,6 +1245,14 @@ def main():
     g.add_argument("--text", "--tekst", help="one line about this step")
     g.add_argument("--tree", "--boom", help="the tree's folder, when you run this from somewhere else")
     g.set_defaults(func=cmd_progress)
+    v = sp.add_parser("version", aliases=["versie"], help="write version.json for a hosted live site (see viewer/DATA-FORMAT.md, \"Live\")")
+    v.add_argument("--site", default="site", help="a name for this site (keeps its own memory; default 'site')")
+    v.add_argument("--out", "--uit", help="file to write (default: print it)")
+    v.add_argument("--keep-n", "--alleen-versie", action="store_true", help="only focus/session changed: keep n, so viewers don't fetch data.json")
+    v.add_argument("--published", "--gepubliceerd", help="data.json that was just fully published: close the session, nobody is 'just found'")
+    v.add_argument("--state", help="memory file (default: <tree>/data/.live/<site>.json)")
+    v.add_argument("--tree", "--boom", help="the tree's folder, when you run this from somewhere else")
+    v.set_defaults(func=cmd_version)
     t = sp.add_parser("status", help="is this tree's Workshop running, and can the user see it? (exit 0 = in view)")
     t.add_argument("--json", action="store_true")
     t.add_argument("--wait", type=float, default=0, help="seconds to wait until it is in view (after show_pane)")

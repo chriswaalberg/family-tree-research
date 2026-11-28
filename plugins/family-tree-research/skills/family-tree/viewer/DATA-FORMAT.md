@@ -293,7 +293,7 @@ For a site where data.json changes while research goes on (the Workshop's `/view
 
 People are matched by `id`, never by their place in `personen` (places change when people are added or removed). Only people in `nieuw`, and only while research is going on, are marked: once published or once the session is over they are simply part of the tree. Live has no colour of its own: gold means adoption.
 
-Put only confirmed finds in data.json: a site with `live` shows every change to whoever has it open.
+Made by `live.py version` (the Workshop's own is `/version.json`). Put only confirmed finds in data.json: a site with `live` shows every change to whoever has it open.
 
 ## Old format (v1)
 
