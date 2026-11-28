@@ -741,6 +741,16 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .lv-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 10px;padding:9px 14px;border-radius:14px;background:#2a1e17;color:#fffaf1;font:500 13px/1.35 Inter,system-ui,sans-serif}
 .lv-bar b{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .lv-at{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* Follow live: a pill at the end of the bar; on = paper on ink with a ring that keeps turning, paused = a quiet note before it */
+.lv-fw{display:flex;align-items:center;gap:8px;margin-left:auto}
+.lv-fp{font-size:12px;opacity:.75}
+.lv-fb{all:unset;display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 8px;border-radius:99px;border:1.5px solid rgba(255,250,241,.6);cursor:pointer;font:600 12.5px/1.3 Inter,system-ui,sans-serif;white-space:nowrap}
+.lv-fb:hover{border-color:#fffaf1}.lv-fb:focus-visible{outline:2px solid #fffaf1;outline-offset:2px}
+.lv-fb[aria-pressed="true"]{background:#fffaf1;color:#2a1e17;border-color:#fffaf1}
+.lv-fi{position:relative;width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
+.lv-fi::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:currentColor}
+.lv-fb[aria-pressed="true"] .lv-fi{border-style:dashed;animation:lvSpin 3s linear infinite}
+@keyframes lvSpin{to{rotate:360deg}}
 .lv-at:focus-visible{outline:2px solid #fffaf1;outline-offset:2px;border-radius:3px}
 .lv-dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:#fffaf1;animation:lvBeat 2s ease-out infinite}
 @keyframes lvBeat{0%{box-shadow:0 0 0 0 rgba(255,250,241,.6)}70%{box-shadow:0 0 0 8px rgba(255,250,241,0)}100%{box-shadow:0 0 0 0 rgba(255,250,241,0)}}
@@ -800,9 +810,10 @@ body[data-lvpop="4"] div.lv-pop,body[data-lvpop="4"] button.lv-pop{animation-del
 body[data-lvpop="2"] div.lv-pop,body[data-lvpop="2"] button.lv-pop,body[data-lvpop="3"] div.lv-pop,body[data-lvpop="3"] button.lv-pop{animation-delay:.75s,.75s}
 @keyframes lvGlow{0%,35%{box-shadow:0 0 0 0 rgba(42,30,23,0)}50%{box-shadow:0 0 0 12px rgba(42,30,23,.2)}100%{box-shadow:0 0 0 28px rgba(42,30,23,0)}}
 .lv-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70}
+body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
 .lv-chg{animation:lvChg 1.6s ease-in-out both}
 @keyframes lvChg{25%{opacity:.7}50%{opacity:1}75%{opacity:.8}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.lv-pop,.lv-chg,.lv-new,.lv-focus,.lv-dot,g.lv-focus>rect,g.lv-new>rect,.lv-new::after,.lv-wip::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lv-pop,.lv-chg,.lv-new,.lv-focus,.lv-dot,.lv-fi,g.lv-focus>rect,g.lv-new>rect,.lv-new::after,.lv-wip::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -902,7 +913,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.93",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.94",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2136,11 +2147,13 @@ function famState(){const r=state.root;if(!state.fam||state.fam.root!==r){
   (function go(i,d){if(d>2)return;if(parentsOf(i).length){up.add(i);if(d<=1)sib.add(i);for(const q of parentsOf(i))go(q,d+1)}})(r,0);
   state.fam={root:r,up,sib,down,z:innerWidth<700?.66:1,focus:r}}
   return state.fam}
-function famReveal(i){const F=famState(),r=state.root;let pth=pathTo(r,i),tgt=i;
-  if(!pth){const q=P[i];const a=[...ancestorStats(r).gen.keys()].find(a=>a!==i&&q.f>=0&&P[a].f===q.f&&P[a].m===q.m);
-    if(a==null){const sb=famSibs(r).includes(i);if(!sb)return false;F.sib.add(r);F.focus=i;render();return true}
+/* open the branches that show i (an ancestor, a brother or sister of one, or of the start person); false = Family can't show i */
+function famOpenFor(i){const F=famState(),r=state.root;let pth=pathTo(r,i);
+  if(!pth){const a=[...ancestorStats(r).gen.keys()].find(a=>a!==i&&famSibs(a).includes(i)); /* also with one known parent */
+    if(a==null){if(!famSibs(r).includes(i))return false;F.sib.add(r);return true}
     pth=pathTo(r,a);F.sib.add(a)}
-  for(let k=0;k<pth.length-1;k++)F.up.add(pth[k]);F.focus=tgt;render();return true}
+  for(let k=0;k<pth.length-1;k++)F.up.add(pth[k]);return true}
+function famReveal(i){if(!famOpenFor(i))return false;famState().focus=i;render();return true}
 function famSheet(i,info){
   const F=famState(),dlg=slDrawer(),p=P[i],r=state.root;
   const st=ancestorStats(r),g=st.gen.get(i);
@@ -2975,6 +2988,9 @@ const LIVE_CFG={
   NAMES:2,        /* names in the note before "and n others" */
   POP:1,          /* arrival: 0 none, 1 magic, 2 star rain, 3 comet from the live bar, 4 fireworks (?pop=N tries one) */
   FX_MAX:12,      /* at most this many people get sparks at once (the rest only spring in) */
+  FOLLOW_STEP_MS:2600, /* Follow live: time per person when several arrive at once */
+  FOLLOW_MAX:5,
+  QUIET_MS:1400,  /* during a live update the view's scrollbars stay hidden this long (only overlay scrollbars, as on a Mac) */   /* Follow live: visit at most this many one by one (the rest are only marked) */
   FX_COLS:["#2f5f8f","#3f7d52","#c4652b","#9e3d5f","#2a1e17","#fffaf1"], /* the four line colours, ink and paper: no gold (adoption) */
   FX_GLOW:["#6fa3d8","#7cc08f","#f0a36b","#d27fa6","#b9a6e6"] /* light tints of the line colours (+ a lilac) for the glowing magic */
 };
@@ -2982,13 +2998,18 @@ Object.assign(I18N.nl,{lv_live:"Live",lv_now:"Er wordt nu onderzoek gedaan",lv_a
  lv_newN:"Nieuw in de stamboom: {names} en {n} anderen",lv_newN1:"Nieuw in de stamboom: {names} en 1 ander",lv_chg1:"1 persoon bijgewerkt",lv_chgN:"{n} mensen bijgewerkt",
  lv_and:" en ",lv_pend:"Er is nieuws in de stamboom.",lv_show:"Laten zien",lv_lost:"{name} staat niet meer in de stamboom; je bent terug bij {start}.",
  lv_found:"Net gevonden, bij het onderzoek van nu.",lv_wip:"Nieuw in de stamboom sinds {d}.",lv_later:"Foto's en een verhaal volgen later.",
- lv_focus:"Wordt nu onderzocht",lv_tag_new:"✦ net gevonden",lv_tag_wip:"✦ nieuw"});
+ lv_focus:"Wordt nu onderzocht",lv_tag_new:"✦ net gevonden",lv_tag_wip:"✦ nieuw",
+ lv_follow:"Volg live",lv_following:"Volgt live",lv_fpaused:"Volgen gepauzeerd",lv_fagain:"Volg weer",lv_follow_t:"Ga vanzelf naar wie er nieuw is of nu onderzocht wordt",
+ lv_fmiss:"{name} staat niet in deze weergave.",lv_fshow:"Toon in Familie",lv_fcard:"Bekijk {name}"});
 Object.assign(I18N.en,{lv_live:"Live",lv_now:"Research is going on right now",lv_at:"now at {name}",lv_new1:"New in the family tree: {names}",
  lv_newN:"New in the family tree: {names} and {n} others",lv_newN1:"New in the family tree: {names} and 1 other",lv_chg1:"1 person updated",lv_chgN:"{n} people updated",
  lv_and:" and ",lv_pend:"There is news in the family tree.",lv_show:"Show",lv_lost:"{name} is no longer in the family tree; you are back at {start}.",
  lv_found:"Just found, in the research going on now.",lv_wip:"New in the family tree since {d}.",lv_later:"Photos and a story will follow later.",
- lv_focus:"Being researched now",lv_tag_new:"✦ just found",lv_tag_wip:"✦ new"});
-const LIVE={on:false,url:"",every:20,n:null,v:null,active:false,nieuw:new Set(),focus:-1,pending:null,pop:new Set(),chg:new Set(),timer:0,busy:false,fails:0,toastT:0};
+ lv_focus:"Being researched now",lv_tag_new:"✦ just found",lv_tag_wip:"✦ new",
+ lv_follow:"Follow live",lv_following:"Following live",lv_fpaused:"Following paused",lv_fagain:"Follow again",lv_follow_t:"Go by itself to whoever is new or being researched now",
+ lv_fmiss:"{name} is not in this view.",lv_fshow:"Show in Family",lv_fcard:"View {name}"});
+const LIVE={on:false,url:"",every:20,n:null,v:null,active:false,nieuw:new Set(),focus:-1,pending:null,pop:new Set(),chg:new Set(),timer:0,busy:false,fails:0,toastT:0,
+  follow:false,fpause:false,fq:[],ft:0,ffid:null};
 let IDX=new Map(),SEARCH_IDX=null;
 function idxBuild(){IDX=new Map();P.forEach((p,i)=>{if(p.id!=null)IDX.set(String(p.id),i)})}
 function idOf(i){return i!=null&&i>=0&&P[i]&&P[i].id!=null?String(P[i].id):null}
@@ -3021,21 +3042,29 @@ function liveDiff(oldP,newP){const om=new Map(oldP.map(p=>[String(p.id),p])),nm=
 /* ---- swap a new data.json in, keeping the reader where they were */
 function liveSafe(){return !SW&&!document.querySelector("dialog[open]")&&state.view!=="verhaal"}
 function liveScrolls(){const out=[];document.querySelectorAll("#stage *").forEach(e=>{if((e.scrollTop||e.scrollLeft)&&e.className&&typeof e.className==="string")out.push([e.className.split(" ")[0],e.scrollTop,e.scrollLeft])});return out}
+/* a rebuilt view gets its old scroll place back; overlay scrollbars (Mac) show on that and flash on the right. Hide them meanwhile. */
+let LIVE_OVERLAY=null;
+function liveQuiet(){if(LIVE_OVERLAY==null){const t=document.createElement("div");t.style.cssText="position:absolute;top:-999px;width:80px;height:80px;overflow:scroll";
+    document.body.appendChild(t);LIVE_OVERLAY=t.offsetWidth===t.clientWidth;t.remove()}
+  if(!LIVE_OVERLAY)return;document.body.classList.add("lv-quiet");clearTimeout(LIVE.quietT);LIVE.quietT=setTimeout(()=>document.body.classList.remove("lv-quiet"),LIVE_CFG.QUIET_MS)}
 function liveSwap(d){
+  liveQuiet();
   const oldP=P,c=liveCapture(),L=LANG,sx=scrollX,sy=scrollY,sc=liveScrolls();
   D=d;P=prepareData(d);LANG=L;document.documentElement.lang=L;langTitle();idxBuild();
   LC_CACHE=null;ADOPT_CACHE=null;HAS_ADOPT=null;VH_RICH=null;VH_DEPTH=null;VH_STO=null;VH_PICK=null;MAP_GEO=null;SEARCH_IDX=null;
   const oldRoot=c.root&&oldP.find(p=>String(p.id)===c.root),lost=liveRestore(c),ch=liveDiff(oldP,P);
   ch.added.forEach(id=>LIVE.pop.add(id));ch.changed.forEach(id=>LIVE.chg.add(id));
   /* Family: new parents of someone already in view open that branch, so they can be seen arriving */
+  const fq=liveFollowQueue(ch);
   const F=state.fam;if(F)for(const id of ch.added){const a=ixOf(id);if(a<0)continue;
-    for(const k of P[a].ch||[]){const shown=k===state.root||(P[k].ch||[]).some(j=>F.up.has(j)&&(P[j].f===k||P[j].m===k));if(shown)F.up.add(k)}}
+    for(const k of P[a].ch||[]){const shown=k===state.root||(P[k].ch||[]).some(j=>F.up.has(j)&&(P[j].f===k||P[j].m===k));if(shown)F.up.add(k)}
+    /* a new brother or sister of someone on screen: open that row of siblings too */
+    const sb=[state.root,...F.up].find(k=>famSibs(k).includes(a));if(sb!=null&&document.querySelector(`#stage .fc[data-pid="${CSS.escape(String(idOf(sb)))}"]`))F.sib.add(sb)}
   applyTexts();render();
   requestAnimationFrame(()=>{scrollTo(sx,sy);for(const [k,t,l] of sc){const e=document.querySelector("#stage ."+CSS.escape(k));if(e){e.scrollTop=t;e.scrollLeft=l}}
     /* nobody new in sight: glide to the first one, so the arrival can be seen (someone new in sight: nothing moves) */
-    const pops=[...document.querySelectorAll("#stage .lv-pop")],inView=e=>{const r=e.getBoundingClientRect();let t=0,l=0,bt=innerHeight,rt=innerWidth; /* clipped by every scroll area around it */
-      for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const o=getComputedStyle(a).overflow;if(/auto|scroll|hidden/.test(o)){const q=a.getBoundingClientRect();t=Math.max(t,q.top);l=Math.max(l,q.left);bt=Math.min(bt,q.bottom);rt=Math.min(rt,q.right)}}
-      return r.bottom>t&&r.top<bt&&r.right>l&&r.left<rt};
+    if(fq){liveFollowRun(fq);return}  /* Follow live: visit them one by one */
+    const pops=[...document.querySelectorAll("#stage .lv-pop")],inView=liveInView;
     if(pops.length&&!pops.some(inView)){liveReveal(pops[0]);
       setTimeout(()=>{pops.forEach(e=>{e.classList.remove("lv-pop");void e.getBoundingClientRect();e.classList.add("lv-pop")});liveFx(pops)},650)}  /* arrive once they are in sight */
     else if(pops.length)liveFx(pops)});
@@ -3126,6 +3155,41 @@ function liveReveal(e){const sm=matchMedia("(prefers-reduced-motion: reduce)").m
       const q=a.getBoundingClientRect(),r=e.getBoundingClientRect();
       a.scrollTo({left:a.scrollLeft+(r.left+r.width/2)-(q.left+q.width/2),top:a.scrollTop+(r.top+r.height/2)-(q.top+q.height/2),behavior:sm});return}}
   e.scrollIntoView({block:"center",inline:"center",behavior:sm})}
+/* in sight = inside the window and inside every scroll area around it */
+function liveInView(e){const r=e.getBoundingClientRect();let t=0,l=0,bt=innerHeight,rt=innerWidth;
+  for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const o=getComputedStyle(a).overflow;if(/auto|scroll|hidden/.test(o)){const q=a.getBoundingClientRect();t=Math.max(t,q.top);l=Math.max(l,q.left);bt=Math.min(bt,q.bottom);rt=Math.min(rt,q.right)}}
+  return r.bottom>t&&r.top<bt&&r.right>l&&r.left<rt}
+
+/* ---- Follow live: like the follow mode of a map. The view goes by itself to whoever is new, being researched or changed;
+   scrolling, zooming or tapping pauses it ("Follow again" in the bar). Never in Story, Cards or an open sheet (liveSafe). */
+function liveFollowing(){return LIVE.on&&LIVE.active&&LIVE.follow&&!LIVE.fpause&&liveSafe()}
+function liveFollowQueue(ch){if(!liveFollowing())return null;
+  const fid=idOf(liveFocus()),add=ch.added.filter(id=>ixOf(id)>=0).sort((a,b)=>(P[ixOf(a)].by||9999)-(P[ixOf(b)].by||9999));
+  const q=add.map(id=>({id,pop:true}));
+  if(fid&&fid!==LIVE.ffid&&!add.includes(fid))q.push({id:fid});
+  if(!q.length)ch.changed.forEach(id=>q.push({id}));
+  LIVE.ffid=fid;return q.length?q.slice(0,LIVE_CFG.FOLLOW_MAX):null}
+function liveFollowRun(q){clearTimeout(LIVE.ft);LIVE.fq=q.slice();
+  const step=()=>{if(!liveFollowing()||!LIVE.fq.length){LIVE.fq=[];return}
+    liveFollowGo(LIVE.fq.shift());if(LIVE.fq.length)LIVE.ft=setTimeout(step,LIVE_CFG.FOLLOW_STEP_MS)};
+  step()}
+function liveFollowGo(it){const i=ixOf(it.id);if(i<0)return;
+  const find=()=>document.querySelector(`#stage [data-pid="${CSS.escape(String(it.id))}"]`);
+  const show=e=>{const fx=()=>{if(!it.pop)return;e.classList.remove("lv-pop");void e.getBoundingClientRect();e.classList.add("lv-pop");liveFx([e])};
+    if(liveInView(e))fx();else{liveReveal(e);setTimeout(fx,650)}};
+  let e=find();if(e){show(e);return}
+  /* Family: open the branch they hang on, keep the view where it is, then glide there */
+  if(state.view==="familie"&&famOpenFor(i)){const sc=document.querySelector(".famsc"),x=sc&&sc.scrollLeft,y=sc&&sc.scrollTop,F=famState();F.anchor=null;
+    liveQuiet();render();requestAnimationFrame(()=>{const s2=document.querySelector(".famsc");if(s2&&sc){s2.scrollLeft=x;s2.scrollTop=y} /* after render's own centring, before paint */
+      e=find();if(e)show(e)});return}
+  liveFollowMiss(i)}
+/* someone this view can't show (a sibling in the Fan, a partner in Family): say so, with a way there */
+function liveFollowMiss(i){const fam=state.view!=="familie",nm=slEsc(P[i].n);
+  liveToast(`<span class="lv-dot" aria-hidden="true"></span>${fam?_t("lv_fmiss",{name:`<b>${nm}</b>`})+` <u>${_t("lv_fshow")}</u>`:`<u>${_t("lv_fcard",{name:`<b>${nm}</b>`})}</u>`}`,
+    ()=>{$("liveToast").hidden=true;if(fam&&famOpenFor(i)){state.view="familie";famState().focus=i;render()}else personSheet(i)})}
+function liveFollowSet(on){LIVE.follow=on;LIVE.fpause=false;clearTimeout(LIVE.ft);LIVE.fq=[];try{localStorage.setItem("ftrFollow",on?"1":"0")}catch(e){}
+  liveBar();if(on&&liveFollowing()){const f=liveFocus();LIVE.ffid=idOf(f);if(f>=0)liveFollowGo({id:idOf(f)})}}
+function liveFollowPause(){if(!LIVE.follow||LIVE.fpause||!LIVE.active)return;LIVE.fpause=true;clearTimeout(LIVE.ft);LIVE.fq=[];liveBar()}
 function liveApplyPending(){const d=LIVE.pending;if(!d)return;LIVE.pending=null;
   if(SW)swClose();const dl=document.querySelector("dialog[open]");if(dl)dl.close();
   const wasStory=state.view==="verhaal",keep=wasStory&&state.vh?state.vh.path.map(idOf):null;
@@ -3146,6 +3210,12 @@ function liveToastNews(ch){const ppl=ch.added.map(ixOf).filter(i=>i>=0).sort((a,
 function liveInit(){const c=D&&D.live;if(!c||!c.versie||!/^https?:$/.test(location.protocol))return;
   LIVE.on=true;LIVE.url=c.versie;LIVE.every=Math.max(2,+c.elke||20);
   const q=/[?&]pop=(\d)/.exec(location.search);if(q)LIVE_CFG.POP=+q[1];document.body.dataset.lvpop=LIVE_CFG.POP;
+  /* Follow live: the reader's last choice; a "watch along" link (?volg=1 / ?follow=1) turns it on */
+  try{LIVE.follow=localStorage.getItem("ftrFollow")==="1"}catch(e){}
+  const fl=/[?&](volg|follow)=([01])/.exec(location.search);if(fl)LIVE.follow=fl[2]==="1";
+  const st=$("stage"),pause=()=>liveFollowPause();
+  for(const k of ["wheel","touchstart","pointerdown"])st.addEventListener(k,pause,{passive:true,capture:true});
+  document.addEventListener("keydown",e=>{if(/^(Arrow|Page|Home|End| )/.test(e.key)&&!/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||""))pause()});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveTick()});liveTick()}
 async function liveTick(){clearTimeout(LIVE.timer);if(!LIVE.on)return;
   if(!document.hidden){try{const r=await fetch(LIVE.url+(LIVE.url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
@@ -3161,7 +3231,8 @@ async function liveVersion(v){LIVE.v=v;const s=v.sessie||{};
       LIVE.n=v.n;if(liveSafe())liveSwap(d);else{LIVE.pending=d;liveToast(`<span class="lv-dot" aria-hidden="true"></span>${_t("lv_pend")} <u>${_t("lv_show")}</u>`,liveApplyPending)}}
     finally{LIVE.busy=false}}
   else if(LIVE.pending&&liveSafe())liveApplyPending();
-  liveDecor()}
+  liveDecor();
+  if(liveFollowing()&&!LIVE.fq.length){const fid=idOf(LIVE.focus);if(fid&&fid!==LIVE.ffid){LIVE.ffid=fid;liveFollowGo({id:fid})}else if(!fid)LIVE.ffid=null}}
 function liveFocus(){const f=LIVE.focusRaw;if(!f||!LIVE.active)return -1;let i=ixOf(f);if(i>=0)return i;
   const q=NORM(f).trim();i=P.findIndex(p=>NORM(p.n)===q);if(i<0)i=P.findIndex(p=>NORM(p.n).startsWith(q));return i}
 
@@ -3200,8 +3271,11 @@ function liveMag(el){const svgNS="http://www.w3.org/2000/svg";
 function liveBar(){let b=$("liveBar");if(!b){b=document.createElement("div");b.id="liveBar";b.className="lv-bar";b.hidden=true;$("lineBar").before(b)}
   if(!LIVE.on||!LIVE.active){b.hidden=true;b.innerHTML="";return}
   const fi=LIVE.focus;b.hidden=false;
-  b.innerHTML=`<span class="lv-dot" aria-hidden="true"></span><b>${_t("lv_live")}</b><span>${_t("lv_now")}${fi>=0?` · <button type="button" class="lv-at">${_t("lv_at",{name:slEsc(P[fi].n)})}</button>`:""}</span>`;
-  const a=b.querySelector(".lv-at");if(a)a.onclick=()=>personSheet(fi)}
+  const fs=LIVE.follow?(LIVE.fpause?"paused":"on"):"off";
+  b.innerHTML=`<span class="lv-dot" aria-hidden="true"></span><b>${_t("lv_live")}</b><span>${_t("lv_now")}${fi>=0?` · <button type="button" class="lv-at">${_t("lv_at",{name:slEsc(P[fi].n)})}</button>`:""}</span>`+
+    `<span class="lv-fw" data-s="${fs}">${fs==="paused"?`<span class="lv-fp">${_t("lv_fpaused")}</span>`:""}<button type="button" class="lv-fb" aria-pressed="${fs==="on"}" title="${_t("lv_follow_t")}"><span class="lv-fi" aria-hidden="true"></span>${_t(fs==="on"?"lv_following":fs==="paused"?"lv_fagain":"lv_follow")}</button></span>`;
+  const a=b.querySelector(".lv-at");if(a)a.onclick=()=>personSheet(fi);
+  b.querySelector(".lv-fb").onclick=()=>liveFollowSet(fs!=="on")}
 
 /* ================= DATA (formaat v2; oude v1-bestanden worden omgezet) ================= */
 let META={starts:[],perView:{},regios:{},plaatsen:{},titel:""};

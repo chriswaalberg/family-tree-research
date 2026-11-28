@@ -116,7 +116,7 @@ You don't have to remember it: while the Workshop runs, a plugin hook does it fo
 
 ## The viewer next to it, live
 
-`http://127.0.0.1:<port>/viewer/` is the normal viewer with live switched on: every new data.json comes in while it is open (new people spring in with sparks, a note says who), the live bar names who you `focus` on, and people added this session are marked "just found". Handy to show the user the tree itself growing, not only the night sky. Rebuild per find, as above.
+`http://127.0.0.1:<port>/viewer/` is the normal viewer with live switched on: every new data.json comes in while it is open (new people spring in with sparks, a note says who), the live bar names who you `focus` on, and people added this session are marked "just found". With **Follow live** on in the bar (or `/viewer/?follow=1`) the view goes to every newcomer and to each new `focus` by itself. Handy to show the user the tree itself growing, not only the night sky. Rebuild per find, as above.
 
 ## A live website: `live-update.json`
 
