@@ -48,6 +48,19 @@ One script with a subcommand per source, so you don't need a browser for these a
 
 **Read every scan in full yourself.** The machine-read text (Transkribus, OCR) is messy: names come out misspelled, lines in the wrong order, words missing. Use the search text only to find the record; then read the whole scan, all of it (a witness, an occupation or a note in the margin is easy to miss) and transcribe what matters in `data/worklog.md`.
 
+### Getting the scan (source images)
+
+Every person you add or confirm gets an image of their key record (see "Source images" in research.md). Where it comes from, quickest first:
+
+1. **Open Archives** record: `archives.py oa show <archive:id>` says `scans: n`; then `oa scans <archive:id> --out scans/`. In a sample of a real tree (2026) scans came through for The Hague (`hga`), Rotterdam (`srt`, most records), Utrecht (`hua`, baptisms, marriages, burials, population registers), Amsterdam (`saa`), Noord-Holland (`nha`), Brabant (`bhi`), Den Bosch (`sha`), Drenthe (`raa`), West-Brabant (`wfa`), Zeeland (`zar`) and a few smaller archives. Not for Erfgoed Leiden (`elo`: use `archives.py leiden … --scans`), Gelders Archief (`gld`), Groene Hart (`ghn`), Schiedam (`sch`), Waterland (`haw`) or Midden-Holland (`rzh`): open the record's page on the archive's own site in a browser, where the scan viewer usually shows it; otherwise ask the user.
+2. **Amsterdam**: `archives.py saa <uuid> --out scans/` (any index), `transkribus page <doc/page> --out scans/` (civil records after 1880).
+3. **Erfgoed Leiden**: `archives.py leiden "<name>" --scans 1 --out scans/`; a IIIF link (`…/iiif/3/<id>/full/max/0/default.jpg`) can be fetched as it is.
+4. **Newspapers**: `delpher.py locate` + `cut` (see below).
+5. **WieWasWie, FamilySearch, Matricula, Riksarkivet scans, SchiedamGEN** and other sites with a login or no script route: the record page in a browser if it shows the scan without a login, else the user (one list per archive in `reports/questions.md`).
+6. A source that is only someone else's tree (Ancestry, Geneanet, Genealogie Online): first find the real record behind it; that record's scan is the image.
+
+Big Open Archives harvests: one record at a time, in the foreground, the script already waits between requests.
+
 **Closed for scripts** (the user looks these up, or use another route above): the Riksarkivet search site (captcha; births and marriages go via its open API), Matricula scans, FamilySearch, gedbas, the website of the Haags Gemeentearchief (its scans do come through Open Archives), scans of the Utrecht civil records, the SchiedamGEN scans. Don't try to get around a login or captcha.
 
 ### Open Archives API by hand

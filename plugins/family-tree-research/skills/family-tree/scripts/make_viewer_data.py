@@ -169,6 +169,7 @@ STATUS = {"zeker": "zeker", "certain": "zeker", "waarschijnlijk": "waarschijnlij
           "wrong": "fout", "niet gecheckt": "niet gecheckt", "not checked": "niet gecheckt"}
 # relation type (CSV column type/soort): the viewer uses the Dutch values internally
 WHY_MIN = 25  # a certain/probable/possible link with a shorter reason gets a warning
+SCAN_BEFORE = 1900  # direct ancestors born before this year should carry an image of their source record
 REL_TYPE = {"raised": "aangenomen", "accepted": "aangenomen", "raised as own": "aangenomen", "social": "aangenomen",
             "adopted": "adoptie", "adoption": "adoptie", "foster": "pleeg", "biological": "biologisch"}
 
@@ -1424,6 +1425,15 @@ def main():
               f"no story source); the record that names them (often a child's) belongs on them too:", file=sys.stderr)
         for p in bare[:5]: print(f"    {p['n']} ({p.get('by') or '?'}, {p['id']})", file=sys.stderr)
         if len(bare) > 5: print(f"    … and {len(bare) - 5} more", file=sys.stderr)
+    # ---- direct ancestors born before SCAN_BEFORE with a source but no image of it (scan, document or clipping)
+    noimg = sorted((people[j] for j in anc if (people[j].get("by") or 9999) < SCAN_BEFORE and people[j] not in bare
+                    and not any(m.get("soort") in ("scan", "document", "krant") for m in people[j].get("media", []))),
+                   key=lambda p: -p["by"])
+    if noimg:
+        print(f"  note: {len(noimg)} direct ancestor(s) born before {SCAN_BEFORE} have a source but no image of it; "
+              f"add a scan of the key record (data/media.csv), youngest first:", file=sys.stderr)
+        for p in noimg[:5]: print(f"    {p['n']} ({p['by']}, {p['id']})", file=sys.stderr)
+        if len(noimg) > 5: print(f"    … and {len(noimg) - 5} more", file=sys.stderr)
     out["personen"] = people
     with open(a.uit, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
