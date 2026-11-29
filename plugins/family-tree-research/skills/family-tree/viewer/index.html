@@ -111,21 +111,21 @@ svg text{font-family:Inter,sans-serif}
   #legend{font-size:11.5px}
 }
 .boom{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:480px;margin:-12px}
-.boombar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
-.boombar .bl{color:var(--muted-foreground);font-size:13px;margin-left:6px}
-.boombar .chip.on{background:#2a2622;color:#fff;border-color:#2a2622}
-.boombar .chip small{opacity:.6}
+
+
+
+
 .tabs.mini{padding:2px}.tabs.mini button{padding:6px 11px;font-size:13px}
-.boomview{position:relative;flex:1;overflow:hidden;background:#fbf8f3;border-radius:0 0 16px 16px;touch-action:none;user-select:none;-webkit-user-select:none}
-.boomview svg{display:block;cursor:grab;position:absolute;inset:0;width:100%;height:100%}.boomview svg:active{cursor:grabbing}
-.boomview .bx{cursor:pointer}.boomview .knob{cursor:pointer}
-.boomview .bx .zm,.boomview .bx .zs{display:none}
-.boomview .bx.zmid .zf{display:none}.boomview .bx.zmid .zm{display:inline}
-.boomview .bx.zlow .zf,.boomview .bx.zlow .knob{display:none}.boomview .bx.zlow .zs{display:inline}
+
+
+
+
+
+
 .genlab{position:absolute;left:10px;top:10px;font-size:11.5px;font-weight:600;color:#a59a8f;background:rgba(251,248,243,.9);padding:2px 8px;border-radius:999px;pointer-events:none;text-transform:lowercase}
-.boomview svg.zmid .zf,.boomview svg.zmid .zt{display:none}.boomview svg.zmid .zm{display:inline}
-.boomview svg.zlow .zf,.boomview svg.zlow .zt,.boomview svg.zlow .knob{display:none}.boomview svg.zlow .zs{display:inline}.boomview svg.zlow path,.boomview svg.zlow line{stroke-width:4}
-@media(max-width:700px){.boom{height:calc(100svh - 190px);margin:-8px}.boombar{padding:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.boombar>*{flex-shrink:0}.boombar .bl{display:none}}
+
+
+@media(max-width:700px){.boom{height:calc(100svh - 190px);margin:-8px}}
 .plaat{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:480px;margin:-12px;position:relative}
 .plaatscroll{flex:1;overflow:auto;background:radial-gradient(ellipse at top,#faf4e8,#efe5d3);border-radius:0 0 16px 16px}
 .sheet{margin:0 auto;padding:28px 16px 40px;box-sizing:content-box}
@@ -177,55 +177,31 @@ svg text{font-family:Inter,sans-serif}
 .kwcol .kwc.empty{min-height:54px}
 .kwc .lbl{font-size:10.5px;color:#a59a8f;text-transform:lowercase;margin-bottom:1px}
 .tl{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:480px;margin:-12px}
-.tlbody{position:relative;flex:1;min-height:0}
-.tlscroll{position:absolute;inset:0;overflow:auto;background:#fffdf9;border-radius:0 0 16px 16px}
-.tlscroll svg{display:block}.tlscroll .tln{cursor:pointer}
-.tlaxisw{position:absolute;left:0;top:0;bottom:0;width:46px;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,rgba(251,248,243,.97) 70%,rgba(251,248,243,0))}
-.tlaxis div{position:absolute;left:6px;font-size:11px;color:#a59a8f;transform:translateY(-50%)}.tlaxis div.c{font-weight:700;color:#7a7068}
-.tlpop{position:absolute;width:330px;background:#fffdf9;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:12px 14px;font-size:12.5px;z-index:2}
-.tlpop .nm{font-family:Fraunces,serif;font-size:17px;font-weight:700;margin-bottom:4px;padding-right:20px}.tlpop .ln{color:#4a423b;line-height:1.45}
-.tlpop .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:14px;cursor:pointer;color:var(--muted-foreground)}
-.tlpop table{width:100%;border-collapse:collapse;margin:10px 0 8px;font-size:11px}.tlpop th{text-align:left;font-weight:600;color:var(--muted-foreground);padding:2px 4px}.tlpop td{padding:3px 4px;background:#f6f1ea}
-.tlpop .btns{display:flex;gap:6px;flex-wrap:wrap}
-@media(max-width:760px){.tl{height:calc(100svh - 200px);margin:-8px}.tlpop{width:260px}}
+
+
+
+
+
+
+
+
+
+
+@media(max-width:760px){.tl{height:calc(100svh - 200px);margin:-8px}}
 /* ---- Stamlijn ---- */
 .sl{position:relative;margin:0 auto}
-.sltop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 0 16px;font-size:13px;color:var(--muted-foreground)}
-.sltop b{font-family:Fraunces,serif;font-size:18px;color:var(--ink);font-weight:700}
-.sltop .sp{flex:1}
-.slbox{position:relative}
-.slbox svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.sllab{position:absolute;height:22px;line-height:18px;font-size:11px;font-weight:600;color:#8a7d70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sllab i{font-style:normal;display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#ece6dc;color:#7a7068;text-align:center;font-size:10px;margin-right:5px;padding:0 3px}
-.slcp{position:absolute;transition:opacity .2s;-webkit-tap-highlight-color:transparent}
-.slcp .pr{display:flex;position:relative}
-.slcp::before{content:"";position:absolute;inset:-5px;border-radius:14px;border:1.5px solid transparent;pointer-events:none;transition:all .2s}
-.slcp.open::before{border-color:#d4cabd}
-.slcp.sel::before{border:3px solid #2a2622;background:#ece2d3;inset:-6px;border-radius:15px;box-shadow:0 3px 10px rgba(42,38,34,.18)}
-.slcp.dim{opacity:.38;filter:saturate(.3)}
-.slcp.dim .slb{background:#7a7068}
-.slb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;border-radius:9px;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;padding:0}
-.slb::after{content:"";position:absolute;inset:-7px -2px}
-.slb.go{background:#2a2622;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.slb.go:active{transform:scale(.98)}
-.slb.cls{background:none;color:#2a2622;border:1.5px solid #2a2622}
-.slb.end{background:none;color:#ada194;font-weight:500;font-size:11.5px;cursor:default}
-.slb.end::after{display:none}
-.slc{flex:1;min-width:0;position:relative;background:#fffdf9;border:1px solid var(--line);border-top:4px solid var(--st,#bfb6a8);border-radius:9px;padding:6px 6px 5px;line-height:1.25;overflow:hidden;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.slc:active{background:#f3ece2}
-.slc .g{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slc.hasb .g{padding-right:22px}
-.slc .s{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#4a423b;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
-.slc .y{font-size:10.5px;color:var(--muted-foreground);position:absolute;bottom:5px;left:6px;right:4px;white-space:nowrap;overflow:hidden}
-.slc .inf{position:absolute;right:4px;bottom:3px;font-size:12px;color:#b8ad9f;line-height:1}
-.slc .bdg{position:absolute;right:3px;top:3px;font-size:9.5px;font-weight:700;color:#c0392b;background:#f7e1dc;border-radius:999px;padding:0 5px}
-.slc.root{background:#2a2622;color:#fff;border-color:#2a2622;border-top-color:#2a2622}.slc.root .s{color:#e9e1d6}.slc.root .y,.slc.root .inf{color:#cfc6bc}
-.slc.empty{background:none;border:1.5px dashed #d9cfc2;color:#b3a89c;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;cursor:default}
-.slnew{animation:slin .32s ease-out}
+
+
+
+
+
+
+
+
 @keyframes slin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
-.slkey{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted-foreground);margin-top:22px;align-items:center}
-.slkey span{display:inline-flex;align-items:center;gap:6px}.slkey i{display:inline-block;width:22px;height:0}
-.slkey .kb{display:inline-block;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:600}
+
+
+
 .drawer>.sheet{max-width:560px;margin-inline:auto;padding:0 6px calc(6px + env(safe-area-inset-bottom,0px))}
 .sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--input);margin:12px auto 2px;flex-shrink:0}
 .sheet>header{padding:8px 22px 6px!important;text-align:left!important;align-items:flex-start!important;touch-action:none;cursor:grab}
@@ -270,6 +246,8 @@ svg text{font-family:Inter,sans-serif}
 .fbt::after{content:"";position:absolute;inset:-10px}
 .fbt.lt{background:#fffdf9;color:#2a2622;border:1px solid #cfc5b8;box-shadow:none}
 .flab{position:absolute;font-size:10.5px;color:#8a7d70;text-align:center;white-space:nowrap;pointer-events:none}
+.flab.hz{text-align:left;font-size:12.5px;letter-spacing:.01em}
+.ls-seg.dirseg{height:32px}.ls-seg.dirseg button{gap:5px}.ls-seg.dirseg button[aria-pressed=true]{background:var(--walnut2);color:#fffaf1}
 .famctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .famctl .btn{background:var(--card)!important}
 .famctl svg{width:16px!important;height:16px!important;position:static!important}
@@ -370,17 +348,17 @@ main{padding-top:6px}
 .linebar button:focus-visible{outline:2px solid #c9a04a;outline-offset:2px}
 @media (max-width:560px){.linebar{padding:10px 12px}.linebar .lb-b{width:100%}.linebar .lb-b button{flex:1;justify-content:center}}
 .fanr{display:block;margin:0 auto;max-width:100%;max-height:82vh}
-.ln-dim{opacity:.22;transition:opacity .25s}svg.ln-dim{opacity:.32}.slc.ln-dim,.fc.ln-dim{opacity:.35}
+.ln-dim{opacity:.22;transition:opacity .25s}svg.ln-dim{opacity:.32}.fc.ln-dim{opacity:.35}
 /* kaarten */
-.fc,.slc{background:var(--paper);border-left-color:#e0d0b6;border-right-color:#e0d0b6;border-bottom-color:#e0d0b6;box-shadow:var(--shadow-card);border-radius:10px}
-.fc .g,.slc .g{font-family:Fraunces,Georgia,serif;font-size:13.5px;font-weight:600;letter-spacing:.005em}
-.fc .s,.slc .s{color:#5c4c3e}
-.fc .y,.slc .y{color:#9a8670;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.fc{background:var(--paper);border-left-color:#e0d0b6;border-right-color:#e0d0b6;border-bottom-color:#e0d0b6;box-shadow:var(--shadow-card);border-radius:10px}
+.fc .g{font-family:Fraunces,Georgia,serif;font-size:13.5px;font-weight:600;letter-spacing:.005em}
+.fc .s{color:#5c4c3e}
+.fc .y{color:#9a8670;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .fc:hover{border-color:#c9b28c;box-shadow:0 2px 4px rgba(70,45,20,.08),0 8px 20px rgba(70,45,20,.12)}
-.fc.root,.slc.root{background:linear-gradient(160deg,#3b2a20,#271b14);border-color:#271b14;border-top-color:var(--gold2)!important;box-shadow:0 4px 14px rgba(40,25,10,.3)}
-.fc.root .g,.slc.root .g{color:#fbefd9}.fc.root .s,.slc.root .s{color:#e3d2b4}.fc.root .y,.slc.root .y{color:#c6ad83}
+.fc.root{background:linear-gradient(160deg,#3b2a20,#271b14);border-color:#271b14;border-top-color:var(--gold2)!important;box-shadow:0 4px 14px rgba(40,25,10,.3)}
+.fc.root .g{color:#fbefd9}.fc.root .s{color:#e3d2b4}.fc.root .y{color:#c6ad83}
 .fc.sib{background:#f7f0e4;box-shadow:none}
-.fc.ghost,.slc.empty{box-shadow:none}
+.fc.ghost{box-shadow:none}
 .fam{background:#efe6d6;background-image:radial-gradient(rgba(120,90,50,.13) 1px,transparent 1.3px);background-size:22px 22px}
 .famsc{background:transparent}
 .flab{font-family:Fraunces,Georgia,serif;font-style:italic;color:#9a8670;font-size:11px}
@@ -391,24 +369,18 @@ main{padding-top:6px}
 .fbt.lt{background:var(--paper);color:var(--walnut);border-color:#d6c4a6}
 .famctl .btn{background:var(--paper)!important;border-color:var(--line)!important;box-shadow:var(--shadow-card)!important}
 .fammap{background:rgba(255,250,241,.95);border-color:var(--line)}
-/* Stamlijn */
-.sltop b{font-size:20px}
-.sllab{color:#8a7865;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:12px}
-.sllab i{background:var(--walnut2);color:var(--gold2);font-family:Inter,sans-serif;font-style:normal;font-weight:700}
-.slb.go{background:linear-gradient(180deg,#3b2a20,#2a1e17);color:#f6e9d0;box-shadow:0 2px 6px rgba(40,25,10,.25)}
-.slb.cls{border-color:var(--walnut2);color:var(--walnut2)}
-.slcp.sel::before{border-color:var(--gold);background:#f1e4cb}
-/* Tijdlijn */
-.tlscroll{background:var(--paper)}
-.tlscroll.drag{cursor:grabbing}.tlscroll{cursor:grab}
-.tlaxisw{background:linear-gradient(90deg,rgba(255,250,241,.97) 70%,rgba(255,250,241,0))}
-.tlaxis div{font-family:Fraunces,Georgia,serif;color:#a08b72}.tlaxis div.c{color:#6b5846}
-.tlctl{top:10px;right:10px}
-.tlpop{background:var(--paper);border-color:var(--line);box-shadow:0 14px 36px rgba(60,40,15,.18)}
-.tlpop td{background:#f4ead9}
-/* Tijdlijn/boom-balk */
-.boombar{background:linear-gradient(180deg,#fbf5ea,#f6eddd);border-bottom-color:var(--line);border-radius:18px 18px 0 0}
-.boombar .btn[data-variant=primary]{background:var(--walnut2);border-color:var(--walnut2)}
+
+
+
+
+
+
+
+
+
+
+
+
 /* zoekvenster / sheets */
 #searchDlg .command{border-color:var(--line);overflow:hidden;padding:0!important}
 #searchDlg .command>header{display:flex;align-items:center;gap:10px;max-width:none;margin:0!important;padding:0 18px!important;height:56px;border:0!important;border-radius:0!important;border-bottom:1px solid var(--line)!important;background:none!important;box-shadow:none!important;outline:0}
@@ -577,27 +549,34 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .rp-list button,.rp-search{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
 .rp-list button:hover,.rp-search:hover{border-color:var(--gold)}/* ===== LIJST (List) */
 .ls{max-width:980px;margin:0 auto;padding:4px 0 30px}
-.ls-bar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;background:var(--bg)}
-.ls-q{flex:1 1 220px;min-width:0;font:15px Inter,system-ui,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.ls-bar{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding:14px 12px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+.ls-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ls-qw{position:relative;flex:1 1 240px;min-width:0;display:flex}
+.ls-qw svg{position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;color:#9a8670;pointer-events:none}
+.ls-q{flex:1;min-width:0;height:38px;box-sizing:border-box;font:15px Inter,system-ui,sans-serif;padding:0 12px 0 36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .ls-q:focus{outline:2px solid var(--gold);outline-offset:1px}
-.ls-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
-.ls-seg button{all:unset;cursor:pointer;font:600 13px Inter,system-ui,sans-serif;padding:8px 11px;color:#7a7068;white-space:nowrap}
+.ls-seg{display:inline-flex;height:36px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.ls-seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;font:600 13px Inter,system-ui,sans-serif;padding:0 12px;color:#7a7068;white-space:nowrap}
 .ls-seg button+button{border-left:1px solid var(--line)}
+.ls-tog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:36px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:600 13px Inter,system-ui,sans-serif;color:#7a7068;white-space:nowrap}
+.ls-tog .ls-k{font-weight:500;opacity:.75}
+.ls-tog[aria-pressed=true]{background:var(--walnut2);border-color:var(--walnut2);color:#fffaf1}
+.ls-tog:focus-visible,.ls-seg button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .ls-seg button[aria-pressed=true]{background:var(--walnut2);color:#fffaf1}.ls-dir{margin-left:4px}
-.ls-count{font:600 12px Inter,system-ui,sans-serif;color:#7a7068;margin-left:auto}
+.ls-count{font:600 12.5px Inter,system-ui,sans-serif;color:#7a7068;margin-left:auto;white-space:nowrap;padding-left:4px}
 .ls-list{display:flex;flex-direction:column}
 .ls-r{all:unset;box-sizing:border-box;cursor:pointer;display:grid;width:100%;border-bottom:1px solid var(--line);padding:10px 12px;color:var(--ink)}
 .ls-r:hover{background:#fffaf1}.ls-r:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .ls-n{font:600 17px/1.25 Fraunces,Georgia,serif}.ls-r .aka{color:#7a7068;font-style:italic}
 .ls-y{color:#7a7068;font-size:13px;margin-left:8px;white-space:nowrap}.ls-rel{color:var(--gold);font-weight:600}
-.ls-lzs{font-size:13px;max-width:100%}.ls-lz{white-space:nowrap}.ls-top{font-size:12.5px;color:#7a7068;padding:2px 12px 10px;border-bottom:1px solid var(--line)}
+.ls .ls-lzs{font-size:13px;max-width:100%;height:36px;border-radius:10px;border:1px solid var(--line);background-color:#fff;color:var(--ink)}.ls-lz{white-space:nowrap}.ls-top{font-size:12.5px;color:#7a7068;padding:10px 12px;border-bottom:1px solid var(--line)}
 .ls-none{padding:40px 0;text-align:center;color:#7a7068}
 /* a row: two lines, the date of the sort on the right */
 .ls .ls-r{grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:baseline}
 .ls .ls-l1{min-width:0}.ls .ls-l2{grid-column:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 12px;color:#7a7068;font-size:12.5px}.ls .ls-l2>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ls .ls-d{grid-column:2;grid-row:1/3;align-self:center;font:600 13px Inter,system-ui,sans-serif;color:var(--walnut2);background:var(--parch2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
 .ls .ls-d:empty{display:none}
-@media (max-width:640px){.ls-bar{gap:8px}.ls-count{margin-left:0}.ls-n{font-size:16px}}
+@media (max-width:640px){.ls-bar{padding:10px 8px;gap:8px}.ls .ls-r{padding-left:8px;padding-right:8px}.ls-n{font-size:16px}.ls .ls-lzs{flex:1 1 100%}}
 .rp-list button.on{border-color:var(--gold);background:#f6eddd}
 .rp-list button span{color:var(--muted-foreground)}.rp-search{color:#6b5a48;font-weight:600;justify-content:flex-start;box-sizing:border-box;width:100%}
 @media (max-width:700px){
@@ -786,7 +765,7 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 div.lv-new,button.lv-new,div.lv-wip,button.lv-wip{outline:2.5px dashed #2a1e17;outline-offset:3px}
 div.lv-wip,button.lv-wip{outline-color:#6b5a48;outline-width:2px}
 /* still being worked on: a sheen keeps sweeping over them (like content that is still loading) and a small label */
-.slc.lv-new,.slc.lv-wip,.ls-r.lv-new,.ls-r.lv-wip{position:relative}
+.ls-r.lv-new,.ls-r.lv-wip{position:relative}
 div.lv-new::after,button.lv-new::after,div.lv-wip::after,button.lv-wip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%) no-repeat;background-size:250% 100%;animation:lvShim 1.8s linear infinite}
 div.lv-wip::after,button.lv-wip::after{animation-duration:3.6s;opacity:.7}
@@ -801,7 +780,7 @@ div.lv-wip[data-lvlab]::before,button.lv-wip[data-lvlab]::before{background:#fff
 .lv-tag.wip{background:#fffaf1;color:#2a1e17;box-shadow:inset 0 0 0 1px #2a1e17}
 div.lv-new,button.lv-new{animation:lvOutline 2.4s ease-in-out infinite}
 @keyframes lvOutline{50%{outline-color:rgba(42,30,23,.3)}}
-.slc.lv-focus,.ls-r.lv-focus{position:relative}
+.ls-r.lv-focus{position:relative}
 div.lv-focus,button.lv-focus{animation:lvFocus 1.6s ease-out infinite} /* being researched now: a solid ink ring that keeps pulsing outwards (dashes = new) */
 @keyframes lvFocus{0%{box-shadow:0 0 0 3px #2a1e17,0 0 0 3px rgba(42,30,23,.45)}100%{box-shadow:0 0 0 3px #2a1e17,0 0 0 16px rgba(42,30,23,0)}}
 span.lv-mag{position:absolute;top:-10px;right:-10px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2a1e17;color:#fffaf1;border:1.5px solid #fffaf1;font:700 13px/1 Inter,system-ui,sans-serif;pointer-events:none}
@@ -847,9 +826,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
     <div class="modes" role="group" data-t-aria="modes"><button type="button" class="mode m-story" id="storyBtn" data-v="verhaal" aria-pressed="false"><span data-t="v_verhaal"></span></button><button type="button" class="mode m-cards" id="swBtn" data-t-title="sw_btn_t"><span data-t="sw_btn"></span></button><button type="button" class="mode m-tree" id="treeBtn" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span data-t="v_tree"></span></button><button type="button" class="mode m-list" id="listBtn" data-v="lijst" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-t="v_lijst"></span></button></div>
     <div class="tabs" id="tabs"><nav role="tablist" aria-orientation="horizontal" data-t-aria="tabs">
       <button type="button" role="tab" data-v="familie" data-t="v_familie"></button>
-      <button type="button" role="tab" data-v="stamlijn" data-t="v_stamlijn"></button>
       <button type="button" role="tab" data-v="nazaten" data-t="v_nazaten"></button>
-      <button type="button" role="tab" data-v="tijdlijn" data-t="v_tijdlijn"></button>
       <button type="button" role="tab" data-v="waaier" data-t="v_waaier"></button>
       <button type="button" role="tab" data-v="kosmos" data-t="v_kosmos"></button>
     </nav></div>
@@ -859,7 +836,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
   </div>
 </header></div>
 <div class="legwrap" id="setbar"><div class="setctl"><div id="genWrap" class="ctlgrp"><span class="ctllab" data-t="gens"></span><div id="gens" class="gsl" role="slider" tabindex="0" aria-valuemin="3" aria-valuemax="12" aria-valuenow="7"><div class="gsl-track"><div class="gsl-fill"></div></div><div class="gsl-ticks"></div><div class="gsl-thumb"><span>7</span></div></div></div>
-  <div id="colorWrap" class="ctlgrp"><span class="ctllab" data-t="color"></span><select id="color" class="select" data-t-aria="color"></select></div><label id="sibsWrap" class="ctlgrp sibs"><input type="checkbox" id="ksSibs" class="input"><span data-t="ks_sibs"></span></label></div><div id="legend"></div><div id="lcTop" hidden></div></div>
+  <div id="colorWrap" class="ctlgrp"><span class="ctllab" data-t="color"></span><select id="color" class="select" data-t-aria="color"></select></div><div id="dirWrap" class="ctlgrp"><span class="ctllab" data-t="dir"></span><div class="ls-seg dirseg" role="group" data-t-aria="dir"><button type="button" data-dir="v"><span aria-hidden="true">↕</span> <span data-t="dir_v"></span></button><button type="button" data-dir="h"><span aria-hidden="true">↔</span> <span data-t="dir_h"></span></button></div></div><label id="sibsWrap" class="ctlgrp sibs"><input type="checkbox" id="ksSibs" class="input"><span data-t="ks_sibs"></span></label></div><div id="legend"></div><div id="lcTop" hidden></div></div>
 <main>
   <div class="linebar" id="lineBar" hidden></div>
   <div class="stage" id="stage"><div id="loading">…</div></div>
@@ -877,7 +854,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
 /* ================= TEKSTEN (NL / EN) ================= */
 const I18N={
 nl:{loading:"Stamboom laden…",loadError:"Kon de stamboom niet laden ({msg}).",title:"Stamboom",titleFam:"Stamboom {name}",titleOf:"Stamboom van {name}",
- v_familie:"Familie",v_stamlijn:"Stamlijn",madeWith:"Gemaakt met {link} v{v}",ln_btn:"In de stamboom",ln_btn_t:"Bekijk deze lijn in de stamboom",ln_title:"Je ziet de lijn uit het verhaal",ln_story:"Terug naar het verhaal",ln_hide:"Lijn verbergen",updated:"Laatst bijgewerkt: {d}",v_tree:"Stamboom",modes:"Wat wil je zien?",rp_title:"Begin bij…",rp_sub:"Het verhaal, de kaarten en de stamboom beginnen allemaal bij deze persoon.",rp_other:"Iemand anders zoeken…",rp_btn:"Andere startpersoon kiezen",v_tijdlijn:"Tijdlijn",v_waaier:"Waaier",v_kosmos:"Kosmos",tabs:"Weergave",startPeople:"Startpersoon",
+ v_familie:"Familie",dir:"Richting",dir_v:"Verticaal",dir_h:"Horizontaal",madeWith:"Gemaakt met {link} v{v}",ln_btn:"In de stamboom",ln_btn_t:"Bekijk deze lijn in de stamboom",ln_title:"Je ziet de lijn uit het verhaal",ln_story:"Terug naar het verhaal",ln_hide:"Lijn verbergen",updated:"Laatst bijgewerkt: {d}",v_tree:"Stamboom",modes:"Wat wil je zien?",rp_title:"Begin bij…",rp_sub:"Het verhaal, de kaarten en de stamboom beginnen allemaal bij deze persoon.",rp_other:"Iemand anders zoeken…",rp_btn:"Andere startpersoon kiezen",v_waaier:"Waaier",v_kosmos:"Kosmos",tabs:"Weergave",startPeople:"Startpersoon",
  search:"Zoek een persoon",searchPh:"Naam, jaartal of plaats",searchEmpty:"Typ een naam, jaartal of plaats",searchNone:"Niemand gevonden",searchAnc:"Voorouders van {name}",searchOthers:"Anderen",searchPeople:"Personen",genShort:"gen. {n}",
  back:"Terug",backTitle:"Vorige startpersoon",gens:"Generaties",color:"Kleur",
  c_lijn:"Grootouderlijn",c_land:"Land van geboorte",c_zek_v:"Zekerheid (verificatie)",c_zek_d:"Zekerheid (directe lijn)",
@@ -889,12 +866,12 @@ nl:{loading:"Stamboom laden…",loadError:"Kon de stamboom niet laden ({msg}).",
  hint_waaier:"Beweeg over een vak voor details, klik om die persoon in het midden te zetten. Een rood stipje betekent dat deze voorouder meerdere keren in de waaier staat.",
  ks_sibs:"Broers en zussen",ks_sibs_t:"Ook de broers en zussen van elke voorouder, met hun kinderen, kleinkinderen en andere partners",ks_foot_anc:"{n} voorouders · vaders kant links, moeders kant rechts; elke voorouder heeft een vaste plek, dus een volle tak is ver uitgezocht",hint_kosmos_anc:"Elke stip is een voorouder op een vaste plek: hoe voller een tak, hoe verder hij is uitgezocht. Kleine rondjes zijn ouders die nog niet gevonden zijn. Beweeg over een stip om de directe familie te zien.",
  hint_kosmos:"Grote stippen zijn directe voorouders, kleine stippen hun andere nakomelingen (ooms, tantes, neven, nichten). Beweeg over een stip om de directe familie te zien.",
- hint_tijdlijn:"Iedereen staat op de hoogte van zijn of haar geboortejaar. Scrollen = zoomen, slepen = verplaatsen; klik op een naam voor details, het pad naar de startpersoon en de telling per generatie.",genAboveTitle:"{gens} erboven — toon ouders",
+ genAboveTitle:"{gens} erboven — toon ouders",
  ks_root:"startpersoon",ks_direct:"directe voorouder, {n}e generatie",ks_inlaw:"aangetrouwd",ks_blood:"bloedverwant",ks_foot:"{n} personen · jongste generatie in het midden, elke ring een generatie ouder",
- tl_bar:"Voorouders van <b>{name}</b> op de tijd-as",tl_gen:"{n} gen.",lg_fl:"vaderlijn",lg_ml:"moederlijn",lg_dash:"gestreept = relatie niet (zeker) geverifieerd",lg_est:"~ en gestippeld kader = geboortejaar geschat",lg_red:"rood bolletje = komt vaker voor",
+ tl_bar:"Voorouders van <b>{name}</b> op de tijd-as",tl_gen:"{n} gen.",
  rel_Start:"Startpersoon",rel_Father:"Vader",rel_Mother:"Moeder",rel_Grand:"Grootouder",rel_GGrand:"Overgrootouder",rel_Anc:"Voorouder, {n}e generatie",
  estBorn:"° geschat ca. {y}",age:"({n} jaar)",relToChild:"relatie met kind: ",th_exp:"verwacht",th_found:"gevonden",th_dup:"dubbel",th_miss:"ontbreekt",genN:"generatie {n}",
- makeRoot:"Maak startpersoon",openLine:"Open in stamlijn",close:"Sluiten",
+ makeRoot:"Maak startpersoon",close:"Sluiten",
  rel_start:"startpersoon",rel_fatherOf:"vader van {name}",rel_motherOf:"moeder van {name}",rel_sibOf:"broer of zus van {name}",rel_brotherOf:"broer van {name}",rel_sisterOf:"zus van {name}",rel_partnerOf:"partner van {name}",rel_childOf:"kind van {name}",rel_ancOf:"{rel} van {name}",
  genKw:" · generatie {g} · kwartiernummer {k}",relWith:" · relatie met {name}",source:"Bron: ",why_zeker:"Waarom zeker:",why_waarschijnlijk:"Waarom waarschijnlijk:",why_mogelijk:"Waarom mogelijk:",why_fout:"Waarom fout:",notAssessedRel:"Relatie met {name} nog niet beoordeeld",
  collapseParents:"▼ Ouders inklappen",showParentsCouple:"▲ Toon ouders van dit paar",father:"vader",mother:"moeder",Father:"Vader",Mother:"Moeder",
@@ -905,7 +882,7 @@ nl:{loading:"Stamboom laden…",loadError:"Kon de stamboom niet laden ({msg}).",
  zoomIn:"Inzoomen",zoomOut:"Uitzoomen",home:"Naar startpersoon",living:"Levend",
  notFound:"Nog niet gevonden",emptyTitle:"Nog niet gevonden",emptyBody:"Voor {name} zijn nog geen ouders gevonden. Zodra er ouders in de stamboom staan, zie je hier meer.",emptyPeople:"Deze stamboom bevat nog geen personen."},
 en:{loading:"Loading family tree…",loadError:"Could not load the family tree ({msg}).",title:"Family tree",titleFam:"{name} family tree",titleOf:"Family tree of {name}",
- v_familie:"Family",v_stamlijn:"Line",madeWith:"Made with {link} v{v}",ln_btn:"In the tree",ln_btn_t:"Show this line in the family tree",ln_title:"You're looking at the line from the story",ln_story:"Back to the story",ln_hide:"Hide line",updated:"Last updated: {d}",v_tree:"Family tree",modes:"What do you want to see?",rp_title:"Start with…",rp_sub:"The story, the cards and the family tree all start with this person.",rp_other:"Find someone else…",rp_btn:"Choose another start person",v_tijdlijn:"Timeline",v_waaier:"Fan",v_kosmos:"Cosmos",tabs:"View",startPeople:"Start person",
+ v_familie:"Family",dir:"Direction",dir_v:"Vertical",dir_h:"Horizontal",madeWith:"Made with {link} v{v}",ln_btn:"In the tree",ln_btn_t:"Show this line in the family tree",ln_title:"You're looking at the line from the story",ln_story:"Back to the story",ln_hide:"Hide line",updated:"Last updated: {d}",v_tree:"Family tree",modes:"What do you want to see?",rp_title:"Start with…",rp_sub:"The story, the cards and the family tree all start with this person.",rp_other:"Find someone else…",rp_btn:"Choose another start person",v_waaier:"Fan",v_kosmos:"Cosmos",tabs:"View",startPeople:"Start person",
  search:"Find a person",searchPh:"Name, year or place",searchEmpty:"Type a name, year or place",searchNone:"No one found",searchAnc:"Ancestors of {name}",searchOthers:"Others",searchPeople:"People",genShort:"gen. {n}",
  back:"Back",backTitle:"Previous start person",gens:"Generations",color:"Colour",
  c_lijn:"Grandparent line",c_land:"Country of birth",c_zek_v:"Certainty (verification)",c_zek_d:"Certainty (direct line)",
@@ -917,12 +894,12 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  hint_waaier:"Hover over a segment for details, click to put that person in the centre. A red dot means this ancestor appears more than once in the fan.",
  ks_sibs:"Brothers and sisters",ks_sibs_t:"Also each ancestor's brothers and sisters, with their children, grandchildren and other partners",ks_foot_anc:"{n} ancestors · father's side left, mother's side right; every ancestor has a fixed place, so a full branch is well researched",hint_kosmos_anc:"Every dot is an ancestor in a fixed place: the fuller a branch, the further it has been researched. Small circles are parents not found yet. Hover over a dot to see the immediate family.",
  hint_kosmos:"Large dots are direct ancestors, small dots their other descendants (uncles, aunts, cousins). Hover over a dot to see the immediate family.",
- hint_tijdlijn:"Everyone is placed at the height of their birth year. Scroll to zoom, drag to move; click a name for details, the path to the start person and counts per generation.",genAboveTitle:"{gens} above — show parents",
+ genAboveTitle:"{gens} above — show parents",
  ks_root:"start person",ks_direct:"direct ancestor, generation {n}",ks_inlaw:"related by marriage",ks_blood:"blood relative",ks_foot:"{n} people · youngest generation in the centre, each ring one generation older",
- tl_bar:"Ancestors of <b>{name}</b> on a time axis",tl_gen:"{n} gen.",lg_fl:"paternal line",lg_ml:"maternal line",lg_dash:"dashed = relation not (certainly) verified",lg_est:"~ and dotted frame = estimated birth year",lg_red:"red dot = appears more than once",
+ tl_bar:"Ancestors of <b>{name}</b> on a time axis",tl_gen:"{n} gen.",
  rel_Start:"Start person",rel_Father:"Father",rel_Mother:"Mother",rel_Grand:"Grandparent",rel_GGrand:"Great-grandparent",rel_Anc:"Ancestor, generation {n}",
  estBorn:"° estimated c. {y}",age:"(aged {n})",relToChild:"relation to child: ",th_exp:"expected",th_found:"found",th_dup:"duplicate",th_miss:"missing",genN:"generation {n}",
- makeRoot:"Make start person",openLine:"Open in line view",close:"Close",
+ makeRoot:"Make start person",close:"Close",
  rel_start:"start person",rel_fatherOf:"father of {name}",rel_motherOf:"mother of {name}",rel_sibOf:"sibling of {name}",rel_brotherOf:"brother of {name}",rel_sisterOf:"sister of {name}",rel_partnerOf:"partner of {name}",rel_childOf:"child of {name}",rel_ancOf:"{rel} of {name}",
  genKw:" · generation {g} · Ahnentafel number {k}",relWith:" · relation to {name}",source:"Source: ",why_zeker:"Why certain:",why_waarschijnlijk:"Why probable:",why_mogelijk:"Why possible:",why_fout:"Why wrong:",notAssessedRel:"Relation to {name} not yet assessed",
  collapseParents:"▼ Hide parents",showParentsCouple:"▲ Show this couple's parents",father:"father",mother:"mother",Father:"Father",Mother:"Mother",
@@ -934,7 +911,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.98",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.99",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -1305,121 +1282,7 @@ function pathTo(base,target){ // shortest parent-path base -> target
   while(q.length){const i=q.shift();if(i===target)break;for(const x of parentsOf(i))if(!prev.has(x)){prev.set(x,i);q.push(x)}}
   if(!prev.has(target))return null;const p=[];let i=target;while(i!=null){p.unshift(i);i=prev.get(i)}return p}
 function codeOf(path){return path.slice(1).map((x,k)=>P[path[k]].f===x?"v":"m").join("")}
-/* ================= TIJDLIJN (voorouders op een tijd-as) ================= */
-function drawTijdlijn(){
-  const base=state.root,G=state.tlGens||5,stats=ancestorStats(base),LN=lineInfo();
-  const mobile=($("stage").clientWidth||1000)<760;
-  const LG=mobile?50:60,PPY=mobile?3.2:3.6,PAD=mobile?150:175;
-  /* ---- tree (first occurrence) with estimated years ---- */
-  const seen=new Set(),nodes=[],extra=[];
-  function mk(i,g,child,side,code){seen.add(i);const p=P[i];
-    let y=p.by,est=false;if(!y){est=true;y=child?(child.y-(side==="v"?31:28)):rootGuess()}
-    const n={i,g,y,est,child,side,code,par:[]};nodes.push(n);
-    [[p.f,"v"],[p.m,"m"]].forEach(([q,s])=>{if(q<0||(g>=G&&!(LN&&LN.pairs.has(i+"-"+q))))return; /* past the slider: only the Story line */if(seen.has(q)){extra.push([n,q,s]);return}n.par.push(mk(q,g+1,n,s,code+s))});
-    n.more=g>=G&&parentsOf(i).length>0;return n}
-  function rootGuess(){const ys=parentsOf(base).map(q=>P[q].by).filter(Boolean);if(ys.length)return Math.max(...ys)+29;const gs=[];parentsOf(base).forEach(q=>parentsOf(q).forEach(r=>{if(P[r].by)gs.push(P[r].by)}));if(gs.length)return Math.max(...gs)+58;return new Date().getFullYear()-30}
-  const R=mk(base,0,null,null,"");
-  let lx=0;(function lay(n){if(!n.par.length){n.x=lx;lx+=LG;return}n.par.forEach(lay);n.x=n.par.reduce((a,q)=>a+q.x,0)/n.par.length})(R);
-  const yMin=Math.min(...nodes.map(n=>n.y))-12,yMax=Math.max(...nodes.map(n=>n.y))+10;
-  const W=lx+PAD*2,H=(yMax-yMin)*PPY+60,Y=yr=>30+(yr-yMin)*PPY,X=x=>PAD+x+LG/2-LG/2;
-  const byI=new Map(nodes.map(n=>[n.i,n]));
-  /* ---- per-generation statistics (with duplicates) ---- */
-  const occ=[],uniq=[];(function walk(i,g){if(g>Math.max(G,14))return;(occ[g]=occ[g]||[]).push(i);parentsOf(i).forEach(q=>walk(q,g+1))})(base,0);
-  occ.forEach((l,g)=>uniq[g]=new Set(l).size);
-
-  /* ---- DOM ---- */
-  const wrap=document.createElement("div");wrap.className="tl";
-  const bar=document.createElement("div");bar.className="boombar";
-  bar.innerHTML=`<span class="bl">${_t("tl_bar",{name:slEsc(short(P[base]))})}</span><span style="flex:1"></span>`;
-  wrap.appendChild(bar);
-  const body=document.createElement("div");body.className="tlbody";wrap.appendChild(body);
-  const sc=document.createElement("div");sc.className="tlscroll";body.appendChild(sc);
-  const axisW=document.createElement("div");axisW.className="tlaxisw";body.appendChild(axisW);const axis=document.createElement("div");axis.className="tlaxis";axisW.appendChild(axis);
-  let Z=state.tlZ||1;
-  const svg=el("svg",{width:W*Z,height:H*Z,viewBox:`0 0 ${W} ${H}`,style:`width:${W*Z}px;height:${H*Z}px;max-width:none`});sc.appendChild(svg);
-  const pop=document.createElement("div");pop.className="tlpop";pop.style.display="none";sc.appendChild(pop);
-  // grid
-  const g0=el("g",{},svg);
-  for(let yr=Math.ceil(yMin/20)*20;yr<=yMax;yr+=20){el("line",{x1:0,x2:W,y1:Y(yr),y2:Y(yr),stroke:yr%100===0?"#e2d8ca":"#efe9df"},g0)}
-  const axisYears=[];for(let yr=Math.ceil(yMin/20)*20;yr<=yMax;yr+=20)axisYears.push(yr);
-  function drawAxis(){axis.innerHTML="";const step=Z<.45?100:Z<.8?40:20;for(const yr of axisYears){if(yr%step)continue;const d=document.createElement("div");d.textContent=yr;d.style.top=Y(yr)*Z+"px";d.className=yr%100===0?"c":"";axis.appendChild(d)}}
-  drawAxis();
-  // curves
-  const FC="#5b93c2",MC="#d47896",gL=el("g",{fill:"none","stroke-linecap":"round"},svg),hl=el("g",{fill:"none","stroke-linecap":"round"},svg);
-  const curve=(a,b)=>{const x1=PAD+a.x,y1=Y(a.y),x2=PAD+b.x,y2=Y(b.y),ym=(y1+y2)/2;return`M${x1},${y1}C${x1},${ym} ${x2},${ym} ${x2},${y2}`};
-  const edges=[];
-  nodes.forEach(n=>n.par.forEach(q=>{const c=certOf(n.i,q.i),s=c?c[0]:null;
-    const e=el("path",{d:curve(n,q),stroke:q.side==="v"?FC:MC,"stroke-width":mobile?2.4:3,"stroke-dasharray":s==="zeker"?"":s==="fout"?"":"6 5",opacity:s==="fout"?1:.9},gL);
-    if(isAdopt(n.i,q.i)){e.setAttribute("stroke",ADOPT_COL);e.setAttribute("stroke-dasharray","");e.setAttribute("stroke-width",mobile?4:5);el("path",{d:curve(n,q),stroke:"#fffaf1","stroke-width":1.6},gL)}
-    if(s==="fout")e.setAttribute("stroke","#c0392b");if(LN&&!LN.pairs.has(n.i+"-"+q.i))e.classList.add("ln-dim");edges.push({e,a:n,b:q})}));
-  extra.forEach(([n,q,s])=>{const t=byI.get(q);if(t){const x=el("path",{d:curve(n,t),stroke:"#c0392b","stroke-width":1.3,"stroke-dasharray":"2 4",opacity:.7},gL);if(LN&&!LN.pairs.has(n.i+"-"+q))x.classList.add("ln-dim")}});
-  // labels
-  const gN=el("g",{},svg);
-  nodes.forEach(n=>{const p=P[n.i],x=PAD+n.x,y=Y(n.y);const code=n.code,lc=code.length>=2?LINE_COL[code.slice(0,2)]:"#4a423b";
-    const dot=el("circle",{cx:x,cy:y,r:n===R?6:4,fill:n.side==="v"?FC:n.side==="m"?MC:"#2a2622",stroke:"#fff","stroke-width":1.5},gN);
-    const nm0=(n.est?"~ ":"")+short(p),cw=mobile?5.6:6.2,maxc=Math.floor((mobile?92:118)/cw),nm=nm0.length>maxc?nm0.slice(0,maxc-1)+"…":nm0,tw=nm.length*cw+12;
-    const ax=n===R?-tw/2:n.side==="v"?-tw-5:5;
-    const g=el("g",{class:"tln",transform:`translate(${x+ax+tw/2},${y-(n===R?-12:-8.5)})`},gN);liveTag(g,n.i);if(LN&&!LN.set.has(n.i)){dot.classList.add("ln-dim");g.classList.add("ln-dim")}
-    el("rect",{x:-tw/2,y:n===R?0:-17,width:tw,height:17,rx:4,fill:n===R?"#2a2622":"#fffdf9",stroke:n===R?"#2a2622":lc,"stroke-width":1.2,"stroke-dasharray":n.est?"3 2":""},g);
-    const t=el("text",{x:0,y:n===R?12.5:-4.5,"text-anchor":"middle","font-size":mobile?10:11,fill:n===R?"#fff":"#2a2622"},g);
-    t.textContent=nm;
-    if(n.more){const m=el("text",{x:0,y:-22,"text-anchor":"middle","font-size":10,fill:"#a59a8f"},g);m.textContent="▲"}
-    const k=stats.paths.get(n.i);if(k>1){const b=el("circle",{cx:tw/2,cy:n===R?0:-17,r:6,fill:"#c0392b"},g);const bt=el("text",{x:tw/2,y:(n===R?0:-17)+3,"text-anchor":"middle","font-size":8,"font-weight":700,fill:"#fff"},g);bt.textContent=k}
-    g.addEventListener("click",e=>{e.stopPropagation();open(n)})});
-  /* ---- popup ---- */
-  function pathUp(n){const s=new Set();let c=n;while(c){s.add(c);c=c.child}return s}
-  let openN=null;
-  function open(n){const p=P[n.i],on=pathUp(n);openN=n;
-    hl.innerHTML="";edges.forEach(({a,b})=>{if(on.has(a)&&on.has(b))el("path",{d:curve(a,b),stroke:"#2a2622","stroke-width":5,opacity:.35},hl)});
-    const g=n.g,exp=2**g,found=occ[g]?occ[g].length:0,un=uniq[g]||0;
-    const relName=g===0?_t("rel_Start"):g===1?(n.side==="v"?_t("rel_Father"):_t("rel_Mother")):g===2?_t("rel_Grand"):g===3?_t("rel_GGrand"):_t("rel_Anc",{n:g});
-    const c=n.child?certOf(n.child.i,n.i):null;const spl=pl=>pl.split(",").slice(0,2).map(x=>x.trim()).join(", ");
-    pop.innerHTML=`<button class="x" aria-label="${_t("close")}">✕</button><div class="nm">${slEsc(p.n)}</div>
-      <div class="ln">${p.bdate?"° "+p.bdate:n.est&&!p.living?_t("estBorn",{y:n.y}):""}${p.bplac?" · "+spl(p.bplac):""}</div>${p.ddate||p.dplac?`<div class="ln">† ${p.ddate||"?"}${p.dplac?" · "+spl(p.dplac):""}${p.by&&p.dy?" "+_t("age",{n:p.dy-p.by}):""}</div>`:""}
-      ${c?`<div class="ln"><span class="exc" style="background:${CERT[c[0]]||"#bfb6a8"}"></span>${_t("relToChild")}${certLabel(c[0])}</div>`:""}${relHtml(n.i)}${lcHtml(n.i,true)}
-      ${g>0?`<table><tr><th>${relName}</th><th>${_t("th_exp")}</th><th>${_t("th_found")}</th><th>${_t("th_dup")}</th><th>${_t("th_miss")}</th></tr><tr><td>${_t("genN",{n:g})}</td><td>${exp}</td><td>${found}</td><td>${found-un}</td><td>${exp-found}</td></tr></table>`:""}
-      <div class="btns">${vhBtn(n.i,"sm")}${n.i!==base?`<button class="btn" data-variant="outline" data-size="sm" data-a="root">${_t("makeRoot")}</button>`:""}${n.i!==base?`<button class="btn" data-variant="outline" data-size="sm" data-a="kw">${_t("openLine")}</button>`:""}</div>`;
-    pop.style.display="";placePop(n);
-    pop.querySelector(".x").onclick=e=>{e.stopPropagation();close()};
-    pop.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="story"){close();setTimeout(()=>vhOpen(n.i),60)}else if(a==="root"){setRoot(n.i);if(state.root===n.i)startSave(n.i)}else{slOpen(n.i)}})}
-  function placePop(n){const x=(PAD+n.x)*Z,y=Y(n.y)*Z,WW=W*Z,HH=H*Z;let L=x+14,T=y-10;if(L+300>WW)L=x-314;if(T+pop.offsetHeight>HH)T=HH-pop.offsetHeight-6;const pw=pop.offsetWidth,ph=pop.offsetHeight;L=Math.min(Math.max(L,sc.scrollLeft+50),sc.scrollLeft+sc.clientWidth-pw-8);T=Math.min(Math.max(T,sc.scrollTop+6),sc.scrollTop+sc.clientHeight-ph-6);pop.style.left=L+"px";pop.style.top=T+"px"}
-  function close(){pop.style.display="none";hl.innerHTML="";openN=null}
-  svg.addEventListener("click",close);
-  sc.addEventListener("scroll",()=>{axis.style.transform=`translateY(${-sc.scrollTop}px)`});
-  /* zoom (scrollwiel / knoppen) en slepen, net als bij Familie */
-  const zoomTo=(nz,ax,ay)=>{nz=Math.max(.25,Math.min(3,nz));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2}
-    const cxp=(sc.scrollLeft+ax)/Z,cyp=(sc.scrollTop+ay)/Z;Z=state.tlZ=nz;
-    svg.setAttribute("width",W*Z);svg.setAttribute("height",H*Z);svg.style.width=W*Z+"px";svg.style.height=H*Z+"px";
-    sc.scrollLeft=cxp*Z-ax;sc.scrollTop=cyp*Z-ay;drawAxis();axis.style.transform=`translateY(${-sc.scrollTop}px)`;if(openN)placePop(openN)};
-  sc.addEventListener("wheel",e=>{if(e.target.closest(".tlpop"))return;e.preventDefault();const b=sc.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
-    zoomTo(Z*Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
-  let dr=null,sup=false;sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||e.target.closest(".tlpop"))return;e.preventDefault();dr={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop,id:e.pointerId,moved:false}});
-  sc.addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.moved){if(Math.hypot(dx,dy)<5)return;dr.moved=true;try{sc.setPointerCapture(dr.id)}catch(_){}sc.classList.add("drag")}sc.scrollLeft=dr.l-dx;sc.scrollTop=dr.t-dy});
-  const enddr=()=>{if(dr){if(dr.moved){sup=true;setTimeout(()=>sup=false,0)}dr=null;sc.classList.remove("drag")}};sc.addEventListener("pointerup",enddr);sc.addEventListener("pointercancel",enddr);
-  sc.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
-  /* twee vingers: knijpen = zoomen */
-  const tps=new Map();let pinch=null;
-  sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;tps.set(e.pointerId,[e.clientX,e.clientY]);if(tps.size===2){const [a,b2]=[...tps.values()];pinch={d:Math.hypot(a[0]-b2[0],a[1]-b2[1]),z:Z}}});
-  sc.addEventListener("pointermove",e=>{if(!tps.has(e.pointerId))return;tps.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&tps.size===2){const [a,b2]=[...tps.values()];const r=sc.getBoundingClientRect();zoomTo(pinch.z*Math.hypot(a[0]-b2[0],a[1]-b2[1])/pinch.d,(a[0]+b2[0])/2-r.left,(a[1]+b2[1])/2-r.top)}});
-  const endt=e=>{tps.delete(e.pointerId);if(tps.size<2)pinch=null};sc.addEventListener("pointerup",endt);sc.addEventListener("pointercancel",endt);
-  const ctl=document.createElement("div");ctl.className="famctl tlctl";
-  ctl.innerHTML=`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="in" aria-label="${_t("zoomIn")}">+</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="out" aria-label="${_t("zoomOut")}">−</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="home" aria-label="${_t("home")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></button>`;
-  body.appendChild(ctl);
-  const toRoot=()=>{sc.scrollTop=sc.scrollHeight;sc.scrollLeft=(PAD+R.x)*Z-sc.clientWidth/2};
-  ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="in")zoomTo(Z*1.25);else if(a==="out")zoomTo(Z/1.25);else{zoomTo(1);toRoot()}};
-  /* with the Story line on: zoom so the whole line fits (not smaller than a quarter) and centre it */
-  const toLine=()=>{const ln=LN&&LN.path.map(i=>byI.get(i)).filter(Boolean);if(!ln||ln.length<2)return toRoot();
-    const xs=ln.map(n=>PAD+n.x),ys=ln.map(n=>Y(n.y)),bw=Math.max(...xs)-Math.min(...xs)+260,bh=Math.max(...ys)-Math.min(...ys)+80;
-    zoomTo(Math.min(1,sc.clientWidth/bw,sc.clientHeight/bh));
-    sc.scrollLeft=(Math.min(...xs)+Math.max(...xs))/2*Z-sc.clientWidth/2;sc.scrollTop=(Math.min(...ys)+Math.max(...ys))/2*Z-sc.clientHeight/2;
-    drawAxis();axis.style.transform=`translateY(${-sc.scrollTop}px)`};
-  const toStart=LN?toLine:toRoot;requestAnimationFrame(toStart);setTimeout(toStart,80);
-  return wrap;
-}
-
 /* ================= STAMLIJN (paar voor paar omhoog, max. 4 breed) ================= */
-const SL_GEN_UNUSED=["","Ouders","Grootouders","Overgrootouders","Betovergrootouders","Oudouders","Oudgrootouders","Oudovergrootouders","Oudbetovergrootouders","Stamouders","Stamgrootouders","Stamovergrootouders","Stambetovergrootouders","Edelouders","Edelgrootouders","Edelovergrootouders","Edelbetovergrootouders"];
-let slResizeBound=false;
 function slEsc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}
 /* a person's own sources (data.json "bronnen": [[text, url]] from the GEDCOM's SOUR citations): one shows as "Source: …",
    more fold under "Sources (n)"; in Story under the person block and on the person cards (famSheet, slSheet) */
@@ -1439,9 +1302,6 @@ function slLine(child,parent){if(parent==null||parent<0)return{stroke:"#ddd4c7",
   if(s)return{stroke:"#a69b8f",w:1.6,dash:"2 5"};
   return{stroke:"#cfc5b8",w:1.5,dash:""}}
 function slGenWord(n){return n===1?_t("gen1"):_t("genPl",{n})}
-function slOpen(i){const pth=pathTo(state.root,i);if(!pth||pth.length<2)return false;const s=[];for(let k=2;k<pth.length;k++)s[k]=pth[k-1]===P[pth[k-2]].f?0:1;
-  state.slRoot=state.root;state.slSel=s;state.view="stamlijn";render();
-  setTimeout(()=>{const e=document.querySelector(`.slc[data-i="${i}"]`);if(e){e.scrollIntoView({behavior:"smooth",block:"center"});e.animate([{boxShadow:"0 0 0 4px #c0392b"},{boxShadow:"0 0 0 0 transparent"}],{duration:1600,delay:400})}},60);return true}
 /* ===== GESCHIEDENIS (browser back button) =====
    The address stays clean (no #). Every real step gets its own history entry: another view, another start person, a step in Story,
    opening Cards, opening a person's sheet. Back undoes that step (or closes Cards / the sheet). A link with #verhaal, #waaier, …
@@ -2040,126 +1900,17 @@ function initSearch(){
   dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
   addEventListener("keydown",e=>{if(e.key==="/"&&!dlg.open&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();open()}});
 }
-function drawStamlijn(){
-  const base=state.root,LN=lineInfo();
-  if(state.slRoot!==base){state.slRoot=base;state.slSel=[]}
-  const sel=state.slSel,stats=ancestorStats(base);
-  const stage=$("stage"),cs=getComputedStyle(stage);
-  const avail=(stage.clientWidth||360)-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  const W=Math.max(280,Math.min(620,avail)),mobile=W<480;
-  const g1=mobile?5:10,G2=mobile?14:26,cw=(W-2*g1-G2)/4,CH=mobile?80:84,LAB=24,BG=7,BH=32,CON=mobile?34:42;
-  const colX=[0,cw+g1,2*cw+g1+G2,3*cw+2*g1+G2];
-  const hasPar=c=>[c.h,c.w].some(x=>x>=0&&parentsOf(x).length>0);
-  const dmemo=new Map(),depth=i=>{if(i==null||i<0)return 0;if(dmemo.has(i))return dmemo.get(i);dmemo.set(i,0);const ps=parentsOf(i),v=ps.length?1+Math.max(...ps.map(depth)):0;dmemo.set(i,v);return v};
-  const wrap=document.createElement("div");wrap.className="sl";wrap.style.maxWidth=W+"px";
-  const p0=P[base];let kids=[base];
-  if(p0.f>=0&&p0.m>=0){kids=(P[p0.f].ch||[]).filter(c=>P[c].f===p0.f&&P[c].m===p0.m);if(!kids.includes(base))kids.push(base);
-    if(kids.length>4)kids=[base].concat(kids.filter(c=>c!==base).slice(0,3));
-    kids.sort((a,b)=>(P[a].by||0)-(P[b].by||0))}
-
-  function card(i,child,code,role,onTap){
-    const d=document.createElement("div");
-    if(i==null||i<0){d.className="slc empty";d.textContent=role==="vader"?_t("fatherUnknown"):_t("motherUnknown");return d}
-    liveTag(d,i);
-    const p=P[i],parts=short(p).split(" "),g=parts[0],s=p.s||parts.slice(1).join(" ");
-    const n=stats.paths.get(i)||0;
-    d.className="slc"+(n>1?" hasb":"")+(i===base?" root":"")+(LN&&!LN.set.has(i)?" ln-dim":"");d.dataset.i=i;
-    d.setAttribute("role","button");d.setAttribute("aria-label",_t("detailsOf",{name:p.n}));
-    d.style.setProperty("--st",code.length>=2?LINE_COL[code.slice(0,2)]:"#4a423b");
-    d.innerHTML=`<div class="g">${slEsc(g)}</div><div class="s">${s&&s!==g?slEsc(s):""}</div><div class="y">${yrs(p)}</div>`+
-      (n>1?`<span class="bdg" title="${_t("dupTitle",{n,name:slEsc(short(P[base]))})}">${n}×</span>`:"");
-    d.onclick=e=>{e.stopPropagation();onTap()};
-    return d}
-
-  function build(newK){
-    wrap.innerHTML="";
-    const rows=[{kids}];
-    if(p0.f>=0||p0.m>=0){
-      const x0=W/2-cw-g1/2;
-      rows[1]={couples:[{h:p0.f,w:p0.m,child:base,code:"",x:[x0,x0+cw+g1],cxc:W/2}],sel:0};
-      for(let k=2;;k++){
-        const pc=rows[k-1].couples[rows[k-1].sel];
-        if(!hasPar(pc)){sel.length=Math.min(sel.length,k);break}
-        const mk=(c,code,x0,cxc)=>({h:c>=0?P[c].f:-1,w:c>=0?P[c].m:-1,child:c,code,x:[x0,x0+cw+g1],cxc});
-        rows[k]={couples:[mk(pc.h,pc.code+"v",colX[0],pc.x[0]+cw/2),mk(pc.w,pc.code+"m",colX[2],pc.x[1]+cw/2)],sel:sel[k]};
-        if(sel[k]==null||!hasPar(rows[k].couples[sel[k]])){sel.length=k;rows[k].sel=undefined;break}
-      }
-    }
-    const n=rows.length;
-    const top=document.createElement("div");top.className="sltop";
-    top.innerHTML=`<span><b>${kids.map(c=>slEsc(short(P[c]).split(" ")[0])).join(" "+_t("and")+" ")}</b> · ${n-1===1?_t("inView1"):_t("inView",{n:n-1})}</span><span class="sp"></span>`+
-      (n>3?`<button class="btn" data-variant="outline" data-size="sm" data-a="reset">${_t("allClosed")}</button>`:"");
-    wrap.appendChild(top);
-    const rs=top.querySelector('[data-a="reset"]');if(rs)rs.onclick=()=>{sel.length=0;rebuild(".slkid",null,false)};
-    /* vertical layout: rows k>=2 have a button bar below the cards */
-    const rh=k=>LAB+CH+(k>=2?BG+BH:0);
-    const Y=[];let acc=0;for(let k=n-1;k>=0;k--){Y[k]=acc;acc+=rh(k)+CON}wrap._Y=Y;
-    const H=acc-CON;
-    const box=document.createElement("div");box.className="slbox";wrap.appendChild(box);box.style.height=H+"px";
-    const svg=el("svg",{width:W,height:H},box);
-    const path=(d,ls,cls)=>{const e=el("path",{d,fill:"none",stroke:ls.stroke,"stroke-width":ls.w,"stroke-dasharray":ls.dash,"stroke-linejoin":"round","stroke-linecap":"round",class:cls||""},svg);if(ls.inner)el("path",{d,fill:"none",stroke:ls.inner,"stroke-width":1.6,"stroke-linejoin":"round","stroke-linecap":"round",class:cls||""},svg);return e};
-    for(let k=n-1;k>=1;k--){
-      const r=rows[k],y=Y[k],cy=y+LAB,isNew=k===newK;
-      const lab=document.createElement("div");lab.className="sllab"+(isNew?" slnew":"");
-      lab.innerHTML=`<i>${k}</i>${genName(k)}`;
-      lab.style.top=y+"px";lab.style.maxWidth=(k===1?W/2-cw-g1/2-4:2*cw+g1)+"px";
-      if(k>=2&&r.sel===0)lab.style.right="0px";else lab.style.left="0px";
-      box.appendChild(lab);
-      r.couples.forEach((c,ci)=>{
-        const isSel=k>=2&&r.sel===ci,exp=hasPar(c);
-        const d=document.createElement("div");d.dataset.k=k;d.dataset.c=ci;
-        d.className="slcp"+(isSel?" sel":"")+(k>=2&&r.sel!=null&&!isSel?" dim":"")+(k>=2&&r.sel==null&&exp?" open":"")+(isNew?" slnew":"");
-        d.style.cssText=`left:${c.x[0]}px;top:${cy}px;width:${2*cw+g1}px`;
-        box.appendChild(d);
-        if(c.child<0){d.innerHTML=`<div class="pr" style="height:${CH}px;margin-top:${k>=2?BG+BH:0}px"><div class="slc empty" style="opacity:.7">${_t("noParentsBecause",{role:ci===0?_t("father"):_t("mother")})}</div></div>`;return}
-        if(c.h<0&&c.w<0){d.innerHTML=`<div class="pr" style="height:${CH}px;margin-top:${k>=2?BG+BH:0}px"><div class="slc empty">${_t("parentsUnknown")}</div></div>`;return}
-        const pr=document.createElement("div");pr.className="pr";pr.style.cssText=`height:${CH}px;gap:${g1}px`;d.appendChild(pr);
-        const act=k<2?null:isSel?{label:_t("collapseParents"),fn:()=>collapse(k,ci)}:exp?{label:_t("showParentsCouple"),fn:()=>choose(k,ci)}:null;
-        pr.appendChild(card(c.h,c.child,c.code+"v","vader",()=>slSheet(c.h,c.child,c.code+"v",base,act)));
-        pr.appendChild(card(c.w,c.child,c.code+"m","moeder",()=>slSheet(c.w,c.child,c.code+"m",base,act)));
-        if(k>=2){
-          const b=document.createElement("button");b.style.cssText=`height:${BH}px;margin-bottom:${BG}px`;
-          if(isSel){b.className="slb cls";b.innerHTML=_t("collapse");b.onclick=()=>collapse(k,ci)}
-          else if(exp){const g=Math.max(depth(c.h),depth(c.w));b.className="slb go";b.innerHTML=_t("genAbove",{gens:slGenWord(g)});b.onclick=()=>choose(k,ci)}
-          else{b.className="slb end";b.innerHTML=_t("noParentsKnown");b.disabled=true}
-          d.insertBefore(b,pr);
-        }
-        const y0=cy+rh(k)-LAB,yl=Y[k-1],yEnd=yl+LAB;
-        [[c.h,c.x[0]+cw/2],[c.w,c.x[1]+cw/2]].forEach(([q,px])=>{const ls=slLine(c.child,q);
-          if(k===1)path(`M${px},${y0}V${y0+7}L${W/2},${y0+CON*0.62}`,ls,isNew?"slnew":"");
-          else path(`M${px},${y0+(isSel?6:5)}V${y0+10}L${c.cxc},${yl}V${yEnd}`,ls,isNew?"slnew":"")});
-      });
-    }
-    const y0c=Y[0]+LAB;
-    kids.forEach((c,j)=>{const x=W/2+(j-(kids.length-1)/2)*(cw+g1)-cw/2;
-      const d=card(c,null,"","",()=>slSheet(c,null,"",base,null));d.classList.add("slkid");d.style.cssText+=`;position:absolute;left:${x}px;top:${y0c}px;width:${cw}px;height:${CH}px`;
-      box.appendChild(d);
-      if(n>1){const jy=Y[1]+rh(1)+CON*0.62;path(`M${W/2},${jy}L${x+cw/2},${y0c-6}V${y0c}`,{stroke:"#bfb4a6",w:1.6,dash:""})}});
-    const key=document.createElement("div");key.className="slkey";
-    key.innerHTML=``+
-      `<span><i style="border-top:2px solid #6b5f55"></i>${certLabel("zeker").toLowerCase()}</span><span><i style="border-top:2px dashed #b88a1e"></i>${certLabel("waarschijnlijk").toLowerCase()}</span><span><i style="border-top:2px dashed #d0803a"></i>${certLabel("mogelijk").toLowerCase()}</span><span><i style="border-top:2px dotted #a69b8f"></i>${certLabel("niet gecheckt").toLowerCase()}</span><span><i style="border-top:2px solid #c0392b"></i>${certLabel("fout").toLowerCase()}</span><span><b class="bdgk">3×</b> ${_t("lg_dup")}</span>`+(hasAdopt()?`<span><i style="border-top:4.6px double ${ADOPT_COL}"></i>${_t("lg_adopt_line")}</span>`:"");
-    wrap.appendChild(key);
-  }
-  function rebuild(anchorSel,newK,showNew){
-    const a0=wrap.querySelector(anchorSel),before=a0?a0.getBoundingClientRect().top:null;
-    build(newK);
-    const a1=wrap.querySelector(anchorSel);
-    /* eerst het aangeklikte paar op dezelfde plek houden (geen sprong) ... */
-    if(a1&&before!=null)window.scrollTo({top:scrollY+a1.getBoundingClientRect().top-before,behavior:"instant"});
-    /* ... dan rustig meeschuiven tot de nieuwe generatie bovenin staat (rij-positie uit de layout, niet uit de animatie) */
-    if(showNew&&newK!=null&&wrap._Y){const box=wrap.querySelector(".slbox");const sticky=document.querySelector(".topband.stuck");const off=(sticky?sticky.getBoundingClientRect().bottom:0)+14;
-      const target=scrollY+box.getBoundingClientRect().top+(wrap._Y[newK]||0)-off;
-      if(target<scrollY)window.scrollTo({top:Math.max(0,target),behavior:"smooth"})}
-  }
-  function choose(k,ci){sel.length=k;sel[k]=ci;rebuild(`.slcp[data-k="${k}"][data-c="${ci}"]`,k+1,true)}
-  function collapse(k,ci){sel.length=k;rebuild(`.slcp[data-k="${k}"][data-c="${ci}"]`,null,false)}
-  build(null);
-  if(!slResizeBound){slResizeBound=true;let lw=innerWidth,t;addEventListener("resize",()=>{if(state.view!=="stamlijn"||innerWidth===lw)return;lw=innerWidth;clearTimeout(t);t=setTimeout(render,150)})}
-  return wrap;
-}
-
 /* ================= FAMILIE (verticale stamboom met broers en zussen, à la Ancestry) ================= */
-const FAM={CW:108,CH:64,GAP:14,ROWGAP:58};
+const FAM={CW:108,CH:64,GAP:14,ROWGAP:58,
+  /* horizontal mode: card width, gap between generation columns, gap between rows */
+  HCW:150,HGAP:62,HGAPU:12};
+/* direction of Family and Descendants: "v" (ancestors up / descendants down) or "h" (left to right), per view, kept per browser */
+function treeDir(v){if(!state.dir){let o={};try{o=JSON.parse(localStorage.getItem("ftrDir")||"{}")}catch(e){}state.dir={familie:o.familie==="h"?"h":"v",nazaten:o.nazaten==="h"?"h":"v"}}return state.dir[v]||"v"}
+function treeDirSet(v,d){treeDir(v);state.dir[v]=d;try{localStorage.setItem("ftrDir",JSON.stringify(state.dir))}catch(e){}}
+function famHz(){return treeDir("familie")==="h"}
+/* the "show/hide brothers and sisters" button on a card corner: vertical = bottom left/right, horizontal = top/bottom right */
+function famSibPos(R,side,hz){if(hz)return side==="m"?`left:${R.x+R.w-30}px;top:${R.y+R.h-11}px`:`left:${R.x+R.w-30}px;top:${R.y-11}px`;
+  return side==="m"?`left:${R.x+R.w-14}px;top:${R.y+R.h-16}px`:`left:${R.x-12}px;top:${R.y+R.h-16}px`}
 function famKids(f,m){const s=new Set();for(const q of [f,m])if(q>=0)for(const c of P[q].ch||[])if(P[c].f===f&&P[c].m===m)s.add(c);
   return [...s].sort((a,b)=>(P[a].by||9999)-(P[b].by||9999))}
 function famSibs(p){const q=P[p];if(q.f<0&&q.m<0)return [];return famKids(q.f,q.m).filter(c=>c!==p)}
@@ -2293,34 +2044,40 @@ function drawFamilie(){
       const nx=[fm.f,fm.m].find(c=>c.i>=0&&c.kind==="line"&&LN.set.has(c.i));if(!nx)break;kid=nx}
     const mn=Math.min(...cards.map(c=>c.x));cards.forEach(c=>c.x-=mn);W=Math.max(...cards.map(c=>c.x))+1}
   /* ---------- DOM ---------- */
-  const z=F.z,PW=W*SLOT+40,PH=Y(-gBot)+CH+60,PADX=Math.round(Math.max(320,innerWidth*.6)),PADY=Math.round(Math.max(260,innerHeight*.5));
+  /* vertical (ancestors up) or horizontal (start person left, ancestors to the right): the layout above is in slots (u) and
+     generations (v); only here they become screen axes. pl() takes [u,v] points; rect() is a card on screen. */
+  const HZ=famHz(),US=HZ?CH+FAM.HGAPU:SLOT,UZ=HZ?CH:CW,VZ=HZ?FAM.HCW:CH,VG=HZ?FAM.HGAP:ROWGAP,VP=VZ+VG,SG=HZ?1:-1;
+  const vpos=g=>HZ?40+(g+gBot)*VP:40+(gTop-g)*VP,edgeP=g=>HZ?vpos(g)+VZ:vpos(g),edgeK=g=>HZ?vpos(g):vpos(g)+VZ,vmid=g=>vpos(g)+VZ/2;
+  const upos=c=>20+c.x*US,uc=c=>upos(c)+UZ/2,pt=(u,v)=>HZ?`${v},${u}`:`${u},${v}`,pl=(...q)=>"M"+q.map(([u,v])=>pt(u,v)).join("L");
+  const rect=c=>HZ?{x:vpos(c.g),y:upos(c),w:VZ,h:UZ}:{x:upos(c),y:vpos(c.g),w:UZ,h:VZ};
+  const UEXT=W*US+40,VEXT=(HZ?vpos(gTop):vpos(-gBot))+VZ+60;
+  const z=F.z,PW=HZ?VEXT:UEXT,PH=HZ?UEXT:VEXT,PADX=Math.round(Math.max(320,innerWidth*.6)),PADY=Math.round(Math.max(260,innerHeight*.5));
   const wrap=document.createElement("div");wrap.className="fam";
   const sc=document.createElement("div");sc.className="famsc";wrap.appendChild(sc);
   const sizer=document.createElement("div");sizer.style.cssText=`width:${PW*z+2*PADX}px;height:${PH*z+2*PADY}px;position:relative`;sc.appendChild(sizer);
   const inn=document.createElement("div");inn.className="famin";inn.style.cssText=`left:${PADX}px;top:${PADY}px;width:${PW}px;height:${PH}px;transform:scale(${z})`;sizer.appendChild(inn);
   const svg=el("svg",{width:PW,height:PH},inn);
-  const X=c=>20+c.x*SLOT,cx=c=>X(c)+CW/2;
   const path=(d,ls)=>el("path",{d,fill:"none",stroke:ls.stroke,"stroke-width":ls.w,"stroke-dasharray":ls.dash||"","stroke-linejoin":"round"},svg);
   const nz=s=>s.inner?{stroke:"#6b5f55",w:2,dash:""}:s;const worst=(child)=>{const a=nz(slLine(child,P[child].f)),b=nz(slLine(child,P[child].m));const rank=s=>s.stroke==="#c0392b"?5:s.dash==="4 4"?4:s.dash==="2 5"?2:s.dash==="7 5"?3:s.dash==="3 4"?1:s.stroke==="#cfc5b8"?1:0;return rank(a)>=rank(b)?a:b};
-  for(const fm of fams){if(fm.sibOnly){const g=fm.kids[0].g,yb=Y(g)-14,xs=fm.kids.map(cx);path(`M${Math.min(...xs)},${yb}H${Math.max(...xs)}`,{stroke:"#bdb2a5",w:1.4});for(const k of fm.kids)path(`M${cx(k)},${yb}V${Y(g)}`,{stroke:"#bdb2a5",w:1.4});continue}
-    const top=fm.f.g,yb=Y(top)+CH,ybar=Y(top-1)-ROWGAP/2+4;
-    const mx=fm.down&&fm.m===fm.f?cx(fm.f):(cx(fm.f)+cx(fm.m))/2;
-    if(fm.m!==fm.f)path(`M${X(fm.f)+CW},${Y(top)+CH/2}H${X(fm.m)}`,{stroke:"#a69b8f",w:1.6});
-    {const lk=fm.kids.find(k=>fm.line===k&&k.i>=0);if(lk&&fm.m!==fm.f){const mxx=(cx(fm.f)+cx(fm.m))/2,yy=Y(top)+CH/2;
-      for(const [par,x0,x1] of [[fm.f,X(fm.f)+CW,mxx],[fm.m,mxx,X(fm.m)]])if(par&&par.i>=0&&isAdopt(lk.i,par.i)){path(`M${x0},${yy}H${x1}`,{stroke:ADOPT_COL,w:4.6});path(`M${x0},${yy}H${x1}`,{stroke:"#fffaf1",w:1.6})}}}
-    const xs=fm.kids.map(cx);const lo=Math.min(mx,...xs),hi=Math.max(mx,...xs);
-    path(`M${mx},${fm.m!==fm.f?Y(top)+CH/2:yb}V${ybar}`,{stroke:"#8d8174",w:1.6});
-    path(`M${lo},${ybar}H${hi}`,{stroke:"#a69b8f",w:1.4});
-    for(const k of fm.kids){const ls=fm.line===k&&k.i>=0?worst(k.i):{stroke:"#bdb2a5",w:1.4};path(`M${cx(k)},${ybar}V${Y(k.g)}`,ls)}}
+  for(const fm of fams){if(fm.sibOnly){const g=fm.kids[0].g,yb=edgeP(g)+SG*14,xs=fm.kids.map(uc);path(pl([Math.min(...xs),yb],[Math.max(...xs),yb]),{stroke:"#bdb2a5",w:1.4});for(const k of fm.kids)path(pl([uc(k),yb],[uc(k),edgeP(g)]),{stroke:"#bdb2a5",w:1.4});continue}
+    const top=fm.f.g,yb=edgeK(top),ybar=edgeP(top-1)+SG*(VG/2-4),ym=vmid(top);
+    const mx=fm.down&&fm.m===fm.f?uc(fm.f):(uc(fm.f)+uc(fm.m))/2;
+    if(fm.m!==fm.f)path(pl([upos(fm.f)+UZ,ym],[upos(fm.m),ym]),{stroke:"#a69b8f",w:1.6});
+    {const lk=fm.kids.find(k=>fm.line===k&&k.i>=0);if(lk&&fm.m!==fm.f){const mxx=(uc(fm.f)+uc(fm.m))/2;
+      for(const [par,x0,x1] of [[fm.f,upos(fm.f)+UZ,mxx],[fm.m,mxx,upos(fm.m)]])if(par&&par.i>=0&&isAdopt(lk.i,par.i)){path(pl([x0,ym],[x1,ym]),{stroke:ADOPT_COL,w:4.6});path(pl([x0,ym],[x1,ym]),{stroke:"#fffaf1",w:1.6})}}}
+    const xs=fm.kids.map(uc);const lo=Math.min(mx,...xs),hi=Math.max(mx,...xs);
+    path(pl([mx,fm.m!==fm.f?ym:yb],[mx,ybar]),{stroke:"#8d8174",w:1.6});
+    path(pl([lo,ybar],[hi,ybar]),{stroke:"#a69b8f",w:1.4});
+    for(const k of fm.kids){const ls=fm.line===k&&k.i>=0?worst(k.i):{stroke:"#bdb2a5",w:1.4};path(pl([uc(k),ybar],[uc(k),edgeP(k.g)]),ls)}}
   /* the Story line: its own connectors on top of the dimmed ones, the cards off the line dimmed */
   const fpre=new Set(LN?[...LN.pre].filter(Boolean).map(k=>k.replace(/v/g,"f")):[]),onL=c=>!!LN&&c.i>=0&&(c.kind==="root"||c.kind==="line"&&fpre.has(c.key));
   if(LN){svg.classList.add("ln-dim");const svgL=el("svg",{width:PW,height:PH,style:"position:absolute;left:0;top:0;pointer-events:none"},inn);
     for(const fm of fams){if(fm.sibOnly||fm.down||!fm.line||!onL(fm.line))continue;const par=[fm.f,fm.m].find(q=>q&&onL(q));if(!par)continue;
-      const k=fm.line,top=fm.f.g,ybar=Y(top-1)-ROWGAP/2+4,mx=(cx(fm.f)+cx(fm.m))/2,ls=nz(slLine(k.i,par.i));
-      el("path",{d:`M${cx(k)},${Y(k.g)}V${ybar}H${mx}V${Y(top)+CH/2}H${par===fm.f?X(fm.f)+CW:X(fm.m)}`,fill:"none",stroke:ls.stroke==="#c0392b"?ls.stroke:"#5b4f45","stroke-width":2.4,"stroke-dasharray":ls.dash||"","stroke-linejoin":"round"},svgL)}}
+      const k=fm.line,top=fm.f.g,ybar=edgeP(top-1)+SG*(VG/2-4),mx=(uc(fm.f)+uc(fm.m))/2,ls=nz(slLine(k.i,par.i)),ym=vmid(top);
+      el("path",{d:pl([uc(k),edgeP(k.g)],[uc(k),ybar],[mx,ybar],[mx,ym],[par===fm.f?upos(fm.f)+UZ:upos(fm.m),ym]),fill:"none",stroke:ls.stroke==="#c0392b"?ls.stroke:"#5b4f45","stroke-width":2.4,"stroke-dasharray":ls.dash||"","stroke-linejoin":"round"},svgL)}}
   const seen=new Map();
   for(const c of cards){const d=document.createElement("div");
-    d.style.cssText=`left:${X(c)}px;top:${Y(c.g)}px;width:${CW}px;height:${CH}px`;
+    {const R=rect(c);d.style.cssText=`left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px`}
     if(c.i<0){d.className="fc ghost"+(LN?" ln-dim":"");d.textContent=c.txt||(c.side==="f"?_t("fatherUnknown"):_t("motherUnknown"));inn.appendChild(d);continue}
     const p=P[c.i],parts=short(p).split(" "),g=parts[0],s=p.s||parts.slice(1).join(" ");
     const n=stats.paths.get(c.i)||0;
@@ -2331,19 +2088,22 @@ function drawFamilie(){
     d.onclick=()=>famSheet(c.i,{line:c.kind==="line",kind:c.kind,of:c.of});
     inn.appendChild(d)}
   /* relationship labels above couples */
-  for(const fm of fams){if(fm.sibOnly||fm.down||fm.f.i<0&&fm.m.i<0)continue;const g=fm.f.g;const mx=(cx(fm.f)+cx(fm.m))/2;
+  if(!HZ)for(const fm of fams){if(fm.sibOnly||fm.down||fm.f.i<0&&fm.m.i<0)continue;const g=fm.f.g;const mx=(uc(fm.f)+uc(fm.m))/2;
     const l=document.createElement("div");l.className="flab"+(LN&&!(onL(fm.f)||onL(fm.m))?" ln-dim":"");l.textContent=genName(g,{lower:true});
-    l.style.cssText=`left:${mx-SLOT/2+6}px;width:${SLOT-12}px;top:${Y(g)-15}px`;if(F.up.has(fm.f.i)||F.up.has(fm.m.i)){l.style.top=Y(g)-15+"px"}inn.appendChild(l)}
+    l.style.cssText=`left:${mx-SLOT/2+6}px;width:${SLOT-12}px;top:${vpos(g)-15}px`;inn.appendChild(l)}
+  /* horizontal: one heading per generation column (there is no room between the rows) */
+  else{const gs=new Set(fams.filter(fm=>!fm.sibOnly&&!fm.down).map(fm=>fm.f.g));
+    for(const g of gs){const l=document.createElement("div");l.className="flab hz";l.textContent=genName(g,{lower:true});l.style.cssText=`left:${vpos(g)}px;width:${VZ}px;top:14px`;inn.appendChild(l)}}
   /* buttons */
   for(const b of btns){const c=b.c;if(!c||c.i<0)continue;const e=document.createElement("button");e.type="button";e.className="fbt";if(LN&&!onL(c))e.classList.add("ln-dim");
-    if(b.type==="up"){const gu=depthUp(c.i);e.classList.add("up");e.innerHTML=`<span class="tri">▲</span>${gu}`;e.title=_t("genAboveTitle",{gens:slGenWord(gu)});e.setAttribute("aria-label",e.title);e.style.cssText=`left:${cx(c)}px;top:${Y(c.g)-27}px;transform:translateX(-50%)`;e.onclick=ev=>{ev.stopPropagation();famAnchor(c.i,"up");F.up.add(c.i);F.focus=c.i;render()}}
-    else if(b.type==="sib"){e.className="fbt lt";e.innerHTML=b.side==="m"?`${b.n} ›`:`‹ ${b.n}`;e.title=b.n===1?_t("showSib1"):_t("showSibs",{n:b.n});e.setAttribute("aria-label",e.title);
-      e.style.cssText=b.side==="m"?`left:${X(c)+CW-14}px;top:${Y(c.g)+CH-16}px`:`left:${X(c)-12}px;top:${Y(c.g)+CH-16}px`;
+    if(b.type==="up"){const gu=depthUp(c.i);e.classList.add("up");e.innerHTML=`<span class="tri">▲</span>${gu}`;e.title=_t("genAboveTitle",{gens:slGenWord(gu)});e.setAttribute("aria-label",e.title);if(HZ){e.innerHTML=`<span class="tri">▶</span>${gu}`;const R=rect(c);e.style.cssText=`left:${R.x+R.w+5}px;top:${R.y+R.h/2}px;transform:translateY(-50%)`}else e.style.cssText=`left:${uc(c)}px;top:${vpos(c.g)-27}px;transform:translateX(-50%)`;e.onclick=ev=>{ev.stopPropagation();famAnchor(c.i,"up");F.up.add(c.i);F.focus=c.i;render()}}
+    else if(b.type==="sib"){e.className="fbt lt";e.innerHTML=HZ?(b.side==="m"?`${b.n} ▾`:`▴ ${b.n}`):b.side==="m"?`${b.n} ›`:`‹ ${b.n}`;e.title=b.n===1?_t("showSib1"):_t("showSibs",{n:b.n});e.setAttribute("aria-label",e.title);
+      e.style.cssText=famSibPos(rect(c),b.side,HZ);
       e.onclick=ev=>{ev.stopPropagation();famAnchor(c.i,null);F.sib.add(c.i);F.focus=c.i;render()}}
-    else if(b.type==="sibx"){e.className="fbt lt";e.innerHTML=b.side==="m"?"‹":"›";e.title=_t("hideSibs");e.setAttribute("aria-label",e.title);
-      e.style.cssText=b.side==="m"?`left:${X(c)+CW-14}px;top:${Y(c.g)+CH-16}px`:`left:${X(c)-12}px;top:${Y(c.g)+CH-16}px`;
+    else if(b.type==="sibx"){e.className="fbt lt";e.innerHTML=HZ?(b.side==="m"?"▴":"▾"):b.side==="m"?"‹":"›";e.title=_t("hideSibs");e.setAttribute("aria-label",e.title);
+      e.style.cssText=famSibPos(rect(c),b.side,HZ);
       e.onclick=ev=>{ev.stopPropagation();famAnchor(c.i,null);F.sib.delete(c.i);F.focus=c.i;render()}}
-    else if(b.type==="down"){e.innerHTML="▼";e.title=_t("showKids");e.setAttribute("aria-label",e.title);e.style.cssText=`left:${cx(c)-11}px;top:${Y(c.g)+CH+5}px`;e.onclick=ev=>{ev.stopPropagation();famAnchor(c.i,"down");F.down.add(c.i);F.focus=c.i;render()}}
+    else if(b.type==="down"){e.innerHTML="▼";e.title=_t("showKids");e.setAttribute("aria-label",e.title);{const R=rect(c);if(HZ){e.innerHTML="◀";e.style.cssText=`left:${R.x-27}px;top:${R.y+R.h/2-11}px`}else e.style.cssText=`left:${R.x+R.w/2-11}px;top:${R.y+R.h+5}px`}e.onclick=ev=>{ev.stopPropagation();famAnchor(c.i,"down");F.down.add(c.i);F.focus=c.i;render()}}
     else continue;
     inn.appendChild(e)}
   /* ---------- controls: zoom, home, minimap ---------- */
@@ -2356,12 +2116,12 @@ function drawFamilie(){
   const ms=Math.min(mapw/PW,maph/PH),mox=(mapw-PW*ms)/2,moy=(maph-PH*ms)/2;
   function drawMap(){const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,mapw,maph);
     for(const c of cards){ctx.fillStyle=c.kind==="root"?"#2a2622":c.kind==="line"?(c.key&&c.key.length>=2?LINE_COL[c.key.slice(0,2).replace(/f/g,"v")]:"#6b5f55"):"#cfc5b8";
-      ctx.fillRect(mox+X(c)*ms,moy+Y(c.g)*ms,Math.max(1.5,CW*ms),Math.max(1.5,CH*ms))}
+      const R=rect(c);ctx.fillRect(mox+R.x*ms,moy+R.y*ms,Math.max(1.5,R.w*ms),Math.max(1.5,R.h*ms))}
     ctx.strokeStyle="#c0392b";ctx.lineWidth=1.5;ctx.strokeRect(mox+(sc.scrollLeft-PADX)/F.z*ms,moy+(sc.scrollTop-PADY)/F.z*ms,sc.clientWidth/F.z*ms,sc.clientHeight/F.z*ms)}
   const mapGo=e=>{const b=cv.getBoundingClientRect();const px=(e.clientX-b.left-mox)/ms,py=(e.clientY-b.top-moy)/ms;sc.scrollLeft=PADX+px*F.z-sc.clientWidth/2;sc.scrollTop=PADY+py*F.z-sc.clientHeight/2};
   let mdrag=false;cv.onpointerdown=e=>{mdrag=true;cv.setPointerCapture(e.pointerId);mapGo(e)};cv.onpointermove=e=>{if(mdrag)mapGo(e)};cv.onpointerup=()=>mdrag=false;
   sc.addEventListener("scroll",()=>requestAnimationFrame(drawMap),{passive:true});
-  const center=(c,smooth)=>{if(!c)return;const tx=PADX+(X(c)+CW/2)*F.z-sc.clientWidth/2,ty=PADY+(Y(c.g)+CH/2)*F.z-sc.clientHeight*.55;sc.scrollTo({left:tx,top:ty,behavior:smooth?"smooth":"auto"})};
+  const center=(c,smooth)=>{if(!c)return;const R=rect(c),tx=PADX+(R.x+R.w/2)*F.z-sc.clientWidth*(HZ?(sc.clientWidth<700?.26:.4):.5),ty=PADY+(R.y+R.h/2)*F.z-sc.clientHeight*(HZ?.5:.55);sc.scrollTo({left:tx,top:ty,behavior:smooth?"smooth":"auto"})};
   const zoomTo=(nz,ax,ay)=>{nz=Math.max(.3,Math.min(1.8,nz));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2}const cxp=(sc.scrollLeft+ax-PADX)/F.z,cyp=(sc.scrollTop+ay-PADY)/F.z;F.z=nz;
     sizer.style.width=PW*nz+2*PADX+"px";sizer.style.height=PH*nz+2*PADY+"px";inn.style.transform=`scale(${nz})`;sc.scrollLeft=PADX+cxp*nz-ax;sc.scrollTop=PADY+cyp*nz-ay;drawMap()};
   ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="in")zoomTo(F.z*1.2);else if(a==="out")zoomTo(F.z/1.2);else center(rootCard,true)};
@@ -2375,15 +2135,20 @@ function drawFamilie(){
   requestAnimationFrame(()=>{const f=cards.find(c=>c.i===F.focus&&c.kind!=="sib")||cards.find(c=>c.i===F.focus)||rootCard;
     const A=F.anchor;F.anchor=null;
     if(F.lineFit&&LN){F.lineFit=false;const lc=cards.filter(onL);if(lc.length){
-      const x0=Math.min(...lc.map(X)),x1=Math.max(...lc.map(c=>X(c)+CW)),y0=Math.min(...lc.map(c=>Y(c.g))),y1=Math.max(...lc.map(c=>Y(c.g)+CH));
+      const RS=lc.map(rect),x0=Math.min(...RS.map(R=>R.x)),x1=Math.max(...RS.map(R=>R.x+R.w)),y0=Math.min(...RS.map(R=>R.y)),y1=Math.max(...RS.map(R=>R.y+R.h));
       zoomTo(Math.min(1,(sc.clientWidth-48)/(x1-x0),(sc.clientHeight-48)/(y1-y0)));
       sc.scrollLeft=PADX+(x0+x1)/2*F.z-sc.clientWidth/2;sc.scrollTop=PADY+(y0+y1)/2*F.z-sc.clientHeight/2;drawMap();return}}
     if(A&&A.i===f.i){/* zelfde kaart, zelfde plek */
-      sc.scrollLeft=PADX+X(f)*F.z-A.x;sc.scrollTop=PADY+Y(f.g)*F.z-A.y;drawMap();
+      const RF=rect(f);sc.scrollLeft=PADX+RF.x*F.z-A.x;sc.scrollTop=PADY+RF.y*F.z-A.y;drawMap();
       /* nieuwe ouders/kinderen net buiten beeld? rustig bijschuiven, zonder de kaart zelf uit beeld te duwen */
+      if(HZ){/* horizontal: parents come in on the right, children on the left */
+        const M=12,Wd=sc.clientWidth,cardL=A.x,cardR=A.x+VZ*F.z;let d=0;
+        if(A.dir==="up"){const r2=PADX+(vpos(f.g+1)+VZ+34)*F.z-sc.scrollLeft;if(r2>Wd-M)d=Math.max(0,Math.min(r2-(Wd-M),cardL-M))}
+        if(A.dir==="down"){const l2=PADX+(vpos(f.g-1)-30)*F.z-sc.scrollLeft;if(l2<M)d=Math.min(0,Math.max(l2-M,cardR-(Wd-M)))}
+        if(d)sc.scrollBy({left:d,behavior:"smooth"});return}
       const M=12,H=sc.clientHeight,cardTop=A.y,cardBot=A.y+CH*F.z;let d=0;
-      if(A.dir==="up"){const t=PADY+(Y(f.g+1)-34)*F.z-sc.scrollTop;if(t<M)d=Math.min(0,Math.max(t-M,cardBot-(H-M)))}
-      if(A.dir==="down"){const btm=PADY+(Y(f.g-1)+CH+30)*F.z-sc.scrollTop;if(btm>H-M)d=Math.max(0,Math.min(btm-(H-M),cardTop-M))}
+      if(A.dir==="up"){const t=PADY+(vpos(f.g+1)-34)*F.z-sc.scrollTop;if(t<M)d=Math.min(0,Math.max(t-M,cardBot-(H-M)))}
+      if(A.dir==="down"){const btm=PADY+(vpos(f.g-1)+CH+30)*F.z-sc.scrollTop;if(btm>H-M)d=Math.max(0,Math.min(btm-(H-M),cardTop-M))}
       if(d)sc.scrollBy({top:d,behavior:"smooth"});
       return}
     center(f,false);drawMap();
@@ -3040,14 +2805,14 @@ function liveTag(el,i){const id=idOf(i);if(id!=null&&el&&el.setAttribute)el.setA
 
 /* ---- the state as ids (and back): everything that holds a person by place */
 function liveCapture(){const ids=s=>s?[...s].map(idOf).filter(Boolean):null,f=state.fam;
-  return {root:idOf(state.root),hist:state.hist.map(idOf),vh:state.vh?state.vh.path.map(idOf):null,slRoot:idOf(state.slRoot),
+  return {root:idOf(state.root),hist:state.hist.map(idOf),vh:state.vh?state.vh.path.map(idOf):null,
     fam:f?Object.assign({},f,{root:idOf(f.root),up:ids(f.up),sib:ids(f.sib),down:ids(f.down),focus:idOf(f.focus),anchor:null,
       saved:f.saved?{up:ids(f.saved.up),sib:ids(f.saved.sib)}:null}):null}}
 function liveRestore(c){const set=a=>new Set((a||[]).map(ixOf).filter(i=>i>=0));
   let r=ixOf(c.root),lost=r<0;if(lost)r=META.starts[0].persoon;state.root=r;
   state.hist=c.hist.map(ixOf).filter(i=>i>=0);
   state.vh=null;if(c.vh&&!lost){const p=[];for(const id of c.vh){const i=ixOf(id);if(i<0)break;p.push(i)}if(p.length&&p[0]===r)state.vh={root:r,path:p}}
-  const sr=ixOf(c.slRoot);state.slRoot=sr>=0?sr:null;
+  
   state.fam=null;if(c.fam&&!lost){const f=c.fam,fr=ixOf(f.root);if(fr>=0){const fo=ixOf(f.focus);
     state.fam=Object.assign({},f,{root:fr,up:set(f.up),sib:set(f.sib),down:set(f.down),focus:fo>=0?fo:fr,anchor:null,saved:f.saved?{up:set(f.saved.up),sib:set(f.saved.sib)}:null})}}
   return lost}
@@ -3078,8 +2843,12 @@ function liveSwap(d){
   ch.added.forEach(id=>LIVE.pop.add(id));ch.changed.forEach(id=>LIVE.chg.add(id));
   /* Family: new parents of someone already in view open that branch, so they can be seen arriving */
   const fq=liveFollowQueue(ch);
-  const F=state.fam;if(F)for(const id of ch.added){const a=ixOf(id);if(a<0)continue;
-    for(const k of P[a].ch||[]){const shown=k===state.root||(P[k].ch||[]).some(j=>F.up.has(j)&&(P[j].f===k||P[j].m===k));if(shown)F.up.add(k)}
+  /* repeated until nothing changes: a round can bring parents and grandparents at once, in any order, so the grandparents
+     only count as "in view" once their child's branch is open */
+  const F=state.fam;if(F){const shown=k=>k===state.root||(P[k].ch||[]).some(j=>F.up.has(j)&&(P[j].f===k||P[j].m===k));
+    for(let more=true,n=0;more&&n<40;n++){more=false;for(const id of ch.added){const a=ixOf(id);if(a<0)continue;
+      for(const k of P[a].ch||[])if(!F.up.has(k)&&shown(k)){F.up.add(k);more=true}}}}
+  if(F)for(const id of ch.added){const a=ixOf(id);if(a<0)continue;
     /* a new brother or sister of someone on screen: open that row of siblings too */
     const sb=[state.root,...F.up].find(k=>famSibs(k).includes(a));if(sb!=null&&document.querySelector(`#stage .fc[data-pid="${CSS.escape(String(idOf(sb)))}"]`))F.sib.add(sb)}
   applyTexts();render();
@@ -3480,7 +3249,9 @@ function relHtml(i){const v=relOf(i),r=state.root;if(i===r||!P[r])return "";cons
    Open by default: DS.OPEN generations under the founder plus the whole line to the start person. Layout: a tidy tree (Reingold–Tilford idea:
    each subtree keeps a left and right contour per row, the next one moves as close as those allow; a parent stands centred over its children).
    Children are grouped per marriage (a label "⚭ Name" over a group when there is more than one). Died under DS.YOUNG = smaller and grey. */
-const DS={OPEN:3,YOUNG:16,CW:118,CH:70,CWY:92,CHY:50,GAP:12,GGAP:26,ROWGAP:58,ZMIN:.25,ZMAX:1.8};
+const DS={OPEN:3,YOUNG:16,CW:118,CH:70,CWY:92,CHY:50,GAP:12,GGAP:26,ROWGAP:58,ZMIN:.25,ZMAX:1.8,
+  /* horizontal: gap between generation columns, gap between cards in a column */
+  HGAP:56,HGAPU:10};
 Object.assign(I18N.nl,{v_nazaten:"Nazaten",ds_of:"Nazaten van",ds_name:"Met de naam {name}",ds_all:"Alle nazaten",ds_open:"Alles open",ds_close:"Inklappen",
  ds_n:"{n} mensen · {g} generaties",ds_n1:"{n} mensen · 1 generatie",ds_more:"{n} nazaten tonen",ds_more1:"1 nazaat tonen",ds_less:"Tak inklappen",ds_btn:"Nazaten van {name}",
  ds_pickT:"Nazaten van wie?",ds_pickS:"Kies een stamvader: de boom waaiert vanaf hem of haar naar beneden uit.",ds_auto:"oudste in de mannelijke lijn van {name}",
@@ -3527,6 +3298,8 @@ function drawNazaten(){
   const svp=P[sv];let K=dsKey(svp.s);
   if(svp.x==="F"){const c=(svp.ch||[]).find(c=>P[c]&&P[c].s);K=c!=null?dsKey(P[c].s):K}
   const all=S.all,{CW,CH,CWY,CHY,GAP,GGAP,ROWGAP}=DS,ROWH=CH+ROWGAP;
+  /* vertical (founder on top) or horizontal (founder left): the tidy tree spreads along u; generations step along v */
+  const HZ=treeDir("nazaten")==="h",sz=n=>HZ?n.h:n.w,dp=n=>HZ?n.w:n.h,VP=HZ?CW+DS.HGAP:ROWH,VBAR=HZ?CW+DS.HGAP/2:CH+ROWGAP/2;
   /* how many descendants hang under i in this mode (for the "▼ n" button of a closed branch) */
   const cnt=new Map();const count=(i,stack)=>{if(cnt.has(i))return cnt.get(i);let n=0;stack.add(i);
     for(const c of kidsOf(i))if(!stack.has(c))n+=1+count(c,stack);stack.delete(i);cnt.set(i,n);return n};
@@ -3547,17 +3320,19 @@ function drawNazaten(){
   /* on the line = the founder down to the start person (only when the start person descends from the founder) */
   const onLine=new Set();(function mark(n){let hit=n.i===r;for(const k of n.kids)if(mark(k))hit=true;if(hit&&anc.has(n.i))onLine.add(n.i);return hit&&anc.has(n.i)})(root);
   /* ---------- layout: contours per row ---------- */
-  (function lay(n){if(!n.kids.length){n.l=[-n.w/2];n.r=[n.w/2];return}
+  (function lay(n){if(!n.kids.length){n.l=[-sz(n)/2];n.r=[sz(n)/2];return}
     n.kids.forEach(lay);let L=null,R=null;const xs=[];
     n.kids.forEach((c,k)=>{if(!R){xs.push(0);L=c.l.slice();R=c.r.slice();return}
-      const sep=GAP+(c.grp!==n.kids[k-1].grp?GGAP:0);let s=-Infinity;
+      const sep=(HZ?DS.HGAPU:GAP)+(c.grp!==n.kids[k-1].grp?GGAP:0);let s=-Infinity;
       for(let q=0;q<Math.min(R.length,c.l.length);q++)s=Math.max(s,R[q]-c.l[q]+sep);
       xs.push(s);for(let q=0;q<c.l.length;q++){if(q>=L.length){L[q]=c.l[q]+s;R[q]=c.r[q]+s}else R[q]=c.r[q]+s}});
     const mid=(xs[0]+xs[xs.length-1])/2;n.kids.forEach((c,k)=>c.dx=xs[k]-mid);
-    n.l=[-n.w/2].concat(L.map(v=>v-mid));n.r=[n.w/2].concat(R.map(v=>v-mid))})(root);
-  const nodes=[];(function place(n,x){n.x=x;n.y=n.d*ROWH;nodes.push(n);for(const k of n.kids)place(k,x+k.dx)})(root,0);
-  const minX=Math.min(...nodes.map(n=>n.x-n.w/2)),maxX=Math.max(...nodes.map(n=>n.x+n.w/2));
-  const OX=20-minX,PW=maxX-minX+40,PH=(maxD+1)*ROWH+20;
+    n.l=[-sz(n)/2].concat(L.map(v=>v-mid));n.r=[sz(n)/2].concat(R.map(v=>v-mid))})(root);
+  const nodes=[];(function place(n,x){n.x=x;n.y=n.d*VP;nodes.push(n);for(const k of n.kids)place(k,x+k.dx)})(root,0);
+  const minX=Math.min(...nodes.map(n=>n.x-sz(n)/2)),maxX=Math.max(...nodes.map(n=>n.x+sz(n)/2));
+  const OX=20-minX,UEXT=maxX-minX+40,VEXT=(maxD+1)*VP+20,PW=HZ?VEXT+20:UEXT,PH=HZ?UEXT:VEXT;
+  const OV=HZ?20:0,pl=(...q)=>"M"+q.map(([u,v])=>HZ?`${v+OV},${u}`:`${u},${v}`).join("L"),
+    rect=n=>HZ?{x:OV+n.y,y:OX+n.x-n.h/2,w:n.w,h:n.h}:{x:OX+n.x-n.w/2,y:n.y,w:n.w,h:n.h};
   /* ---------- DOM ---------- */
   const out=document.createElement("div");out.className="ds";
   const nm=svp.n,shown=nNodes;
@@ -3578,24 +3353,24 @@ function drawNazaten(){
   const svg=el("svg",{width:PW,height:PH},inn),svgL=el("svg",{width:PW,height:PH},inn);
   const X=n=>OX+n.x,path=(g,d,s,w)=>el("path",{d,fill:"none",stroke:s,"stroke-width":w,"stroke-linejoin":"round"},g);
   for(const n of nodes){if(!n.kids.length)continue;
-    const x=X(n),yb=n.y+n.h,ybar=n.d*ROWH+CH+ROWGAP/2,xs=n.kids.map(X),lo=Math.min(x,...xs),hi=Math.max(x,...xs);
-    path(svg,`M${x},${yb}V${ybar}M${lo},${ybar}H${hi}`,"#a69b8f",1.5);
-    for(const k of n.kids)path(svg,`M${X(k)},${ybar}V${k.y}`,"#bdb2a5",1.4);
+    const x=X(n),yb=n.y+dp(n),ybar=n.d*VP+VBAR,xs=n.kids.map(X),lo=Math.min(x,...xs),hi=Math.max(x,...xs);
+    path(svg,pl([x,yb],[x,ybar])+pl([lo,ybar],[hi,ybar]),"#a69b8f",1.5);
+    for(const k of n.kids)path(svg,pl([X(k),ybar],[X(k),k.y]),"#bdb2a5",1.4);
     const lk=n.kids.find(k=>onLine.has(k.i));
-    if(lk&&onLine.has(n.i))path(svgL,`M${x},${yb}V${ybar}H${X(lk)}V${lk.y}`,"#2a2622",2.6);
+    if(lk&&onLine.has(n.i))path(svgL,pl([x,yb],[x,ybar],[X(lk),ybar],[X(lk),lk.y]),"#2a2622",2.6);
     /* marriage groups: a small label over each group when there is more than one */
     const gs=[...new Set(n.kids.map(k=>k.grp))];
     if(gs.length>1)for(const g of gs){const ks=n.kids.filter(k=>k.grp===g),o=ks[0].other,l=document.createElement("div");l.className="dsg";
-      l.textContent=o>=0?"⚭ "+firstName(P[o]):"⚭ ?";l.style.cssText=`left:${X(ks[0])-ks[0].w/2}px;top:${ybar+5}px`;inn.appendChild(l)}}
+      l.textContent=o>=0?"⚭ "+firstName(P[o]):"⚭ ?";l.style.cssText=HZ?`left:${OV+ybar+6}px;top:${X(ks[0])-ks[0].h/2-16}px`:`left:${X(ks[0])-ks[0].w/2}px;top:${ybar+5}px`;inn.appendChild(l)}}
   for(const n of nodes){const p=P[n.i],d=document.createElement("div"),parts=short(p).split(" "),g=parts[0],s=p.s||parts.slice(1).join(" ");
     d.className="fc dsc"+(n.i===r?" root":"")+(n.young?" young":"")+(onLine.has(n.i)&&n.i!==r?" on":"");d.dataset.i=n.i;liveTag(d,n.i);
-    d.style.cssText=`left:${X(n)-n.w/2}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
+    {const R=rect(n);d.style.cssText=`left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px`}
     const sp=(p.sp||[]).filter(q=>P[q]),spl=n.young||!sp.length?"":`<div class="sp">⚭ ${slEsc(short(P[sp[0]]))}${sp.length>1?` +${sp.length-1}`:""}</div>`;
     d.innerHTML=`<div class="g">${slEsc(g)}</div>${n.young?"":`<div class="s">${s&&s!==g?slEsc(s):""}</div>`}<div class="y">${yrs(p)}</div>${spl}`;
     d.onclick=()=>personSheet(n.i);inn.appendChild(d);
     if(n.nk){const b=document.createElement("button");b.type="button";b.className="fbt ds-t"+(n.hidden?"":" open");
-      b.innerHTML=n.hidden?`▼ ${n.hidden.toLocaleString(LANG)}`:"−";b.title=n.hidden?(n.hidden===1?_t("ds_more1"):_t("ds_more",{n:n.hidden})):_t("ds_less");b.setAttribute("aria-label",b.title);
-      b.style.cssText=`left:${X(n)}px;top:${n.y+n.h+4}px;transform:translateX(-50%)`;
+      b.innerHTML=n.hidden?`${HZ?"▶":"▼"} ${n.hidden.toLocaleString(LANG)}`:"−";b.title=n.hidden?(n.hidden===1?_t("ds_more1"):_t("ds_more",{n:n.hidden})):_t("ds_less");b.setAttribute("aria-label",b.title);
+      {const R=rect(n);b.style.cssText=HZ?`left:${R.x+R.w+4}px;top:${R.y+R.h/2}px;transform:translateY(-50%)`:`left:${R.x+R.w/2}px;top:${R.y+R.h+4}px;transform:translateX(-50%)`}
       b.onclick=ev=>{ev.stopPropagation();const q=b.getBoundingClientRect(),o=sc.getBoundingClientRect();S.anchor={id:idOf(n.i),x:q.left-o.left,y:q.top-o.top};S.tog.set(idOf(n.i),!!n.hidden);render()};
       inn.appendChild(b)}}
   /* ---------- controls: zoom, founder, start person ---------- */
@@ -3607,7 +3382,8 @@ function drawNazaten(){
   const zoomTo=(nz,ax,ay)=>{nz=Math.max(DS.ZMIN,Math.min(DS.ZMAX,nz));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2}
     const cxp=(sc.scrollLeft+ax-PADX)/Z,cyp=(sc.scrollTop+ay-PADY)/Z;Z=nz;
     sizer.style.width=PW*Z+2*PADX+"px";sizer.style.height=PH*Z+2*PADY+"px";inn.style.transform=`scale(${Z})`;sc.scrollLeft=PADX+cxp*Z-ax;sc.scrollTop=PADY+cyp*Z-ay;save()};
-  const center=(n,smooth,top)=>{sc.scrollTo({left:PADX+X(n)*Z-sc.clientWidth/2,top:PADY+(n.y+n.h/2)*Z-sc.clientHeight*(top?.18:.5),behavior:smooth?"smooth":"auto"})};
+  const center=(n,smooth,top)=>{const R=rect(n),cx=R.x+R.w/2,cy=R.y+R.h/2;
+    sc.scrollTo({left:PADX+cx*Z-sc.clientWidth*(top&&HZ?.18:.5),top:PADY+cy*Z-sc.clientHeight*(top&&!HZ?.18:.5),behavior:smooth?"smooth":"auto"})};
   ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="in")zoomTo(Z*1.2);else if(a==="out")zoomTo(Z/1.2);else if(a==="me")center(rn,true);else center(root,true,true)};
   sc.addEventListener("wheel",e=>{e.preventDefault();const b=sc.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
     zoomTo(Z*Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
@@ -3635,16 +3411,16 @@ function drawNazaten(){
 Object.assign(I18N.nl,{v_lijst:"Lijst",ls_find:"Zoek in de lijst…",ls_name:"Naam",ls_added:"Toegevoegd",ls_changed:"Gewijzigd",
  ls_all:"Iedereen",ls_anc:"Voorouders",ls_n:"{n} mensen",ls_n1:"1 persoon",ls_none:"Niemand gevonden.",ls_orig:"in de oorspronkelijke stamboom",
  ls_round:"ronde {n}",ls_story:"eigen verhaal",ls_photo:"foto of document",ls_prog:"stamboomprogramma",ls_root:"startpersoon",
- ls_sortT:"Sorteren op",ls_rev:"Andere volgorde",ls_today:"vandaag",ls_yest:"gisteren"});
+ ls_sortT:"Sorteren op",ls_sto:"Met verhaal",ls_stoT:"Alleen mensen met een eigen verhaal",ls_rev:"Andere volgorde",ls_today:"vandaag",ls_yest:"gisteren"});
 Object.assign(I18N.en,{v_lijst:"List",ls_find:"Search the list…",ls_name:"Name",ls_added:"Added",ls_changed:"Changed",
  ls_all:"Everyone",ls_anc:"Ancestors",ls_n:"{n} people",ls_n1:"1 person",ls_none:"Nobody found.",ls_orig:"in the original tree",
  ls_round:"round {n}",ls_story:"own story",ls_photo:"photo or document",ls_prog:"family tree program",ls_root:"start person",
- ls_sortT:"Sort by",ls_rev:"Reverse order",ls_today:"today",ls_yest:"yesterday"});
+ ls_sortT:"Sort by",ls_sto:"With a story",ls_stoT:"Only people with their own story",ls_rev:"Reverse order",ls_today:"today",ls_yest:"yesterday"});
 /* a row: name + years, below it relation, added and changed; the date of the sort on the right (chosen from three) */
 const LS_CFG={MAX_ROWS:2000};
 function lsState(){if(!state.ls){let s={};try{s=JSON.parse(localStorage.getItem("ftrList")||"{}")}catch(e){}
-  state.ls={sort:["naam","toeg","wijz"].includes(s.sort)?s.sort:"wijz",rev:!!s.rev,anc:!!s.anc,q:"",lz:""}}return state.ls}
-function lsSave(){const s=state.ls;try{localStorage.setItem("ftrList",JSON.stringify({sort:s.sort,rev:s.rev,anc:s.anc}))}catch(e){}}
+  state.ls={sort:["naam","toeg","wijz"].includes(s.sort)?s.sort:"wijz",rev:!!s.rev,anc:!!s.anc,sto:!!s.sto,q:"",lz:""}}return state.ls}
+function lsSave(){const s=state.ls;try{localStorage.setItem("ftrList",JSON.stringify({sort:s.sort,rev:s.rev,anc:s.anc,sto:s.sto}))}catch(e){}}
 /* "2026-11-23 14:35" -> "23 nov 2026, 14:35" (today / yesterday in words) */
 function lsDate(w,short){const m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?/.exec(w||"");if(!m)return"";
   const d=new Date(+m[1],+m[2]-1,+m[3]),t=new Date();t.setHours(0,0,0,0);const diff=Math.round((t-d)/864e5);
@@ -3657,7 +3433,7 @@ function lsWhat(st){if(!st)return _t("ls_orig");const[,k,t,o]=st;
 function lsRel(i,gen){if(i===state.root)return _t("ls_root");const g=gen.get(i);return g?vhRelWord(g,P[i].x):""}
 function lsRows(){const s=lsState(),gen=ancestorStats(state.root).gen,q=(s.q||"").trim().toLowerCase();
   const LC=s.lz?lineCert(state.root):null;
-  let ids=P.map((p,i)=>i).filter(i=>(!s.anc||gen.has(i))&&(!LC||(s.lz==="los"?!LC.line(i)&&i!==state.root:LC.line(i)===s.lz)));
+  let ids=P.map((p,i)=>i).filter(i=>(!s.anc||gen.has(i))&&(!s.sto||vhHas(P[i]))&&(!LC||(s.lz==="los"?!LC.line(i)&&i!==state.root:LC.line(i)===s.lz)));
   if(q){const ws=q.split(/\s+/);ids=ids.filter(i=>{const p=P[i],h=[p.n,...(p.aka||[]),p.by||"",p.dy||""].join(" ").toLowerCase();return ws.every(w=>h.includes(w))})}
   const key=st=>st?st[0]+"|"+String(st[3]||0).padStart(9,"0"):"";
   const sur=p=>(p.s||p.n||"").replace(/^((van|de|der|den|ter|ten|het|von|du|la|le|'t)\s+)+/i,""),  /* by surname without "van der": De Vries under V */
@@ -3679,23 +3455,28 @@ function lsListHtml(){const{ids,gen}=lsRows();if(!ids.length)return`<p class="ls
   return ids.slice(0,LS_CFG.MAX_ROWS).map(i=>lsRowHtml(i,gen)).join("")}
 function drawLijst(){const s=lsState(),w=document.createElement("div");w.className="ls";
   const sortBtn=(k,l)=>`<button type="button" data-sort="${k}" aria-pressed="${s.sort===k}">${_t(l)}${s.sort===k?`<span class="ls-dir" aria-hidden="true">${(k==="naam")!==s.rev?"↑":"↓"}</span>`:""}</button>`;
-  w.innerHTML=`<div class="ls-bar"><input type="search" class="ls-q" placeholder="${slEsc(_t("ls_find"))}" value="${slEsc(s.q)}" autocomplete="off">
-    <div class="ls-seg" role="group" aria-label="${slEsc(_t("ls_sortT"))}">${sortBtn("naam","ls_name")}${sortBtn("toeg","ls_added")}${sortBtn("wijz","ls_changed")}</div>
+  const nSto=P.reduce((n,p)=>n+(vhHas(p)?1:0),0);if(!nSto)s.sto=false;
+  w.innerHTML=`<div class="ls-bar"><div class="ls-row"><label class="ls-qw"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" class="ls-q" placeholder="${slEsc(_t("ls_find"))}" aria-label="${slEsc(_t("ls_find"))}" value="${slEsc(s.q)}" autocomplete="off"></label><span class="ls-count"></span></div>
+    <div class="ls-row"><div class="ls-seg" role="group" aria-label="${slEsc(_t("ls_sortT"))}">${sortBtn("naam","ls_name")}${sortBtn("toeg","ls_added")}${sortBtn("wijz","ls_changed")}</div>
     <div class="ls-seg" role="group">${[["0","ls_all"],["1","ls_anc"]].map(([v,l])=>`<button type="button" data-anc="${v}" aria-pressed="${s.anc===(v==="1")}">${_t(l)}</button>`).join("")}</div>
+    ${nSto?`<button type="button" class="ls-tog" data-sto aria-pressed="${!!s.sto}" title="${slEsc(_t("ls_stoT"))}">✦ ${_t("ls_sto")} <span class="ls-k">${nSto.toLocaleString(LANG)}</span></button>`:""}
     ${(()=>{const n=lcPersonCounts(state.root),o=[["",_t("ls_lz_all")]].concat(Object.keys(CERT).filter(k=>n[k]).map(k=>[k,certLabel(k)+" ("+n[k].toLocaleString(LANG)+")"]),n._?[["los",_t("lc_loose")+" ("+n._+")"]]:[]);
       return `<select class="select ls-lzs" aria-label="${slEsc(_t("ls_lz",{name:P[state.root].n}))}">${o.map(([k,l])=>`<option value="${k}"${s.lz===k?" selected":""}>${slEsc(k?_t("ls_lz",{name:firstName(P[state.root])})+" "+l.toLowerCase():l)}</option>`).join("")}</select>`})()}
-    <span class="ls-count"></span></div>${s.lz&&s.lz!=="zeker"?`<div class="ls-top">${lcTopHtml(state.root,5)}</div>`:""}<div class="ls-list"></div>`;
+    </div></div>${s.lz&&s.lz!=="zeker"?`<div class="ls-top">${lcTopHtml(state.root,5)}</div>`:""}<div class="ls-list"></div>`;
   const list=w.querySelector(".ls-list"),count=w.querySelector(".ls-count");
   const fill=()=>{list.innerHTML=lsListHtml();const n=lsRows().ids.length;count.textContent=n===1?_t("ls_n1"):_t("ls_n",{n:n.toLocaleString(LANG)})};
   w.querySelector(".ls-q").addEventListener("input",e=>{s.q=e.target.value;fill()});
   w.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(s.sort===k)s.rev=!s.rev;else{s.sort=k;s.rev=false}lsSave();render()});
   w.querySelectorAll("[data-anc]").forEach(b=>b.onclick=()=>{s.anc=b.dataset.anc==="1";lsSave();render()});
+  {const b=w.querySelector("[data-sto]");if(b)b.onclick=()=>{s.sto=!s.sto;lsSave();render()}}
   w.querySelector(".ls-lzs").onchange=e=>{s.lz=e.target.value;render()};lcTopWire(w);
   list.addEventListener("click",e=>{const r=e.target.closest(".ls-r");if(r)personSheet(+r.dataset.i)});
   fill();return w}
 
 /* ================= shell ================= */
-const VIEWS=["familie","stamlijn","nazaten","verhaal","tijdlijn","waaier","kosmos","lijst"];
+const VIEWS=["familie","nazaten","verhaal","waaier","kosmos","lijst"];
+/* views that were removed (Line, Timeline): old links, history and saved choices open Family */
+const VIEW_GONE={stamlijn:"familie",tijdlijn:"familie"};
 /* ===== LIJN: "In the tree" in Story's route bar shows the Story trail (state.vh.path) in every tree view; the rest dims (ln-dim).
    state.line is only the on/off switch: the line itself is always the current Story trail, so it follows Story and ends when the start person changes. */
 function lineInfo(){const v=state.vh;if(!state.line||!v||v.root!==state.root||v.path.length<2)return null;
@@ -3704,10 +3485,9 @@ function lineInfo(){const v=state.vh;if(!state.line||!v||v.root!==state.root||v.
   return {path,code,set:new Set(path),pre,pairs,last:path[path.length-1]}}
 /* make the whole line visible in the view about to be shown: enough generations, Family opened along it, Line on its branch */
 function lineFit(fam){const L=lineInfo();if(!L)return;const need=L.path.length-1;
-  if(state.gens<need)state.gens=need;if((state.tlGens||5)<need)state.tlGens=need;
+  if(state.gens<need)state.gens=need;
   /* Family: only the line open (no side branches, no brothers and sisters), so it stands compact; the reader's own tree comes back on "Hide line" */
-  const F=famState();if(!F.saved){F.saved={up:new Set(F.up),sib:new Set(F.sib)};F.up=new Set();F.sib=new Set()}L.path.slice(0,-1).forEach(i=>F.up.add(i));if(fam){F.focus=L.last;F.lineFit=true}
-  const s=[];for(let k=2;k<L.path.length;k++)s[k]=L.path[k-1]===P[L.path[k-2]].f?0:1;state.slRoot=state.root;state.slSel=s}
+  const F=famState();if(!F.saved){F.saved={up:new Set(F.up),sib:new Set(F.sib)};F.up=new Set();F.sib=new Set()}L.path.slice(0,-1).forEach(i=>F.up.add(i));if(fam){F.focus=L.last;F.lineFit=true}}
 function lineShow(){state.line=true;state.view=state.lastTree||"familie";lineFit(true);render();scrollTo(0,0)}
 function lineBar(){const b=$("lineBar"),L=state.view!=="verhaal"&&lineInfo();if(!L){b.hidden=true;b.innerHTML="";return}
   b.innerHTML=`<div class="lb-t"><b>${_t("ln_title")}</b><span class="lb-n">${L.path.map(i=>slEsc(vhFn(P[i]))).join("<i>›</i>")}</span></div>
@@ -3716,16 +3496,16 @@ function lineBar(){const b=$("lineBar"),L=state.view!=="verhaal"&&lineInfo();if(
   b.querySelector(".lb-s").onclick=()=>{const k=L.path.length-1;state.view="verhaal";render();vhRedraw(k)};
   b.querySelector(".lb-x").onclick=()=>{state.line=false;lineRestore();render()}}
 function lineRestore(){const F=state.fam;if(F&&F.saved){F.up=F.saved.up;F.sib=F.saved.sib;F.saved=null}}
-function setRoot(i){if(state.view==="stamlijn"&&i!==state.root&&slOpen(i))return;if(state.view==="familie"&&i!==state.root&&famReveal(i))return;
+function setRoot(i){if(state.view==="familie"&&i!==state.root&&famReveal(i))return;
   if(i===state.root)return;state.hist.push(state.root);state.root=i;render()}
 window.__render=()=>render();
 /* generatie-slider: eigen component (track met streepje per generatie, getal in de knop) */
-/* generaties: één schuif in de instellingenbalk; Fan en Cosmos gebruiken state.gens (3–12), Tijdlijn state.tlGens (3–14) */
+/* generaties: één schuif in de instellingenbalk; Fan en Cosmos gebruiken state.gens */
 let GSL_SHOW=null;
 /* the generations slider goes as far as the start person's tree is deep (at least 4), for Fan, Cosmos and Timeline alike */
 function genMax(){const st=ancestorStats(state.root);return Math.max(4,...st.gen.values())}
 function initGenSlider(){const sl=$("gens"),MIN=3,ticks=sl.querySelector(".gsl-ticks"),thumb=sl.querySelector(".gsl-thumb");
-  const key=()=>state.view==="tijdlijn"?"tlGens":"gens",MAX=genMax,cur=()=>state[key()]||5;
+  const key=()=>"gens",MAX=genMax,cur=()=>state[key()]||5;
   sl.setAttribute("aria-label",_t("gens"));
   const show=v=>{const mx=MAX();v=Math.min(v,mx);if(ticks.children.length!==mx-MIN+1)ticks.innerHTML=Array.from({length:mx-MIN+1},(_,k)=>`<i data-v="${MIN+k}"></i>`).join("");
     const f=(v-MIN)/(mx-MIN);sl.style.setProperty("--f",f);thumb.firstChild.textContent=v;sl.setAttribute("aria-valuenow",v);sl.setAttribute("aria-valuemax",mx);
@@ -3739,10 +3519,11 @@ function initGenSlider(){const sl=$("gens"),MIN=3,ticks=sl.querySelector(".gsl-t
   GSL_SHOW=()=>show(cur());show(cur())}
 function render(){
   hideTip(); // the hovered node is removed, so its mouseleave never comes
+  if(VIEW_GONE[state.view])state.view=VIEW_GONE[state.view];if(VIEW_GONE[state.lastTree])state.lastTree=VIEW_GONE[state.lastTree];
   const v=state.view;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst")state.lastTree=v;
   document.querySelectorAll("#starts [data-p]").forEach(b=>b.dataset.variant=+b.dataset.p===state.root?"primary":"outline");
-  const hasP=parentsOf(state.root).length>0,ctl=(v==="waaier"||v==="kosmos")&&hasP;$("genWrap").style.display=ctl||(v==="tijdlijn"&&hasP)?"":"none";$("colorWrap").style.display=ctl?"":"none";$("sibsWrap").style.display=v==="kosmos"&&hasP?"":"none";$("ksSibs").checked=!!state.ksSibs;$("sibsWrap").title=_t("ks_sibs_t");if(typeof GSL_SHOW==="function")GSL_SHOW();
+  const hasP=parentsOf(state.root).length>0,ctl=(v==="waaier"||v==="kosmos")&&hasP;$("genWrap").style.display=ctl?"":"none";$("colorWrap").style.display=ctl?"":"none";$("sibsWrap").style.display=v==="kosmos"&&hasP?"":"none";{const dw=$("dirWrap"),on=v==="familie"||v==="nazaten";dw.style.display=on?"":"none";if(on)dw.querySelectorAll("[data-dir]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dir===treeDir(v)?"true":"false"))}$("ksSibs").checked=!!state.ksSibs;$("sibsWrap").title=_t("ks_sibs_t");if(typeof GSL_SHOW==="function")GSL_SHOW();
   const opts=[["lijn",_t("c_lijn")],["land",_t("c_land")],["zekerheid",v==="waaier"?_t("c_zek_v"):_t("c_zek_d")],["lijnzek",_t("c_zek_l",{name:firstName(P[state.root])})]];
   $("color").innerHTML=opts.map(([k,l])=>`<option value="${k}"${k===state.color?" selected":""}>${l}</option>`).join("");
   $("back").disabled=!state.hist.length;
@@ -3761,15 +3542,13 @@ function render(){
   else{
   if(v==="lijst"){stage.appendChild(drawLijst());$("legend").style.display="none"}
   if(v==="nazaten"){stage.appendChild(drawNazaten());$("legend").style.display="none"}
-  if(v==="stamlijn"){stage.appendChild(drawStamlijn());legend(colorLegend("lijn").concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]))}
   if(v==="familie"){stage.appendChild(drawFamilie());legend(colorLegend("lijn").concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]))}
   if(v==="verhaal"){stage.appendChild(drawVerhaal());$("legend").style.display="none"}
-  if(v==="tijdlijn"){stage.appendChild(drawTijdlijn());legend([[_t("lg_fl"),"#5b93c2"],[_t("lg_ml"),"#d47896"],[_t("lg_dash"),"#bfb6a8"],[_t("lg_est"),"#d9cfc2"],[_t("lg_red"),"#c0392b"]].concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]));$("hint").textContent=_t("hint_tijdlijn")}
   if(v==="waaier"){stage.appendChild(drawFan());legend(colorLegend(state.color).concat([[_t("lg_dup"),"#c0392b","ring"],[_t("lg_missing"),"#f6f1ea"]],adoptSet(state.root).size?[[_t("lg_adopt"),ADOPT_COL]]:[]));$("hint").textContent=_t("hint_waaier")}
   if(v==="kosmos"){stage.appendChild(drawCosmos());legend(colorLegend(state.color).concat(state.ksSibs?[[_t("lg_inlaw"),"#8d7f6e","ring"]]:[[_t("lg_missing"),"#cdbfae","ring"]],adoptSet(state.root).size?[[_t("lg_adopt_k"),ADOPT_COL,"ring"]]:[]));$("hint").textContent=_t(state.ksSibs?"hint_kosmos":"hint_kosmos_anc")}
   {const t=$("lcTop"),on=(v==="waaier"||v==="kosmos")&&state.color==="lijnzek";t.innerHTML=on?lcTopHtml(state.root,5):"";t.hidden=!t.innerHTML;lcTopWire(t)}
   }
-  $("setbar").hidden=$("legend").style.display==="none"&&$("genWrap").style.display==="none";
+  $("setbar").hidden=$("legend").style.display==="none"&&$("genWrap").style.display==="none"&&$("dirWrap").style.display==="none";
   lineBar();liveDecor();
   navPush();
 }
@@ -3810,6 +3589,7 @@ fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.
   try{state.ksSibs=localStorage.getItem("ftrCosmosSibs")==="1"}catch(_){}
   document.querySelectorAll("#tabs button,#storyBtn,#listBtn").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;lineFit(b.dataset.v==="familie");render()});
   $("swBtn").onclick=()=>swOpen(state.root);
+  $("dirWrap").addEventListener("click",e=>{const b=e.target.closest("[data-dir]");if(!b||b.dataset.dir===treeDir(state.view))return;treeDirSet(state.view,b.dataset.dir);if(state.view==="familie")famState().anchor=null;if(state.view==="nazaten"&&state.ds)state.ds.pos=null;render()});
   $("treeBtn").onclick=()=>{state.view=state.lastTree||"familie";lineFit(state.view==="familie");render()};
   addEventListener("popstate",navPop);
   addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(/^(kaartbudget|cardbudget)$/.test(h)){swBudgetShow();return}const k=vhHashPerson(h);if(k>=0){vhOpen(k);return}if(VIEWS.includes(h)&&h!==state.view){state.view=h;render()}});
