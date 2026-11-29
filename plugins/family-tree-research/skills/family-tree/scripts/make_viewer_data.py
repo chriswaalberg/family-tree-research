@@ -986,6 +986,41 @@ def tour_fill(text, lang, start, person, people, starts, idx, warn=None):
     return TOUR_PH.sub(one, text)
 
 
+NL_UNITS = ["", "een", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf", "dertien", "veertien",
+            "vijftien", "zestien", "zeventien", "achttien", "negentien"]
+NL_TENS = ["", "", "twintig", "dertig", "veertig", "vijftig", "zestig", "zeventig", "tachtig", "negentig"]
+# a year comes after one of these words (so "1430 voorouders" stays a number)
+NL_YEAR_BEFORE = r"(?:in|rond|omstreeks|circa|ca\.|sinds|vanaf|van|tot|tussen|en|na|voor|jaar|jaren|anno|begin|eind|midden|zomer|winter|voorjaar|najaar|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)"
+NL_YEAR = re.compile(r"((?:(?<![\w-])" + NL_YEAR_BEFORE + r"|,)\s+)(1[0-9]{3}|20[0-9]{2})(?![\w-])", re.I)  # a comma too: "in 1800, 1805 en 1900"
+
+
+def nl_number(n):
+    """0 < n < 100 in Dutch words: zeven, eenentwintig, tweeënvijftig."""
+    if n < 20: return NL_UNITS[n]
+    t, u = divmod(n, 10)
+    if not u: return NL_TENS[t]
+    w = NL_UNITS[u]
+    return w + ("ën" if w.endswith("e") else "en") + NL_TENS[t]
+
+
+def nl_year(y):
+    """How a Dutch speaker says a year: 1752 zeventien tweeënvijftig, 1800 achttienhonderd, 1805 achttienhonderd vijf, 2009 tweeduizend negen."""
+    hi, lo = divmod(y, 100)
+    if hi == 20 or hi == 10:
+        head = "tweeduizend" if hi == 20 else "duizend"
+        return head + (" " + nl_number(lo) if lo else "")
+    if not lo: return nl_number(hi) + "honderd"
+    if lo < 10: return nl_number(hi) + "honderd " + nl_number(lo)
+    return nl_number(hi) + " " + nl_number(lo)
+
+
+def tour_say(text, lang):
+    """What the voice gets: Dutch years after "in", "rond", "sinds", … written out, because voices read "1752" badly.
+    make_viewer_data and tour.py both hash this text, so changing it means a new voice."""
+    if lang != "nl": return text
+    return NL_YEAR.sub(lambda m: m.group(1) + nl_year(int(m.group(2))), text)
+
+
 def tour_audio(entry, h):
     """The voice entry made for text hash h: a single entry, or one of the variants {hash: entry}."""
     if not entry: return None
@@ -1066,7 +1101,7 @@ def load_tour(path, people, starts, lang, hide_living, roots):
         u = ({l: u for l in t} if isinstance(u, str) else {k: str(x) for k, x in (u or {}).items() if k in t and str(x).strip()}) if u else {}
         o["_uit"] = {l: u.get(l, t[l]) for l in t}
         if not any(TOUR_PH.search(x) for x in list(t.values()) + list(o["_uit"].values())):
-            for l in t: voice_of(o, sid, l, o["_uit"][l], w)
+            for l in t: voice_of(o, sid, l, tour_say(o["_uit"][l], l), w)
         stops[sid] = o
     tours = []
     start_ids = {people[s["persoon"]]["id"] for s in starts}
@@ -1089,7 +1124,7 @@ def load_tour(path, people, starts, lang, hide_living, roots):
             ov, tw2 = {}, []
             for l, txt in st["tekst"].items():
                 ov.setdefault("tekst", {})[l] = tour_fill(txt, l, si, pj, people, starts, idx, tw2)
-                voice_of(ov, sid, l, tour_fill(st["_uit"][l], l, si, pj, people, starts, idx, tw2), f"tour {k + 1}, stop \"{sid}\"")
+                voice_of(ov, sid, l, tour_say(tour_fill(st["_uit"][l], l, si, pj, people, starts, idx, tw2), l), f"tour {k + 1}, stop \"{sid}\"")
             for x in dict.fromkeys(tw2): warn.append(f"tour {k + 1}, stop \"{sid}\": {x}")
             for key in ("tekst", "geluid", "duur"):
                 if ov.get(key): o.setdefault(key, {})[sid] = ov[key]

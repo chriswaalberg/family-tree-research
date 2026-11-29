@@ -73,7 +73,8 @@ A good shape for a family: one block of stops per grandparent side, shared by ev
 - **Short stops**: 25 to 50 words each (10 to 20 seconds spoken). One thought per stop; the picture does half the work, so say what the eye should look at ("the green slice on the left", "watch the dots move north").
 - **Warm and plain**, like the stories: names, ages, places and years, no jargon (not "Ahnentafel", not "patronymic" without explaining it). Speak to the reader as a guest, not as a descendant ("Femke's grandfather", not "your grandfather"): the viewer is shared.
 - **Only what the tree supports.** Every fact comes from the tree, a story or a source; a guess is told as a guess ("probably"). Write numbers as they are spoken ("in 1925", "eighty-six years").
-- **Written to be heard**: no brackets, abbreviations or lists; short sentences; names the voice can say (write "Göteborg" the way the language says it: "Gothenburg" in English). Years and names the voice gets wrong go in `spoken`, so the caption stays readable.
+- **Written to be heard**: no brackets, abbreviations or lists; short sentences; names the voice can say (write "Göteborg" the way the language says it: "Gothenburg" in English). Names the voice gets wrong go in `spoken`, so the caption stays readable.
+- **Dutch years are written out for the voice by themselves**: after "in", "rond", "sinds", "tot", "tussen … en", a month or a comma, "1752" is sent as "zeventien tweeënvijftig", "1805" as "achttienhonderd vijf", "2009" as "tweeduizend negen" (the caption keeps the digits). A number without such a word before it ("1430 voorouders") stays a number. If the voice still says a year oddly, try another spelling in `spoken` with a short `tour.py sample` first (a few dozen credits).
 
 ## 3. The voice
 

@@ -194,6 +194,7 @@ def stop_texts(raw, data, M):
                 if si is None: continue  # a stop with placeholders outside a tour: nothing to fill in
                 pid = str(get(st, "person", "persoon", default="") or "").strip().strip("@")
                 txt = M.tour_fill(txt, l, si, idx.get(pid), P, starts, idx)
+            txt = M.tour_say(txt, l)  # Dutch years in words
             key = (sid, l, text_hash(txt))
             if key in seen: continue
             seen.add(key); out.append((sid, l, txt, var))
