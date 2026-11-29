@@ -278,7 +278,7 @@ en:{title:"Workshop",treeOf:"Family tree of",people:"people",links:"links",open:
  note:"Note",ask:"A question for you",found:"Found",read_:"Reading",added:"New: {n}",linked:"Linked: {n}",unlinked:"Link removed: {p} ✕ {c}",removed:"Removed: {n}",
  merged:"Merged: {a} = {b}",cert:"{p} → {c}: {s}",certFrom:"was {s}",renamed:"Name: {a} → {b}",dates:"Dates of {n}",story:"Own story: {n}",media:"Photo or document: {n}",
  job:"Occupation: {n}",jobD:"{j}",many:"and {n} more",source:"Source",nosource:"No source named yet",fatherOf:"father of {c}",motherOf:"mother of {c}",notInFan:"not in the line of ancestors",
- rejected:"REJECTED",gapsNew:"+{n} open questions",gapsNewD:"Every new ancestor has two parents of their own.",gold:"This link is certain now.",
+ rejected:"REJECTED",gapsNew:"+{n} open questions",gapsNewD:"The new ancestors' own parents are still unknown.",gold:"This link is certain now.",
  s_zeker:"certain",s_waarschijnlijk:"probable",s_mogelijk:"possible",s_fout:"wrong",s_onbekend:"unknown","s_niet gecheckt":"not checked",s_:"no status",
  empty:"Nobody in the tree yet.",menu:"Menu",viewL:"View",langL:"Language",rootPickL:"Choose the start person",tabWorkers:"Workers",tabLog:"Log",tabOut:"Outside the fan",tabOutS:"Outside",
  outEmpty:"Nobody outside the fan yet.",workersEmpty:"Nobody is working yet.",outside:"outside the fan",rec1:"1 record",recN:"{n} records",replayBtn:"Replay this session",replayT:"Replay",backLive:"Back to live",replayDone:"End of the session so far",replayEmpty:"Nothing happened in this session yet.",replayWait:"One moment…",phoneBtn:"On your phone",phoneT:"Watch on your phone",phoneP:"Point your phone's camera at this code. It must be on the same Wi-Fi.",
@@ -297,7 +297,7 @@ nl:{title:"Werkplaats",treeOf:"Stamboom van",people:"mensen",links:"relaties",op
  note:"Notitie",ask:"Een vraag aan jou",found:"Gevonden",read_:"Leest",added:"Nieuw: {n}",linked:"Gekoppeld: {n}",unlinked:"Koppeling weg: {p} ✕ {c}",removed:"Verwijderd: {n}",
  merged:"Samengevoegd: {a} = {b}",cert:"{p} → {c}: {s}",certFrom:"was {s}",renamed:"Naam: {a} → {b}",dates:"Data van {n}",story:"Eigen verhaal: {n}",media:"Foto of document: {n}",
  job:"Beroep: {n}",jobD:"{j}",many:"en nog {n} anderen",source:"Bron",nosource:"Nog geen bron genoemd",fatherOf:"vader van {c}",motherOf:"moeder van {c}",notInFan:"niet in de voorouderlijn",
- rejected:"AFGEWEZEN",gapsNew:"+{n} open vragen",gapsNewD:"Elke nieuwe voorouder heeft zelf ook weer twee ouders.",gold:"Deze koppeling is nu zeker.",
+ rejected:"AFGEWEZEN",gapsNew:"+{n} open vragen",gapsNewD:"Van de nieuwe voorouders zijn de ouders nog onbekend.",gold:"Deze koppeling is nu zeker.",
  s_zeker:"zeker",s_waarschijnlijk:"waarschijnlijk",s_mogelijk:"mogelijk",s_fout:"fout",s_onbekend:"onbekend","s_niet gecheckt":"niet gecheckt",s_:"geen status",
  empty:"Nog niemand in de boom.",menu:"Menu",viewL:"Weergave",langL:"Taal",rootPickL:"Startpersoon kiezen",tabWorkers:"Werkers",tabLog:"Logboek",tabOut:"Buiten de waaier",tabOutS:"Buiten",
  outEmpty:"Nog niemand buiten de waaier.",workersEmpty:"Nog niemand aan het werk.",outside:"buiten de waaier",rec1:"1 akte",recN:"{n} akten",replayBtn:"Deze sessie opnieuw afspelen",replayT:"Terugblik",backLive:"Terug naar live",replayDone:"Einde van de sessie tot nu toe",replayEmpty:"Er is in deze sessie nog niets gebeurd.",replayWait:"Even wachten…",phoneBtn:"Op je telefoon",phoneT:"Kijk mee op je telefoon",phoneP:"Richt de camera van je telefoon op deze code. Hij moet op hetzelfde wifi zitten.",
@@ -828,7 +828,7 @@ function tgCounts(d){const m=new Map(),pl=(d&&d.tijdgeest&&d.tijdgeest.plaatsen)
  for(const e of pl){const k=e.id||e.naam;if(k)m.set(k,{naam:e.naam||k,e:(e.gebeurtenissen||[]).length,b:(e.beelden||[]).length,l:(e.leven||[]).length})}return m}
 const nameOfK=(Pa,k)=>{const i=idx(Pa,k);return i<0?"?":short(Pa[i])};
 async function dataChanged(given){const d=given||await fetchData();if(!d)return;const oP=P,nP=prep(d),oTG=tgCounts(D);D=d;setLang(d);
- const ch=diffOf(oP,nP),oldL=L,oldFan=new Set(oldL.byId.keys());
+ const ch=diffOf(oP,nP),oldL=L,oldFan=new Set(oldL.byId.keys()),oRoot=ROOT,oGaps=counts(oP,ROOT).g;
  /* phase 1, on the old fan: links that went away crack, people that went away blow away */
  fxClear();
  for(const x of ch.linkDel){const cc=codeOf(x.c),pc=cc!=null?cc+x.s:null;feed("del",_t("unlinked",{p:nameOfK(oP,x.p),c:nameOfK(oP,x.c)}),"");
@@ -852,8 +852,9 @@ async function dataChanged(given){const d=given||await fetchData();if(!d)return;
    if(x&&x.st&&x.st!=="zeker"&&x.st!=="niet gecheckt")callout(c,`<b>${esc(_t("s_"+x.st))}</b>${esc(rel)}`,"",3200);await wait(450)}
   else $$(`[data-c="${c}"]`).forEach(e=>e.classList.remove("pending"))}
  if(arrive.length>CFG.ONE_BY_ONE){feed("add",_t("many",{n:arrive.length-CFG.ONE_BY_ONE}),"");wave("",css("--gold2"));await wait(900)}
- if(arrive.length){const nGaps=L.gaps.filter(q=>arrive.includes(L.slots.get(q.code.slice(0,-1))?.k)).length;
-  if(nGaps){for(const q of L.gaps)if(arrive.includes(L.slots.get(q.code.slice(0,-1))?.k))flash(segEl(q.code),"gaphot");callout(L.gaps.find(q=>arrive.includes(L.slots.get(q.code.slice(0,-1))?.k))?.code,`<b>${esc(_t("gapsNew",{n:nGaps}))}</b>${esc(_t("gapsNewD"))}`,"teal",3800);await wait(1200)}}
+ /* open questions: the same number the counter in the header rises by (missing parents up to GAPS_TO), so the two never disagree */
+ if(arrive.length&&ROOT===oRoot){const nGaps=counts(P,ROOT).g-oGaps,hot=L.gaps.filter(q=>q.g<CFG.GAPS_TO&&arrive.includes(L.slots.get(q.code.slice(0,-1))?.k));
+  if(nGaps>0&&hot.length){for(const q of hot)flash(segEl(q.code),"gaphot");callout(hot[0].code,`<b>${esc(_t("gapsNew",{n:nGaps}))}</b>${esc(_t("gapsNewD"))}`,"teal",3800);await wait(1200)}}
  /* new people outside the fan go to the tray */
  for(const k of ch.added){if(codeOf(k)!=null)continue;const i=idx(P,k);trayIds.push({k,why:_t("notInFan")});feed("add",_t("added",{n:short(P[i])}),[yrs(P[i]),_t("notInFan")].filter(Boolean).join(" · "))}
  if(ch.added.some(k=>codeOf(k)==null)){renderTray();$$("#tray .orb").forEach(o=>{const r=o.querySelector("i").getBoundingClientRect();if(r.width)burst(r.left+10,r.top+10,30,css("--gold"),2.5)});const no=$("#nO");no.classList.remove("bump");void no.offsetWidth;no.classList.add("bump")}

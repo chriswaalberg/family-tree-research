@@ -894,8 +894,17 @@ def running_for(data):
     return None
 
 
+def answers(port):
+    """True when something already listens on this port on this computer."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
 def free_port(start, n=40):
     for port in range(start, start + n):
+        if answers(port):
+            continue
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
             s.bind(("0.0.0.0", port))  # free for the Wi-Fi as well as for this computer
@@ -987,6 +996,8 @@ def serve_here(a):
     cfg = {"data": data, "media": media, "local": a.local, "token": secrets.token_urlsafe(9) if a.local else tree_key(data)}
     srv = None
     for port in ([a.port] if a.exact else range(a.port, a.port + 40)):  # another tree may have the first port
+        if answers(port):
+            continue  # someone listens there already (macOS lets 127.0.0.1 bind beside a server on 0.0.0.0): next port
         for host in (["127.0.0.1"] if a.local else ["0.0.0.0", "127.0.0.1"]):  # the Wi-Fi too, unless that isn't possible here
             try:
                 srv = ThreadingHTTPServer((host, port), make_handler(cfg, hub))
