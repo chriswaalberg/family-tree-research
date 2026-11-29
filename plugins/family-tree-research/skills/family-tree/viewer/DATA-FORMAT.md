@@ -273,6 +273,26 @@ Field names: `plaatsen` = places, `naam` = name, `van`/`tot` = from/to year, `ja
 
 **What the viewer does with them.** One map at every moment a place is new on the trail (the people shown so far; the same place = the same core name, so Katwijk, Katwijk aan Zee and Katwijk aan de Rijn are one, Den Haag = 's-Gravenhage, a street in a town ("Rapenburg, Leiden, …": four or more parts) belongs to that town, or two spots within 1 km; neighbouring villages a few km apart each get their own map) or someone moves 300 km or more, in Story and in Cards alike, so a known place never comes back. The trail starts at the birthplace of the person before. **A map never stands without a sentence that names its place and says why.** Each map sits right after the paragraph (or card) that names its place (for a move abroad also the country; a story place's `alinea`/`kaart`). Otherwise the viewer writes a short sentence from the data and puts it right before the map, at the year of that moment: born there, married there (with whom), children born there ("In 1807 the family lived in Ameide, where Johanna was born."), lived, worked, went to school, left or arrived there (`woon_feiten`), died there, or "Around 1958 the story takes place in …" for a story place. Without an own story the birthplace map follows the birth text and the map of the place of death follows the death sentence. In Cards that sentence is the caption of every map card. `make_viewer_data.py` notes the stories whose map places the text doesn't name. Near: a detail map (120 km) with a small overview in a free corner; far: a route with the distance; over 5,000 km a globe turned to the middle of the two places. A map card counts as a card in the card budget but is not a text card (it breaks a run). **A journey in Cards:** three or more map moments in a row in one country abroad (a `woon` period with a country), at most 5 years apart, become one map card: numbered pins in time order, a dotted line from each to the next, a small overview, the sentence "From 1955 to 1959 he was in Australia, in these places:" and a list (place, year or month, what happened there: arrival, the occupation, the event type). It counts as one card. A story can turn it off with `"journey_map": false`. Story keeps one map per place. **The order maps are shown in:** a map shows the distance from where the person was before; when that place only gets its own map further on (a paragraph named a later place first), the distance is from the map shown just before it instead (the birthplace always stays). The numbers are in `const MAP` in index.html.
 
+## Tour (`rondleiding`)
+
+Made by `make_viewer_data.py --tour tour.json` (source format and how to write one: `references/tour.md`). Optional; without it the headphones button stays hidden.
+
+```json
+"rondleiding": {
+  "stops": {
+    "welcome-femke": {"weergave": "waaier", "persoon": "I1", "kleur": "lijn",
+                      "tekst": {"en": "This is Femke's family tree…", "nl": "Dit is de stamboom van Femke…"},
+                      "geluid": {"nl": "media/tour/nl-welcome-femke-3f2a1c.mp3"}, "duur": {"nl": 9.6}},
+    "map-moves": {"weergave": "kaart", "jaar": 1950, "tot": 2015, "snelheid": "slow", "tekst": {"nl": "…"}}
+  },
+  "tochten": [{"start": "I1", "titel": {"en": "Femke's family"}, "stops": ["welcome-femke", "map-moves"]}]
+}
+```
+
+- `tochten`: one tour per start person (`start` = GEDCOM id without @); `stops` = stop ids in order. The viewer offers the tour whose `start` is the current start person.
+- Per stop: `weergave` (`waaier`, `kosmos`, `familie`, `nazaten`, `kaart`, `verhaal`, `lijst`, `netwerk`, `geen` = stay), `persoon` (GEDCOM id), `lijn` (Family: draw the line to `persoon`), `kleur` (`lijn`, `land`, `zekerheid`, `lijnzek`), `generaties`, `jaar`/`tot`/`snelheid`/`per_generatie` (Map), `tekst` per language, `geluid` per language (a path like media, baked in by `standalone_viewer.py --media`), `duur` (seconds of that audio, for the "about n minutes" estimate).
+- The viewer picks the text in its language, else the other one, and plays the audio of the same language; without audio a stop lasts as long as its text takes to read.
+
 ## Live (`version.json`)
 
 For a site where data.json changes while research goes on (the Workshop's `/viewer/`, a Cloudflare site that updates its data per find). data.json says where to look (`live`, above); the small file it points to:

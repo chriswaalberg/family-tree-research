@@ -880,6 +880,48 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
 .lv-chg{animation:lvChg 1.6s ease-in-out both}
 @keyframes lvChg{25%{opacity:.7}50%{opacity:1}75%{opacity:.8}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.lv-pop,.lv-chg,.lv-new,.lv-focus,.lv-dot,.lv-fi,g.lv-focus>rect,g.lv-new>rect,.lv-new::after,.lv-wip::after{animation:none!important}}
+/* ===== RONDLEIDING (Tour): a narrated walk through the tree. The bar at the bottom carries the caption, the stops and the controls;
+   the view above it changes by itself. Offer = the same bar with a question (first visit per start person). ===== */
+.m-tour{color:#f0d9a8}
+.m-tour[aria-pressed="true"]{background:var(--gold2);color:var(--walnut)}
+@media(max-width:560px){.modes .m-tour span{display:none}.modes .m-tour{padding:6px 8px}.modes .m-tour svg{width:19px;height:19px}}
+.tr-bar{position:fixed;z-index:60;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:min(700px,calc(100% - 24px));box-sizing:border-box;
+  background:rgba(42,30,23,.96);color:#f6efe2;border-radius:18px;box-shadow:0 12px 40px rgba(20,12,6,.35),0 0 0 1px rgba(255,240,215,.1);padding:12px 16px 12px;
+  font:500 14px/1.4 Inter,system-ui,sans-serif;transition:opacity .35s,translate .35s}
+.tr-bar[hidden]{display:none}
+.tr-bar.in{animation:trIn .45s ease-out}
+@keyframes trIn{from{opacity:0;translate:-50% 18px}}
+.tr-segs{display:flex;gap:3px;margin:0 0 10px}
+.tr-segs button{all:unset;cursor:pointer;flex:1;height:14px;display:flex;align-items:center}
+.tr-segs i{display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,240,215,.2);overflow:hidden}
+.tr-segs i b{display:block;height:100%;width:0;background:#f6efe2}
+.tr-segs .done i b{width:100%}
+.tr-segs .now i b{width:var(--p,0%);transition:width .25s linear}
+.tr-cap{font:500 clamp(16px,2.3vw,19px)/1.45 Fraunces,Georgia,serif;color:#fffaf1;min-height:2.9em;max-height:9.5em;overflow:auto;text-wrap:pretty}
+.tr-cap.fade{animation:trCap .5s ease-out}
+@keyframes trCap{from{opacity:0;transform:translateY(4px)}}
+.tr-row{display:flex;align-items:center;gap:6px;margin-top:10px}
+.tr-row .tr-n{margin-right:auto;color:#cdbb9c;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tr-b{all:unset;cursor:pointer;display:inline-grid;place-items:center;min-width:36px;height:36px;border-radius:10px;color:#f6efe2;font:600 14px/1 Inter,system-ui,sans-serif;padding:0 8px;box-sizing:border-box}
+.tr-b:hover{background:rgba(255,240,215,.1)}.tr-b:focus-visible{outline:2px solid #e8d5aa;outline-offset:1px}
+.tr-b svg{width:18px;height:18px}
+.tr-b.main{background:#f6efe2;color:#2a1e17;min-width:44px}.tr-b.main:hover{background:#fff}
+.tr-b.txt{padding:0 14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.tr-b.txt svg{width:15px;height:15px}
+.tr-paused{display:none;color:#e8d5aa;font-size:12.5px;margin-top:6px}
+.tr-bar.paused .tr-paused{display:block}
+.tr-bar.paused .tr-cap{opacity:.7}
+.tr-offer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tr-offer .tr-q{flex:1 1 260px;font:600 17px/1.35 Fraunces,Georgia,serif;color:#fffaf1}
+.tr-offer .tr-q small{display:block;font:500 12.5px/1.4 Inter,system-ui,sans-serif;color:#cdbb9c;margin-top:2px}
+.tr-offer .tr-acts{display:flex;gap:6px;margin-left:auto}
+body.tr-on{padding-bottom:var(--tr-h,170px)}
+/* the person the narrator talks about: a solid ring pulsing outwards (cards), a wide ink rim (SVG) */
+div.tr-hl,button.tr-hl{overflow:visible;animation:trHl 1.6s ease-out infinite;position:relative;z-index:3}
+@keyframes trHl{0%{box-shadow:0 0 0 3px #2a1e17,0 0 0 3px rgba(42,30,23,.45)}100%{box-shadow:0 0 0 3px #2a1e17,0 0 0 18px rgba(42,30,23,0)}}
+path.tr-hl,circle.tr-hl{stroke:#2a1e17;stroke-width:6;stroke-linejoin:round}
+g.tr-hl>rect{stroke:#2a1e17;stroke-width:2.4}
+.tr-shim{pointer-events:none;stroke:#fffaf1;stroke-width:2.6;stroke-dasharray:7 5;stroke-linejoin:round;animation:lvAnts .9s linear infinite}
+@media (prefers-reduced-motion:reduce){.tr-hl,.tr-shim,.tr-bar.in,.tr-cap.fade{animation:none!important}}
 </style>
 </head>
 <body>
@@ -890,7 +932,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
   <div class="tools"><div class="langsw" id="langsw" role="group" aria-label="Language / Taal"><button type="button" data-l="en" lang="en" title="English">EN</button><button type="button" data-l="nl" lang="nl" title="Nederlands">NL</button></div>
     <button type="button" class="btn sbtn" data-variant="outline" id="searchBtn" aria-haspopup="dialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span data-t="search"></span><kbd class="kbd">/</kbd></button></div></div>
   <div class="bar">
-    <div class="modes" role="group" data-t-aria="modes"><button type="button" class="mode m-story" id="storyBtn" data-v="verhaal" aria-pressed="false"><span data-t="v_verhaal"></span></button><button type="button" class="mode m-cards" id="swBtn" data-t-title="sw_btn_t"><span data-t="sw_btn"></span></button><button type="button" class="mode m-tree" id="treeBtn" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span data-t="v_tree"></span></button><button type="button" class="mode m-map" id="mapBtn" data-v="kaart" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-t="v_kaart"></span></button><button type="button" class="mode m-list" id="listBtn" data-v="lijst" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-t="v_lijst"></span></button></div>
+    <div class="modes" role="group" data-t-aria="modes"><button type="button" class="mode m-story" id="storyBtn" data-v="verhaal" aria-pressed="false"><span data-t="v_verhaal"></span></button><button type="button" class="mode m-cards" id="swBtn" data-t-title="sw_btn_t"><span data-t="sw_btn"></span></button><button type="button" class="mode m-tree" id="treeBtn" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span data-t="v_tree"></span></button><button type="button" class="mode m-map" id="mapBtn" data-v="kaart" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-t="v_kaart"></span></button><button type="button" class="mode m-list" id="listBtn" data-v="lijst" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-t="v_lijst"></span></button><button type="button" class="mode m-tour" id="tourBtn" aria-pressed="false" data-t-title="tr_btn_t" hidden><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg><span data-t="tr_btn"></span></button></div>
     <div class="tabs" id="tabs"><nav role="tablist" aria-orientation="horizontal" data-t-aria="tabs">
       <button type="button" role="tab" data-v="familie" data-t="v_familie"></button>
       <button type="button" role="tab" data-v="waaier" data-t="v_waaier"></button>
@@ -978,7 +1020,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.115",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.116",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -1379,7 +1421,7 @@ const NAV={restoring:false,pop:false};
 function navUrl(){return location.pathname+location.search}
 function navSnap(){return {nav:1,view:state.view,root:idOf(state.root),vh:state.vh&&state.vh.root===state.root?state.vh.path.map(idOf):null,lastTree:state.lastTree||null,line:!!state.line,ds:state.view==="nazaten"&&state.ds?state.ds.sv:null}}
 function navSame(a,b){return !!a&&!!b&&a.view===b.view&&a.root===b.root&&!!a.line===!!b.line&&JSON.stringify(a.vh||null)===JSON.stringify(b.vh||null)&&!!a.sw===!!b.sw&&!!a.sheet===!!b.sheet&&(a.ds||null)===(b.ds||null)}
-function navPush(extra){if(NAV.restoring||NAV.pop)return;const s=Object.assign(navSnap(),extra||{}),cur=history.state;
+function navPush(extra){if(NAV.restoring||NAV.pop||TOUR&&TOUR.on)return;const s=Object.assign(navSnap(),extra||{}),cur=history.state;
   if(!cur||!cur.nav){history.replaceState(s,"",/^#(kaartbudget|cardbudget)$/.test(location.hash)?location.href:navUrl());return}
   if(!navSame(cur,s))history.pushState(s,"",navUrl())}
 /* closing Cards or a sheet by its own button: step back in history too, so Back doesn't reopen it */
@@ -2953,7 +2995,7 @@ function liveDiff(oldP,newP){const om=new Map(oldP.map(p=>[String(p.id),p])),nm=
   return {added,changed,removed}}
 
 /* ---- swap a new data.json in, keeping the reader where they were */
-function liveSafe(){return !SW&&!document.querySelector("dialog[open]")&&state.view!=="verhaal"}
+function liveSafe(){return !SW&&!(TOUR&&TOUR.on)&&!document.querySelector("dialog[open]")&&state.view!=="verhaal"}
 function liveScrolls(){const out=[];document.querySelectorAll("#stage *").forEach(e=>{if((e.scrollTop||e.scrollLeft)&&e.className&&typeof e.className==="string")out.push([e.className.split(" ")[0],e.scrollTop,e.scrollLeft])});return out}
 /* a rebuilt view gets its old scroll place back; overlay scrollbars (Mac) show on that and flash on the right. Hide them meanwhile. */
 let LIVE_OVERLAY=null;
@@ -3693,7 +3735,7 @@ function drawKaart(){const S=ktState(),r=state.root,w=document.createElement("di
   let timer=null;const icon=()=>{play.innerHTML=S.play?"❚❚":"▶";play.setAttribute("aria-label",_t(S.play?"kt_pause":"kt_play"))};
   function stop(){S.play=false;clearTimeout(timer);icon()}
   function go(){S.play=true;icon();const tick=()=>{if(!box.isConnected){S.play=false;return}
-      if(S.gen){if(S.g>=maxG)return stop();S.g++}else{const [st]=KT.SPEED[S.speed];if(S.y>=y1)return stop();S.y=Math.min(y1,S.y+st)}
+      if(S.gen){if(S.g>=maxG||S.until!=null&&S.g>=S.until){S.until=null;return stop()}S.g++}else{const [st]=KT.SPEED[S.speed];if(S.y>=y1||S.until!=null&&S.y>=S.until){S.until=null;return stop()}S.y=Math.min(y1,S.y+st)}
       rng.value=S.gen?S.g:S.y;rng.style.setProperty("--f",((+rng.value-+rng.min)/Math.max(1,+rng.max-+rng.min)*100)+"%");drawDots();
       timer=setTimeout(tick,S.gen?KT.GEN_MS[S.speed]:KT.SPEED[S.speed][1])};
     if(S.gen?S.g>=maxG:S.y>=y1){if(S.gen)S.g=minG;else S.y=y0;rng.value=S.gen?S.g:S.y;drawDots()}
@@ -4098,6 +4140,150 @@ function nwWire(S){const cv=S.cv,pts=new Map();let mode=null,last=null,down=null
   addEventListener("blur",()=>S.keys.clear())}
 
 /* ================= shell ================= */
+/* ===== RONDLEIDING (Tour, view-independent): a narrated walk through the start person's tree. data.json `rondleiding`
+   {stops:{id:{weergave, persoon (GEDCOM id), kleur, generaties, jaar, tot, lijn, tekst:{nl,en}, geluid:{nl,en}, duur:{nl,en}}},
+    tochten:[{start (GEDCOM id), titel, stops:[id…]}]} (made by make_viewer_data.py --tour). One tour per start person; stops may be shared.
+   Plays by itself: each stop changes the view (trApply), marks the person (trMark), plays its voice; the next stop starts when the voice
+   has ended (the audio's `ended` event), without voice after a time from the text length. A tap anywhere outside the bar pauses it;
+   Continue puts the stop's view back if the reader wandered off. The first visit per start person offers the tour in the same bar
+   (localStorage ftrTourSeen). All numbers in TOUR_CFG. */
+const TOUR_CFG={GAP:1100,SCROLL_MS:450,MAP_SPEED:"slow",CPS:14,MIN_S:4,LEAD:350,SEEN:"ftrTourSeen",MUTE:"ftrTourMute"};
+Object.assign(I18N.nl,{tr_btn:"Rondleiding",tr_btn_t:"Laat je rondleiden door de stamboom, met stem",tr_offer:"Mag ik je rondleiden door de familie van {name}?",
+ tr_min:"Een verteller neemt je mee, ongeveer {n} minuten. Zet je geluid aan.",tr_min1:"Een verteller neemt je mee, ongeveer een minuut. Zet je geluid aan.",tr_start:"Start",tr_self:"Zelf kijken",
+ tr_pause:"Pauze",tr_play:"Verder",tr_prev:"Vorige",tr_next:"Volgende",tr_mute:"Geluid uit",tr_unmute:"Geluid aan",tr_close:"Rondleiding stoppen",
+ tr_paused:"Gepauzeerd. Kijk gerust rond; Verder pakt de draad weer op.",tr_end:"Dat was de rondleiding. Kijk gerust verder rond.",tr_again:"Opnieuw",tr_of:"{k} van {n}",tr_stop:"Stop {k}"});
+Object.assign(I18N.en,{tr_btn:"Tour",tr_btn_t:"Take a guided tour of the family tree, with voice",tr_offer:"May I show you around {name}'s family?",
+ tr_min:"A narrator takes you along, about {n} minutes. Turn your sound on.",tr_min1:"A narrator takes you along, about a minute. Turn your sound on.",tr_start:"Start",tr_self:"Look around myself",
+ tr_pause:"Pause",tr_play:"Continue",tr_prev:"Previous",tr_next:"Next",tr_mute:"Sound off",tr_unmute:"Sound on",tr_close:"Stop the tour",
+ tr_paused:"Paused. Feel free to look around; Continue picks up the thread.",tr_end:"That was the tour. Feel free to look around.",tr_again:"Again",tr_of:"{k} of {n}",tr_stop:"Stop {k}"});
+let TOUR=null;
+const TR_ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>',
+ prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5v14L8 12z"/><rect x="5" y="5" width="2.6" height="14" rx="1"/></svg>',next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l10-7z"/><rect x="16.4" y="5" width="2.6" height="14" rx="1"/></svg>',
+ snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
+function trData(){return D&&D.rondleiding||null}
+function trFor(r){const R=trData(),id=idOf(r);return R&&id!=null&&(R.tochten||[]).find(t=>String(t.start)===id&&t.stops&&t.stops.length)||null}
+function trStops(t){const S=trData().stops||{};return t.stops.map(id=>S[id]).filter(Boolean)}
+function trLang(o){o=o||{};return o[LANG]!=null?LANG:Object.keys(o)[0]}
+function trText(s){const l=trLang(s.tekst);return {l,txt:(s.tekst||{})[l]||""}}
+function trDur(s){const {l,txt}=trText(s),d=(s.duur||{})[l];return d&&(s.geluid||{})[l]?d:Math.max(TOUR_CFG.MIN_S,txt.length/TOUR_CFG.CPS)}
+function trSeen(r){try{return (JSON.parse(localStorage.getItem(TOUR_CFG.SEEN)||"[]")).includes(idOf(r))}catch(e){return true}}
+function trSeenSet(r){try{const a=JSON.parse(localStorage.getItem(TOUR_CFG.SEEN)||"[]");if(!a.includes(idOf(r))){a.push(idOf(r));localStorage.setItem(TOUR_CFG.SEEN,JSON.stringify(a))}}catch(e){}}
+function trBarEl(){let b=$("tourBar");if(!b){b=document.createElement("div");b.id="tourBar";b.className="tr-bar";b.hidden=true;b.setAttribute("role","region");b.setAttribute("aria-label",_t("tr_btn"));document.body.appendChild(b)}return b}
+function trPad(){const b=$("tourBar");document.body.style.setProperty("--tr-h",(b&&!b.hidden?b.offsetHeight+28:0)+"px")}
+/* the offer: first visit per start person, never over Cards, a dialog or a running tour */
+function trOffer(){const b=trBarEl(),t=trFor(state.root);
+  if(TOUR&&TOUR.on)return;
+  if(!t||trSeen(state.root)||SW||document.querySelector("dialog[open]")){if(b.dataset.m==="offer"){b.hidden=true;b.dataset.m="";document.body.classList.remove("tr-on")}return}
+  if(b.dataset.m==="offer"&&b.dataset.r===idOf(state.root))return;
+  const min=Math.round(trStops(t).reduce((a,s)=>a+trDur(s)+TOUR_CFG.GAP/1000,0)/60);
+  b.dataset.m="offer";b.dataset.r=idOf(state.root);b.className="tr-bar in";
+  b.innerHTML=`<div class="tr-offer"><div class="tr-q">${slEsc(_t("tr_offer",{name:firstName(P[state.root])}))}<small>${slEsc(min<=1?_t("tr_min1"):_t("tr_min",{n:min}))}</small></div>
+    <div class="tr-acts"><button type="button" class="tr-b txt" data-a="self">${_t("tr_self")}</button><button type="button" class="tr-b main txt" data-a="go">${TR_ICON.play}${_t("tr_start")}</button></div></div>`;
+  b.hidden=false;document.body.classList.add("tr-on");trPad();
+  b.querySelector('[data-a="self"]').onclick=()=>{trSeenSet(state.root);b.hidden=true;b.dataset.m="";document.body.classList.remove("tr-on")};
+  b.querySelector('[data-a="go"]').onclick=()=>trStart(0)}
+function trStart(k){const t=trFor(state.root);if(!t)return;trSeenSet(state.root);
+  if(SW)swClose();
+  if(!TOUR){let mu=false;try{mu=localStorage.getItem(TOUR_CFG.MUTE)==="1"}catch(e){}
+    const a=new Audio();a.preload="auto";
+    TOUR={audio:a,muted:mu,timer:null};
+    a.addEventListener("ended",()=>{if(TOUR.on&&!TOUR.paused&&TOUR.phase==="audio")trNext()});
+    a.addEventListener("error",()=>{if(TOUR.on&&TOUR.phase==="audio"&&!TOUR.paused)trTimed(trDur(TOUR.s)*1000)});
+    a.addEventListener("timeupdate",trProg)}
+  Object.assign(TOUR,{t,start:t.start,on:true,paused:false,ended:false});
+  /* iPhone: the first play() must come from the tap itself */
+  TOUR.audio.muted=false;
+  const b=trBarEl();b.dataset.m="tour";b.className="tr-bar in";b.hidden=false;document.body.classList.add("tr-on");
+  b.innerHTML=`<div class="tr-segs" role="group"></div><div class="tr-cap" aria-live="polite"></div><div class="tr-paused">${_t("tr_paused")}</div>
+    <div class="tr-row"><span class="tr-n"></span><button type="button" class="tr-b" data-a="prev" title="${_t("tr_prev")}">${TR_ICON.prev}</button><button type="button" class="tr-b main" data-a="pp"></button><button type="button" class="tr-b" data-a="next" title="${_t("tr_next")}">${TR_ICON.next}</button><button type="button" class="tr-b" data-a="snd"></button><button type="button" class="tr-b" data-a="x" title="${_t("tr_close")}">${TR_ICON.x}</button></div>`;
+  b.querySelector('[data-a="prev"]').onclick=()=>trGo(TOUR.k-1);
+  b.querySelector('[data-a="next"]').onclick=()=>trGo(TOUR.k+1);
+  b.querySelector('[data-a="pp"]').onclick=()=>TOUR.ended?trGo(0):TOUR.paused?trResume():trPause();
+  b.querySelector('[data-a="snd"]').onclick=trMute;
+  b.querySelector('[data-a="x"]').onclick=trClose;
+  $("tourBtn").setAttribute("aria-pressed","true");
+  trGo(k||0)}
+function trClose(){if(!TOUR)return;TOUR.on=false;clearTimeout(TOUR.timer);TOUR.audio.pause();TOUR.audio.removeAttribute("src");
+  document.querySelectorAll(".tr-hl").forEach(e=>e.classList.remove("tr-hl"));document.querySelectorAll(".tr-shim").forEach(e=>e.remove());
+  const b=$("tourBar");if(b){b.hidden=true;b.dataset.m=""}document.body.classList.remove("tr-on");$("tourBtn").setAttribute("aria-pressed","false");navPush()}
+function trGo(k){const T=TOUR;if(!T||!T.on)return;const st=trStops(T.t);if(k<0)k=0;if(k>=st.length)return trEnd();
+  clearTimeout(T.timer);T.audio.pause();T.k=k;T.s=st[k];T.paused=false;T.ended=false;
+  const {l,txt}=trText(T.s),src=(T.s.geluid||{})[l];
+  /* the voice first (still inside the tap for the first stop), then the view */
+  if(src&&!T.muted){T.phase="audio";T.audio.src=src;T.audio.currentTime=0;const pl=T.audio.play();if(pl)pl.catch(()=>{if(T.on&&T.k===k&&T.phase==="audio"&&!T.paused)trTimed(trDur(T.s)*1000)})}
+  else trTimed(trDur(T.s)*1000+TOUR_CFG.LEAD);
+  trApply(T.s);trBar(true)}
+function trTimed(ms,total){const T=TOUR;T.audio.pause();T.phase="timed";T.tEnd=performance.now()+ms;T.total=total||ms;clearTimeout(T.timer);T.timer=setTimeout(trNext,ms);trTick()}
+function trTick(){const T=TOUR;if(!T||!T.on||T.phase!=="timed"||T.paused)return;trProg();requestAnimationFrame(()=>setTimeout(trTick,200))}
+function trNext(){const T=TOUR;if(!T||!T.on||T.paused)return;T.phase="gap";trProg(1);clearTimeout(T.timer);T.timer=setTimeout(()=>trGo(T.k+1),TOUR_CFG.GAP)}
+function trEnd(){const T=TOUR;T.ended=true;T.paused=false;T.phase="end";clearTimeout(T.timer);T.audio.pause();T.k=trStops(T.t).length;trBar(true)}
+function trPause(){const T=TOUR;if(!T||!T.on||T.paused||T.ended)return;T.paused=true;clearTimeout(T.timer);
+  if(T.phase==="audio")T.audio.pause();else if(T.phase==="timed")T.left=Math.max(0,T.tEnd-performance.now());trBar()}
+function trResume(){const T=TOUR;if(!T||!T.on||!T.paused)return;T.paused=false;
+  if(!trSame(T.s))trApply(T.s);
+  if(T.phase==="gap")return trGo(T.k+1);
+  if(T.phase==="audio"){const pl=T.audio.play();if(pl)pl.catch(()=>trTimed(1000))}else trTimed(T.left,T.total);trBar()}
+function trMute(){const T=TOUR;T.muted=!T.muted;try{localStorage.setItem(TOUR_CFG.MUTE,T.muted?"1":"")}catch(e){}
+  if(T.muted&&T.phase==="audio"){const a=T.audio,left=a.duration&&isFinite(a.duration)?(a.duration-a.currentTime)*1000:trDur(T.s)*1000;a.pause();if(T.paused){T.phase="timed";T.left=left;T.total=left}else trTimed(left)}
+  trBar()}
+/* is the reader still looking at what this stop shows? */
+function trSame(s){return state.root===ixOf(TOUR.start)&&state.view===trView(s)}
+function trView(s){return s.weergave&&s.weergave!=="geen"?s.weergave:state.view}
+function trApply(s){const i=s.persoon!=null?ixOf(s.persoon):-1,r=ixOf(TOUR.start);
+  if(r>=0&&state.root!==r){state.root=r;state.vh=null}
+  if(SW)swClose();{const dl=$("slsheet");if(dl&&dl.open)dl.close()}
+  if(s.kleur)state.color=s.kleur;if(s.generaties)state.gens=Math.max(3,Math.min(genMax(),s.generaties));
+  const v=s.weergave||"geen",was=state.line;state.line=false;if(was)lineRestore();
+  if(v==="verhaal"&&i>=0){vhOpen(i,true);return}
+  if(v==="nazaten"){dsOpen(i>=0?i:dsAuto(state.root));return trMark(i)}
+  if(v==="familie"){state.view="familie";
+    if(i>=0&&s.lijn){const rt=vhRoute(i);if(rt&&rt.path[0]===state.root&&rt.path.length>1){state.vh={root:state.root,path:rt.path};state.line=true;lineFit(true)}}
+    else if(i>=0&&famOpenFor(i))famState().focus=i;
+    render();scrollTo(0,0);return trMark(i)}
+  if(v==="kaart"){const S=ktState();S.gen=!!s.per_generatie;S.view=null;if(s.jaar!=null){if(S.gen)S.g=s.jaar;else S.y=s.jaar}S.until=s.tot!=null?s.tot:null;if(S.until!=null)S.speed=KT.SPEED[s.snelheid]?s.snelheid:TOUR_CFG.MAP_SPEED;state.view="kaart";render();scrollTo(0,0);
+    {const m=document.querySelector("#stage .kt-map");if(m){const sm=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";scrollBy({top:m.getBoundingClientRect().top-8,behavior:sm})}}
+    if(S.until!=null){const pb=document.querySelector("#stage .kt-play");if(pb&&!S.play)pb.click()}return trMark(i)}
+  if(v!=="geen"&&VIEWS.includes(v)){state.view=v;render();scrollTo(0,0)}
+  else document.querySelectorAll(".tr-hl").forEach(e=>e.classList.remove("tr-hl"));
+  trMark(i)}
+function trMark(i){document.querySelectorAll(".tr-hl").forEach(e=>e.classList.remove("tr-hl"));document.querySelectorAll(".tr-shim").forEach(e=>e.remove());if(i<0)return;const id=idOf(i);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!TOUR||!TOUR.on)return;const els=[...document.querySelectorAll(`#stage [data-pid="${CSS.escape(id)}"]`)];
+    els.forEach(e=>{e.classList.add("tr-hl");if(e instanceof SVGElement&&e.tagName!=="g"&&e.parentNode){e.parentNode.appendChild(e);
+      /* white marching dashes on top: the ink rim alone vanishes on a dark slice */
+      const o=e.cloneNode(false);["data-pid","id","class","stroke","stroke-width","stroke-dasharray","fill-opacity","style"].forEach(k=>o.removeAttribute(k));o.setAttribute("class","tr-shim");o.setAttribute("fill","none");e.after(o)}});
+    const e=els[0];if(e)trReveal(e)}))}
+/* in sight above the bar: first inside the view's own scroll area, then the page so the person stands in the middle of the free space */
+function trReveal(e){if(!liveInView(e))liveReveal(e);
+  const pg=()=>{if(!TOUR||!TOUR.on||!e.isConnected)return;const b=$("tourBar"),bt=b&&!b.hidden?b.getBoundingClientRect().top:innerHeight,r=e.getBoundingClientRect();
+    if(r.bottom>bt-12||r.top<0){const sm=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";scrollBy({top:(r.top+r.bottom)/2-bt/2,behavior:sm})}};
+  setTimeout(pg,TOUR_CFG.SCROLL_MS)}
+function trProg(full){const T=TOUR,b=$("tourBar");if(!T||!b)return;const n=b.querySelector(".tr-segs .now");if(!n)return;let f=0;
+  if(full===1||T.phase==="gap")f=1;else if(T.phase==="audio"){const a=T.audio;f=a.duration&&isFinite(a.duration)?a.currentTime/a.duration:0}
+  else if(T.phase==="timed"){const left=T.paused?T.left:T.tEnd-performance.now();f=Math.max(0,Math.min(1,1-left/Math.max(1,T.total)))}
+  n.style.setProperty("--p",(f*100).toFixed(1)+"%")}
+function trBar(fresh){const T=TOUR,b=$("tourBar");if(!T||!b||b.dataset.m!=="tour")return;const st=trStops(T.t),n=st.length;
+  b.classList.toggle("paused",!!T.paused);
+  b.querySelector(".tr-segs").innerHTML=st.map((s,k)=>`<button type="button" class="${k<T.k?"done":k===T.k?"now":""}" data-k="${k}" aria-label="${_t("tr_stop",{k:k+1})}"><i><b></b></i></button>`).join("");
+  b.querySelectorAll(".tr-segs [data-k]").forEach(x=>x.onclick=()=>trGo(+x.dataset.k));
+  const cap=b.querySelector(".tr-cap"),txt=T.ended?_t("tr_end"):trText(T.s).txt;
+  if(cap.textContent!==txt){cap.textContent=txt;if(fresh){cap.classList.remove("fade");void cap.offsetWidth;cap.classList.add("fade")}cap.scrollTop=0}
+  b.querySelector(".tr-n").textContent=T.ended?"":_t("tr_of",{k:T.k+1,n});
+  const pp=b.querySelector('[data-a="pp"]');pp.innerHTML=T.ended?TR_ICON.play+_t("tr_again"):T.paused?TR_ICON.play:TR_ICON.pause;pp.classList.toggle("txt",!!T.ended);
+  pp.title=T.ended?_t("tr_again"):T.paused?_t("tr_play"):_t("tr_pause");
+  const sd=b.querySelector('[data-a="snd"]');sd.innerHTML=T.muted?TR_ICON.mute:TR_ICON.snd;sd.title=T.muted?_t("tr_unmute"):_t("tr_mute");
+  b.querySelector('[data-a="prev"]').disabled=T.k<=0;trProg();trPad()}
+function trRelang(){const b=$("tourBar");if(!b||b.hidden)return;if(b.dataset.m==="offer"){b.dataset.m="";trOffer()}else trBar()}
+/* the reader takes over: a tap, a wheel or a key anywhere but the bar pauses the tour */
+function trWire(){const take=e=>{if(!TOUR||!TOUR.on||TOUR.paused||TOUR.ended)return;const b=$("tourBar");if(b&&b.contains(e.target))return;if(e.isTrusted)trPause()};
+  addEventListener("pointerdown",take,true);addEventListener("wheel",take,{capture:true,passive:true});
+  addEventListener("keydown",e=>{if(!TOUR||!TOUR.on)return;const b=$("tourBar");if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.key===" "&&!(b&&b.contains(e.target))){e.preventDefault();TOUR.ended?trGo(0):TOUR.paused?trResume():trPause()}
+    else if(e.key==="Escape"&&!document.querySelector("dialog[open]"))trClose();
+    else if(/^(ArrowUp|ArrowDown|PageUp|PageDown|ArrowLeft|ArrowRight)$/.test(e.key))trPause()},true);
+  addEventListener("resize",trPad);
+  $("tourBtn").onclick=()=>TOUR&&TOUR.on?trClose():trStart(0)}
 const VIEWS=["familie","nazaten","verhaal","waaier","kosmos","netwerk","kaart","lijst"];
 /* views that were removed (Line, Timeline): old links, history and saved choices open Family */
 const VIEW_GONE={stamlijn:"familie",tijdlijn:"familie"};
@@ -4177,6 +4363,7 @@ function render(){
   }
   $("setbar").hidden=$("legend").style.display==="none"&&$("genWrap").style.display==="none";
   lineBar();liveDecor();
+  {const tb=$("tourBtn"),has=!!trFor(state.root);tb.hidden=!has;tb.setAttribute("aria-pressed",TOUR&&TOUR.on?"true":"false");if(TOUR&&TOUR.on&&!has)trClose();trOffer()}
   navPush();
 }
 /* startpersoon kiezen: de startpersonen uit de data, de huidige, of iemand zoeken */
@@ -4197,7 +4384,7 @@ function setLang(l,save){if(l!=="en"&&l!=="nl")return;if(save){try{localStorage.
   if(l===LANG){langMark();return}
   LANG=l;document.documentElement.lang=l;langTitle();applyTexts();
   const g=document.getElementById("gens");if(g)g.setAttribute("aria-label",_t("gens"));
-  langMark();if(P&&P.length)render();swRelang()}
+  langMark();if(P&&P.length)render();swRelang();trRelang()}
 function langInit(){let l=null;try{l=new URLSearchParams(location.search).get("lang")}catch(e){}
   if(l!=="en"&&l!=="nl"){try{l=localStorage.getItem("stamboomLang")}catch(e){l=null}}
   if((l==="en"||l==="nl")&&l!==LANG){LANG=l;document.documentElement.lang=l;langTitle()}
@@ -4216,6 +4403,7 @@ fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.
   try{state.ksSibs=localStorage.getItem("ftrCosmosSibs")==="1"}catch(_){}
   document.querySelectorAll("#tabs button,#storyBtn,#listBtn,#mapBtn").forEach(b=>b.onclick=()=>{state.view=b.dataset.v==="familie"&&state.famLast==="nazaten"?"nazaten":b.dataset.v; /* the Family tab keeps its ↑/↓ choice */lineFit(b.dataset.v==="familie");render()});
   $("swBtn").onclick=()=>swOpen(state.root);
+  trWire();
   /* Family is one tab: ↑ Ancestors (view familie) or ↓ Descendants (view nazaten) */
   $("treeBtn").onclick=()=>{state.view=state.lastTree||"familie";lineFit(state.view==="familie");render()};
   addEventListener("popstate",navPop);

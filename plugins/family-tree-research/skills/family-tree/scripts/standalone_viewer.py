@@ -8,7 +8,7 @@ Handy for emailing the family tree as a file, or when artifact publishing isn't 
 
 With --media DIR, files with a path like "media/x.jpg" are read from DIR and baked into the file
 (data: URL), so they also show in the standalone file: photos and documents of people, images with
-own stories (verhaal_beelden) and zeitgeist images (tijdgeest). Mind the file size.
+own stories (verhaal_beelden), zeitgeist images (tijdgeest) and the tour's voice files. Mind the file size.
 """
 import argparse, base64, json, mimetypes, os, re, sys
 
@@ -37,7 +37,7 @@ def main():
                 if pad not in cache:
                     if not os.path.isfile(pad):
                         n_mis += 1; continue
-                    mime = mimetypes.guess_type(pad)[0] or "application/octet-stream"
+                    mime = {".m4a": "audio/mp4", ".mp3": "audio/mpeg"}.get(os.path.splitext(pad)[1].lower()) or mimetypes.guess_type(pad)[0] or "application/octet-stream"
                     cache[pad] = f"data:{mime};base64," + base64.b64encode(open(pad, "rb").read()).decode()
                 if isinstance(m, dict): m["bestand"] = cache[pad]
                 else: lst[k] = cache[pad]
@@ -47,6 +47,10 @@ def main():
             embed(p.get("verhaal_beelden"))
         for pl in (data.get("tijdgeest") or {}).get("plaatsen", []):
             embed(pl.get("beelden"))
+        for st in ((data.get("rondleiding") or {}).get("stops") or {}).values():  # the tour's voice files (media/tour/…)
+            g = st.get("geluid") or {}
+            for l in list(g):
+                one = [g[l]]; embed(one); g[l] = one[0]
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace(ZOEK, "Promise.resolve(window.__STAMBOOM__)", 1)
     # the data goes after <meta charset>: a browser only looks for the charset in the first 1024 bytes
