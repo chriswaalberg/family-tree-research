@@ -402,7 +402,7 @@ main{padding-top:6px}
   .legwrap{padding:10px 10px 2px}#legend span{font-size:11px;padding:2px 8px 2px 6px}
   .gsl{width:140px}.ctllab{display:none}.topband .sbtn{min-width:0}
   #colorWrap{flex:1 1 150px;min-width:0}#colorWrap .select{width:100%}
-  #legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}#legend::-webkit-scrollbar{display:none}#legend>span{flex:none}
+  #legend{gap:4px 6px}
   .topband .tabs>[role=tablist]>[role=tab]{padding:7px 8px}
 }
 /* ================= Verhaal ================= */
@@ -952,7 +952,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.109",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.110",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2009,6 +2009,30 @@ function setRootHard(i){startSave(i);if(i===state.root)return;state.hist.push(st
 function startKey(){const s=P[META.starts[0].persoon];return "stamboomStart:"+(s&&s.id!=null?s.id:"")+"|"+(s?s.n||"":"")}
 function startSave(i){if(!P[i]||P[i].id==null)return;try{localStorage.setItem(startKey(),String(P[i].id))}catch(e){}}
 function startLoad(){let v=null;try{v=localStorage.getItem(startKey())}catch(e){}return v?P.findIndex(p=>p.id!=null&&String(p.id)===v):-1}
+/* ===== PAN & ZOOM, shared by Family (↑ Ancestors) and Descendants: the zoom buttons `.famctl` (+, −, the view's own buttons, full screen)
+   and the gestures on the scroll area `.famsc` (wheel zoom around the pointer, mouse drag, a click after a drag swallowed, two-finger pinch).
+   The view keeps its own zoom (get/set) and says what happens after a zoom (after). */
+function treeCtl(wrap,own,onBtn,zoomTo,getZ){const ctl=document.createElement("div");ctl.className="famctl";
+  ctl.innerHTML=`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="in" aria-label="${_t("zoomIn")}">+</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="out" aria-label="${_t("zoomOut")}">−</button>${own}`;
+  wrap.appendChild(ctl);ctl.insertAdjacentHTML("beforeend",treeFsBtn());
+  ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="fs")return treeFs();if(a==="in")zoomTo()(getZ()*1.2);else if(a==="out")zoomTo()(getZ()/1.2);else onBtn(a)};
+  return ctl}
+function treePanZoom(o){const {sc,sizer,inn,PW,PH,PADX,PADY}=o;
+  const zoomTo=(nz,ax,ay)=>{nz=Math.max(o.min,Math.min(o.max,nz));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2}const z0=o.get(),cxp=(sc.scrollLeft+ax-PADX)/z0,cyp=(sc.scrollTop+ay-PADY)/z0;o.set(nz);
+    sizer.style.width=PW*nz+2*PADX+"px";sizer.style.height=PH*nz+2*PADY+"px";inn.style.transform=`scale(${nz})`;sc.scrollLeft=PADX+cxp*nz-ax;sc.scrollTop=PADY+cyp*nz-ay;o.after()};
+  sc.addEventListener("wheel",e=>{e.preventDefault();const b=sc.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
+    zoomTo(o.get()*Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
+  /* mouse drag to pan */
+  let dr=null,sup=false;sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||e.target.closest(".fbt"))return;e.preventDefault();dr={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop,id:e.pointerId,moved:false}});
+  sc.addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.moved){if(Math.hypot(dx,dy)<5)return;dr.moved=true;try{sc.setPointerCapture(dr.id)}catch(_){}sc.classList.add("drag")}sc.scrollLeft=dr.l-dx;sc.scrollTop=dr.t-dy});
+  const enddr=()=>{if(dr){if(dr.moved){sup=true;setTimeout(()=>sup=false,0)}dr=null;sc.classList.remove("drag")}};sc.addEventListener("pointerup",enddr);sc.addEventListener("pointercancel",enddr);
+  sc.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
+  /* two fingers: pinch to zoom around their middle */
+  const tps=new Map();let pinch=null;
+  sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;tps.set(e.pointerId,[e.clientX,e.clientY]);if(tps.size===2){const [a,b2]=[...tps.values()];pinch={d:Math.hypot(a[0]-b2[0],a[1]-b2[1]),z:o.get()}}});
+  sc.addEventListener("pointermove",e=>{if(!tps.has(e.pointerId))return;tps.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&tps.size===2){const [a,b2]=[...tps.values()];const q=sc.getBoundingClientRect();zoomTo(pinch.z*Math.hypot(a[0]-b2[0],a[1]-b2[1])/pinch.d,(a[0]+b2[0])/2-q.left,(a[1]+b2[1])/2-q.top)}});
+  const endt=e=>{tps.delete(e.pointerId);if(tps.size<2)pinch=null};sc.addEventListener("pointerup",endt);sc.addEventListener("pointercancel",endt);
+  return zoomTo}
 /* ===== FULL SCREEN (Family and Descendants): the button at the bottom of `.famctl`. The target is #stage, which survives render(),
    so opening a branch keeps full screen. The browser's own full screen where it exists; else (iPhone) #stage covers the window
    (class `fsx` in both cases, so the CSS is one). Esc, the button or leaving the view ends it. */
@@ -2168,9 +2192,7 @@ function drawFamilie(){
     else continue;
     inn.appendChild(e)}
   /* ---------- controls: zoom, home, minimap ---------- */
-  const ctl=document.createElement("div");ctl.className="famctl";
-  ctl.innerHTML=`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="in" aria-label="${_t("zoomIn")}">+</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="out" aria-label="${_t("zoomOut")}">−</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="home" aria-label="${_t("home")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></button>`;
-  wrap.appendChild(ctl);
+  const ctl=treeCtl(wrap,`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="home" aria-label="${_t("home")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></button>`,()=>center(rootCard,true),()=>zoomTo,()=>F.z);
   const mapw=innerWidth<700?120:170,maph=Math.round(mapw*.68);
   const mp=document.createElement("div");mp.className="fammap";const cv=document.createElement("canvas");
   const dpr=devicePixelRatio||1;cv.width=mapw*dpr;cv.height=maph*dpr;cv.style.width=mapw+"px";cv.style.height=maph+"px";mp.appendChild(cv);wrap.appendChild(mp);
@@ -2183,16 +2205,7 @@ function drawFamilie(){
   let mdrag=false;cv.onpointerdown=e=>{mdrag=true;cv.setPointerCapture(e.pointerId);mapGo(e)};cv.onpointermove=e=>{if(mdrag)mapGo(e)};cv.onpointerup=()=>mdrag=false;
   sc.addEventListener("scroll",()=>requestAnimationFrame(drawMap),{passive:true});
   const center=(c,smooth)=>{if(!c)return;const R=rect(c),tx=PADX+(R.x+R.w/2)*F.z-sc.clientWidth*(HZ?(sc.clientWidth<700?.26:.4):.5),ty=PADY+(R.y+R.h/2)*F.z-sc.clientHeight*(HZ?.5:.55);sc.scrollTo({left:tx,top:ty,behavior:smooth?"smooth":"auto"})};
-  const zoomTo=(nz,ax,ay)=>{nz=Math.max(.3,Math.min(1.8,nz));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2}const cxp=(sc.scrollLeft+ax-PADX)/F.z,cyp=(sc.scrollTop+ay-PADY)/F.z;F.z=nz;
-    sizer.style.width=PW*nz+2*PADX+"px";sizer.style.height=PH*nz+2*PADY+"px";inn.style.transform=`scale(${nz})`;sc.scrollLeft=PADX+cxp*nz-ax;sc.scrollTop=PADY+cyp*nz-ay;drawMap()};
-  ctl.insertAdjacentHTML("beforeend",treeFsBtn());ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="fs")return treeFs();if(a==="in")zoomTo(F.z*1.2);else if(a==="out")zoomTo(F.z/1.2);else center(rootCard,true)};
-  sc.addEventListener("wheel",e=>{e.preventDefault();const b=sc.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
-    zoomTo(F.z*Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
-  /* mouse drag to pan */
-  let dr=null,sup=false;sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||e.target.closest(".fbt"))return;e.preventDefault();dr={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop,id:e.pointerId,moved:false}});
-  sc.addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.moved){if(Math.hypot(dx,dy)<5)return;dr.moved=true;try{sc.setPointerCapture(dr.id)}catch(_){}sc.classList.add("drag")}sc.scrollLeft=dr.l-dx;sc.scrollTop=dr.t-dy});
-  const enddr=()=>{if(dr){if(dr.moved){sup=true;setTimeout(()=>sup=false,0)}dr=null;sc.classList.remove("drag")}};sc.addEventListener("pointerup",enddr);sc.addEventListener("pointercancel",enddr);
-  sc.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
+  const zoomTo=treePanZoom({sc,sizer,inn,PW,PH,PADX,PADY,min:.3,max:1.8,get:()=>F.z,set:v=>{F.z=v},after:drawMap});
   requestAnimationFrame(()=>{const f=cards.find(c=>c.i===F.focus&&c.kind!=="sib")||cards.find(c=>c.i===F.focus)||rootCard;
     const A=F.anchor;F.anchor=null;
     if(F.lineFit&&LN){F.lineFit=false;const lc=cards.filter(onL);if(lc.length){
@@ -3462,27 +3475,12 @@ function drawNazaten(){
       b.onclick=ev=>{ev.stopPropagation();const q=b.getBoundingClientRect(),o=sc.getBoundingClientRect();S.anchor={id:idOf(n.i),x:q.left-o.left,y:q.top-o.top};S.tog.set(idOf(n.i),!!n.hidden);render()};
       inn.appendChild(b)}}
   /* ---------- controls: zoom, founder, start person ---------- */
-  const ctl=document.createElement("div");ctl.className="famctl";
   const rn=nodes.find(n=>n.i===r);
-  ctl.innerHTML=`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="in" aria-label="${_t("zoomIn")}">+</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="out" aria-label="${_t("zoomOut")}">−</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="home" aria-label="${_t("ds_home")}" title="${_t("ds_home")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6"/><path d="M5 21v-6h14v6"/><path d="M12 9v6"/><circle cx="12" cy="4" r="1.5"/></svg></button>${rn&&rn!==root?`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="me" aria-label="${slEsc(_t("ds_root",{name:firstName(P[r])}))}" title="${slEsc(_t("ds_root",{name:firstName(P[r])}))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></button>`:""}`;
-  wrap.appendChild(ctl);
+  const ctl=treeCtl(wrap,`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="home" aria-label="${_t("ds_home")}" title="${_t("ds_home")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6"/><path d="M5 21v-6h14v6"/><path d="M12 9v6"/><circle cx="12" cy="4" r="1.5"/></svg></button>${rn&&rn!==root?`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="me" aria-label="${slEsc(_t("ds_root",{name:firstName(P[r])}))}" title="${slEsc(_t("ds_root",{name:firstName(P[r])}))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></button>`:""}`,a=>a==="me"?center(rn,true):center(root,true,true),()=>zoomTo,()=>Z);
   const save=()=>{S.pos={z:Z,l:sc.scrollLeft,t:sc.scrollTop}};
-  const zoomTo=(nz,ax,ay)=>{nz=Math.max(DS.ZMIN,Math.min(DS.ZMAX,nz));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2}
-    const cxp=(sc.scrollLeft+ax-PADX)/Z,cyp=(sc.scrollTop+ay-PADY)/Z;Z=nz;
-    sizer.style.width=PW*Z+2*PADX+"px";sizer.style.height=PH*Z+2*PADY+"px";inn.style.transform=`scale(${Z})`;sc.scrollLeft=PADX+cxp*Z-ax;sc.scrollTop=PADY+cyp*Z-ay;save()};
+  const zoomTo=treePanZoom({sc,sizer,inn,PW,PH,PADX,PADY,min:DS.ZMIN,max:DS.ZMAX,get:()=>Z,set:v=>{Z=v},after:save});
   const center=(n,smooth,top)=>{const R=rect(n),cx=R.x+R.w/2,cy=R.y+R.h/2;
     sc.scrollTo({left:PADX+cx*Z-sc.clientWidth*(top&&HZ?.18:.5),top:PADY+cy*Z-sc.clientHeight*(top&&!HZ?.18:.5),behavior:smooth?"smooth":"auto"})};
-  ctl.insertAdjacentHTML("beforeend",treeFsBtn());ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="fs")return treeFs();if(a==="in")zoomTo(Z*1.2);else if(a==="out")zoomTo(Z/1.2);else if(a==="me")center(rn,true);else center(root,true,true)};
-  sc.addEventListener("wheel",e=>{e.preventDefault();const b=sc.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
-    zoomTo(Z*Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
-  let dr=null,sup=false;sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||e.target.closest(".fbt"))return;e.preventDefault();dr={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop,id:e.pointerId,moved:false}});
-  sc.addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.moved){if(Math.hypot(dx,dy)<5)return;dr.moved=true;try{sc.setPointerCapture(dr.id)}catch(_){}sc.classList.add("drag")}sc.scrollLeft=dr.l-dx;sc.scrollTop=dr.t-dy});
-  const enddr=()=>{if(dr){if(dr.moved){sup=true;setTimeout(()=>sup=false,0)}dr=null;sc.classList.remove("drag")}};sc.addEventListener("pointerup",enddr);sc.addEventListener("pointercancel",enddr);
-  sc.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
-  const tps=new Map();let pinch=null;
-  sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;tps.set(e.pointerId,[e.clientX,e.clientY]);if(tps.size===2){const [a,b2]=[...tps.values()];pinch={d:Math.hypot(a[0]-b2[0],a[1]-b2[1]),z:Z}}});
-  sc.addEventListener("pointermove",e=>{if(!tps.has(e.pointerId))return;tps.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&tps.size===2){const [a,b2]=[...tps.values()];const q=sc.getBoundingClientRect();zoomTo(pinch.z*Math.hypot(a[0]-b2[0],a[1]-b2[1])/pinch.d,(a[0]+b2[0])/2-q.left,(a[1]+b2[1])/2-q.top)}});
-  const endt=e=>{tps.delete(e.pointerId);if(tps.size<2)pinch=null};sc.addEventListener("pointerup",endt);sc.addEventListener("pointercancel",endt);
   sc.addEventListener("scroll",save,{passive:true});
   /* first view: the founder at the top; after a branch opens or closes its button stays where it was; otherwise the place from before */
   let placed=false;const place0=()=>{if(placed||!sc.isConnected)return;placed=true;const A=S.anchor;S.anchor=null;
@@ -3597,16 +3595,21 @@ function drawKaart(){const S=ktState(),r=state.root,w=document.createElement("di
   function drawDots(){if(!prj)return;const here=new Map();let n=0,gy=[];
     for(const q of ppl){let y;if(S.gen){if(q.g!==S.g)continue;y=Math.max(q.sp[0],Math.min(q.sp[1],(P[q.i].by||q.sp[0])+KT.AGE));gy.push(y)}else y=S.y;
       const wh=at(q,y);if(!wh)continue;if(q.g)n++;const key=wh.c.n;(here.get(key)||here.set(key,{c:wh.c,qs:[]}).get(key)).qs.push(q)}
-    let dots="",labs=[];
+    let dots="",labs=[];const dp=[]; /* every dot, so the names can keep off them */
     for(const {c,qs} of here.values()){const [x,y]=prj(c.lon,c.lat);if(x<-40||y<-40||x>W+40||y>H+40)continue;
       qs.sort((a,b)=>a.g-b.g||a.i-b.i);labs.push({x,y,n:qs.length,name:mapName(c.n)});
-      qs.forEach((q,k)=>{const a=k*2.39996,rr=k?KT.JIT*Math.sqrt(k):0,dx=x+Math.cos(a)*rr,dy=y+Math.sin(a)*rr,p=P[q.i],vague=c.prec!=="plaats";
+      qs.forEach((q,k)=>{const a=k*2.39996,rr=k?KT.JIT*Math.sqrt(k):0,dx=x+Math.cos(a)*rr,dy=y+Math.sin(a)*rr,p=P[q.i],vague=c.prec!=="plaats";dp.push([dx,dy]);
         dots+=`<circle class="kt-d${vague?" vg":""}" data-i="${q.i}" data-pid="${slEsc(String(p.id))}" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${KT.R}" fill="${vague?MAP.pap:q.col}" stroke="${vague?q.col:"#fffaf1"}"><title>${slEsc(p.n)} (${slEsc(yrs(p))}) · ${slEsc(mapName(c.n))}</title></circle>`})}
     gDots.innerHTML=dots;
-    /* names of the busiest places, right of the cluster; skipped when they would touch one already placed */
-    const taken=[];let ls="";for(const L of labs.sort((a,b)=>b.n-a.n).slice(0,KT.LABELS)){const r0=KT.JIT*Math.sqrt(L.n)+KT.R,lx=L.x+r0+4,ly=L.y+4,wd=L.name.length*6.6;
-      if(lx+wd>W-60||taken.some(t=>lx<t[2]&&lx+wd>t[0]&&Math.abs(ly-t[1])<16))continue;taken.push([lx,ly,lx+wd]);
-      ls+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="kt-pl">${slEsc(L.name)}</text>`}
+    /* names of the busiest places: right of the cluster, else left, below, above; never over dots of another place or another name,
+       never under the year in the top left or the zoom buttons */
+    const taken=[[0,0,230,110],[W-58,0,W,220]],hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];let ls="";
+    for(const L of labs.sort((a,b)=>b.n-a.n).slice(0,KT.LABELS)){const r0=KT.JIT*Math.sqrt(Math.max(0,L.n-1))+KT.R+3,wd=L.name.length*6.6,h=13;
+      const mine=([x,y])=>Math.hypot(x-L.x,y-L.y)<=r0;
+      const cand=[[L.x+r0+2,L.y-h/2],[L.x-r0-2-wd,L.y-h/2],[L.x-wd/2,L.y+r0+2],[L.x-wd/2,L.y-r0-2-h]];
+      for(const [lx,ty] of cand){const b=[lx-2,ty-1,lx+wd+2,ty+h+1];
+        if(b[0]<4||b[2]>W-4||b[1]<4||b[3]>H-4||taken.some(t=>hit(b,t))||dp.some(d=>!mine(d)&&d[0]+KT.R>b[0]&&d[0]-KT.R<b[2]&&d[1]+KT.R>b[1]&&d[1]-KT.R<b[3]))continue;
+        taken.push(b);ls+=`<text x="${lx.toFixed(1)}" y="${(ty+h-3).toFixed(1)}" class="kt-pl">${slEsc(L.name)}</text>`;break}}
     gLab.innerHTML=ls;liveDecor();
     if(S.gen){const m=gy.length?gy.sort((a,b)=>a-b)[gy.length>>1]:null;yrB.textContent=genName(S.g);yrS.textContent=[m?_t("kt_around",{y:m}):"",n===1?_t("kt_n1"):n?_t("kt_n",{n}):_t("kt_n0")].filter(Boolean).join(" · ");yrB.classList.add("g")}
     else{yrB.textContent=S.y;yrS.textContent=n===1?_t("kt_n1"):n?_t("kt_n",{n}):_t("kt_n0");yrB.classList.remove("g")}}
