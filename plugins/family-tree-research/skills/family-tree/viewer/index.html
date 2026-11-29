@@ -270,7 +270,7 @@ svg text{font-family:Inter,sans-serif}
 .ds-why{display:block;font-weight:400;color:var(--muted-foreground);font-size:12px;margin-top:1px}
 .ds .fam.dsfam{margin:0;height:calc(100vh - 300px)}
 .fc.dsc .sp{font-size:10.5px;color:#8a7c6c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.fc.dsc.young{background:#f4efe8;border-top-width:1px;opacity:.78}.fc.dsc.young .g{font-size:11.5px}
+.fc.dsc.young{background:#f3eee7;border-top-width:1px}.fc.dsc.young>*{opacity:.78}.fc.dsc.young .g{font-size:11.5px}
 .fc.dsc.on{--st:#2a2622;border-color:#8d8174}
 /* named mode: on the line to the start person but not carrying the name */
 .fc.dsc.lnonly{background:#f6f0e6;border-style:dashed;border-top-style:solid}.fc.dsc.lnonly .g{color:#5c4c3e}
@@ -562,6 +562,31 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 #stage.fsx>.ds>.fam{flex:1;height:auto;min-height:0;margin:0 -12px;border-radius:0}
 #stage.fsx .famctl{top:calc(10px + env(safe-area-inset-top,0px))}
 body.fsx-on{overflow:hidden}
+/* ===== NETWERK (Network): one canvas (WebGL) with labels on top (.nw-ov); bar top left, zoom buttons top right, hint and legend stacked at the bottom */
+.nwk{position:relative;height:calc(100vh - 250px);min-height:460px;margin:-12px;border-radius:16px;overflow:hidden;background:#f3eee6}
+.nw-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.nw-bar{position:absolute;left:10px;top:10px;right:58px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;z-index:3;pointer-events:none}
+.nw-bar>*{pointer-events:auto}
+.nw-st{flex-basis:100%;font-size:12.5px;color:#7a7068;pointer-events:none!important;text-shadow:0 0 3px #f3eee6,0 0 2px #f3eee6}
+.nw-seg{height:32px}.nw-seg button{font-size:12.5px;padding:0 10px}
+.nw-far{display:inline-flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;font-size:12.5px;color:#7a7068;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.nw-far[hidden]{display:none}.nw-far input{width:110px;accent-color:var(--walnut2)}.nw-far b{font-weight:600;color:var(--ink)}
+.nw-ov{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.nw-lab,.nw-yr,.nw-tip{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.nw-lab{font-size:12px;color:var(--ink);text-shadow:0 0 3px #f3eee6,0 0 2px #f3eee6,0 0 1px #f3eee6}
+.nw-yr{font-size:11px;color:#b3a99c}
+.nw-tip{font-size:13px;padding:5px 9px;border-radius:8px;background:rgba(255,253,249,.97);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.08);color:var(--ink)}
+.nw-tip small{color:#7a7068;margin-left:3px}
+.nw-sel{pointer-events:auto;display:flex;align-items:center;gap:8px;z-index:1}.nw-sel[hidden]{display:none}
+.nw-card{font:600 12px Inter,system-ui,sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer}
+.nw-foot{position:absolute;left:10px;bottom:10px;right:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:3;pointer-events:none}
+.nw-hint{font-size:12px;color:#7a7068;background:rgba(255,253,249,.92);border:1px solid var(--line);border-radius:8px;padding:4px 9px;transition:opacity .4s}
+.nw-hint.off{opacity:0}
+.nw-leg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:#7a7068;text-shadow:0 0 3px #f3eee6}.nw-leg[hidden]{display:none}
+.nw-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}.nw-leg small{opacity:.8}
+.nw-busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#7a7068;font-size:13px;pointer-events:none;z-index:2}
+@media(max-width:700px){.nwk{height:calc(100svh - 205px);margin:-8px;border-radius:12px}.nw-far input{width:80px}.nw-seg button{font-size:12px;padding:0 7px}.nw-bar{gap:5px 6px}}
+#stage.fsx>.nwk{flex:1;height:auto;min-height:0;margin:0;border-radius:0}
 /* ===== KAART (Map: where they lived) */
 .kt{max-width:1180px;margin:0 auto}
 .kt-h{padding:6px 4px 14px}.kt-h h2{font:700 clamp(26px,4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0 0 6px;color:var(--ink)}.kt-h p{margin:0;color:#7a6a58;font-size:15px;max-width:760px}
@@ -870,6 +895,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
       <button type="button" role="tab" data-v="familie" data-t="v_familie"></button>
       <button type="button" role="tab" data-v="waaier" data-t="v_waaier"></button>
       <button type="button" role="tab" data-v="kosmos" data-t="v_kosmos"></button>
+      <button type="button" role="tab" data-v="netwerk" data-t="v_netwerk"></button>
     </nav></div>
     <div id="vhPickWrap" hidden></div>
     <div id="starts" role="group" hidden></div>
@@ -952,7 +978,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.114",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.115",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -3360,12 +3386,17 @@ function relHtml(i){const v=relOf(i),r=state.root;if(i===r||!P[r])return "";cons
    state.ds = {sv: GEDCOM id of the founder or null (= dsAuto: the oldest ancestor carrying the start person's surname), all: also through
    daughters (off by default = only who carries the founder's name: sons' children, a daughter herself but not her children, unless a child
    carries the name; spelling variants by dsKey), tog: Map id → open/closed set by the reader, allOpen, pos: scroll + zoom kept across renders}.
-   Open by default: DS.OPEN generations under the founder plus the whole line to the start person. Layout: a tidy tree (Reingold–Tilford idea:
+   Open by default: DS.OPEN generations under the founder plus the whole line to the start person. Every person is drawn once, also when
+   cousins married (pedigree collapse): a child stands under its deepest shown parent and every other shown parent gets its own line to it
+   (lanes DS.LANE above the child's row, landing DS.XOFF beside the main stem); the line to the start person follows every way down.
+   Layout: a tidy tree over those main parents (Reingold–Tilford idea:
    each subtree keeps a left and right contour per row, the next one moves as close as those allow; a parent stands centred over its children).
    Children are grouped per marriage (a label "⚭ Name" over a group when there is more than one). Died under DS.YOUNG = smaller and grey. */
 const DS={OPEN:3,YOUNG:16,CW:118,CH:70,CWY:92,CHY:50,GAP:12,GGAP:26,ROWGAP:58,ZMIN:.25,ZMAX:1.8,
   /* horizontal: gap between generation columns, gap between cards in a column */
-  HGAP:56,HGAPU:10};
+  HGAP:56,HGAPU:10,
+  /* a child with both parents in the tree: the other parent's line lands XOFF beside the main stem, on a lane LANE × the row gap above the child */
+  XOFF:12,LANE:[.66,.78,.9]};
 Object.assign(I18N.nl,{v_nazaten:"Nazaten",ds_of:"Nazaten van",ds_name:"Met de naam {name}",ds_all:"Alle nazaten",ds_open:"Alles open",ds_close:"Inklappen",
  ds_n:"{n} mensen · {g} generaties",ds_nl:"{a} met de naam {name} · {b} op de lijn naar {who} · {g} generaties",ds_lab:"lijn",ds_n1:"{n} mensen · 1 generatie",ds_more:"{n} nazaten tonen",ds_more1:"1 nazaat tonen",ds_less:"Tak inklappen",ds_btn:"Nazaten van {name}",
  ds_pickT:"Nazaten van wie?",ds_pickS:"Kies een stamvader: de boom waaiert vanaf hem of haar naar beneden uit.",ds_auto:"oudste {sur} in de lijn van {name}",
@@ -3421,27 +3452,33 @@ function drawNazaten(){
   const all=S.all,{CW,CH,CWY,CHY,GAP,GGAP,ROWGAP}=DS,ROWH=CH+ROWGAP;
   /* vertical (founder on top) or horizontal (founder left): the tidy tree spreads along u; generations step along v */
   const HZ=treeDir("nazaten")==="h",sz=n=>HZ?n.h:n.w,dp=n=>HZ?n.w:n.h,VP=HZ?CW+DS.HGAP:ROWH,VBAR=HZ?CW+DS.HGAP/2:CH+ROWGAP/2;
-  /* how many descendants hang under i in this mode (for the "▼ n" button of a closed branch) */
-  const cnt=new Map();const count=(i,stack)=>{if(cnt.has(i))return cnt.get(i);let n=0;stack.add(i);
-    for(const c of kidsOf(i))if(!stack.has(c))n+=1+count(c,stack);stack.delete(i);cnt.set(i,n);return n};
   const kcache=new Map(),kidsOf=i=>{if(!kcache.has(i))kcache.set(i,dsKidsOf(i,K,all||i===sv&&svp.x==="F",anc));return kcache.get(i)};
   const isOpen=(i,d)=>{const id=idOf(i);if(S.tog.has(id))return S.tog.get(id);return S.allOpen||d<DS.OPEN||anc.has(i)&&kidsOf(i).some(c=>anc.has(c))};
-  /* ---------- tree ---------- */
-  let nNodes=0,maxD=0;
-  function build(i,d,stack){const p=P[i],y=dsYoung(p),n={i,d,w:y?CWY:CW,h:y?CHY:CH,young:y,kids:[],hidden:0,nk:0};
-    nNodes++;maxD=Math.max(maxD,d);
-    const ks=kidsOf(i).filter(c=>!stack.has(c));n.nk=ks.length;
-    if(ks.length&&d<80&&isOpen(i,d)){stack.add(i);
-      const sp=p.sp||[],grp=c=>{const o=P[c].f===i?P[c].m:P[c].f;const k=sp.indexOf(o);return k<0?(o>=0?sp.length+o:1e9):k};
-      ks.slice().sort((a,b)=>grp(a)-grp(b)||(P[a].by||9999)-(P[b].by||9999)).forEach(c=>{const k=build(c,d+1,stack);k.grp=grp(c);k.other=P[c].f===i?P[c].m:P[c].f;n.kids.push(k)});
-      stack.delete(i)}
-    else if(ks.length)n.hidden=count(i,new Set(stack));
-    return n}
-  const root=build(sv,0,new Set());
-  /* on the line = the founder down to the start person (only when the start person descends from the founder) */
-  const LNI=lineInfo(),onLine=new Set();
-  if(LNI&&LNI.last===sv)LNI.path.forEach(i=>onLine.add(i)); /* the Story trail itself */
-  else(function mark(n){let hit=n.i===r;for(const k of n.kids)if(mark(k))hit=true;if(hit&&anc.has(n.i))onLine.add(n.i);return hit&&anc.has(n.i)})(root);
+  /* ---------- graph: every person once ----------
+     Everyone under the founder in topological order (parents before children, kidsOf, open or not). In that order a child is shown when a
+     shown, open parent leads to it; it stands one row under the deepest such parent (`pri`: its place in the tidy tree), so it is below all
+     its parents. Ties: the parent on the Story trail, else the father. Every other shown parent gets an extra line to it (`xe`). */
+  const LNI=lineInfo(),trail=LNI&&LNI.last===sv?new Set(LNI.path):null;
+  const order=[],done=new Set(),onSt=new Set();
+  (function topo(i){if(done.has(i)||onSt.has(i))return;onSt.add(i);for(const c of kidsOf(i))topo(c);onSt.delete(i);done.add(i);order.push(i)})(sv);
+  order.reverse();
+  const dep=new Map([[sv,0]]),pri=new Map(),opn=new Map(),better=(i,c,o)=>{const t=q=>trail&&trail.has(q)&&trail.has(c)?1:0;return t(i)-t(o)||(i===P[c].f)-(o===P[c].f)};
+  for(const i of order){if(!dep.has(i))continue;const d=dep.get(i),o=d<80&&isOpen(i,d);opn.set(i,o);if(!o)continue;
+    for(const c of kidsOf(i)){const dc=dep.get(c);if(dc==null||d+1>dc||d+1===dc&&better(i,c,pri.get(c))>0){dep.set(c,d+1);pri.set(c,i)}}}
+  const NODE=new Map();let maxD=0;
+  for(const i of order){if(!dep.has(i))continue;const y=dsYoung(P[i]),d=dep.get(i);maxD=Math.max(maxD,d);
+    NODE.set(i,{i,d,w:y?CWY:CW,h:y?CHY:CH,young:y,kids:[],hidden:0,nk:kidsOf(i).length})}
+  const nNodes=NODE.size;
+  for(const [c,n] of NODE){const q=pri.get(c);if(q==null)continue;const o=P[c].f===q?P[c].m:P[c].f,sp=P[q].sp||[],k=sp.indexOf(o);
+    n.grp=k<0?(o>=0?sp.length+o:1e9):k;n.other=o;NODE.get(q).kids.push(n)}
+  /* a closed branch: "▼ n" = descendants not shown anywhere else; nothing hidden = no button */
+  const unseen=i=>{const s=new Set(),st=[i];while(st.length){const q=st.pop();for(const c of kidsOf(q))if(!s.has(c)){s.add(c);st.push(c)}}let n=0;for(const c of s)if(!NODE.has(c))n++;return n};
+  for(const n of NODE.values()){n.kids.sort((a,b)=>a.grp-b.grp||(P[a.i].by||9999)-(P[b.i].by||9999));if(n.nk&&!opn.get(n.i)){n.hidden=unseen(n.i);if(!n.hidden)n.nk=0}}
+  const xe=[];for(const [c,n] of NODE)for(const q of [P[c].f,P[c].m])if(q>=0&&q!==pri.get(c)&&NODE.has(q)&&c!==sv)xe.push([NODE.get(q),n]);
+  const root=NODE.get(sv);
+  /* on the line = every shown ancestor of the start person (all ways down from the founder), or the Story trail itself */
+  const onLine=new Set();
+  if(trail)trail.forEach(i=>onLine.add(i));else for(const i of NODE.keys())if(anc.has(i))onLine.add(i);
   /* ---------- layout: contours per row ---------- */
   (function lay(n){if(!n.kids.length){n.l=[-sz(n)/2];n.r=[sz(n)/2];return}
     n.kids.forEach(lay);let L=null,R=null;const xs=[];
@@ -3479,12 +3516,19 @@ function drawNazaten(){
     const x=X(n),yb=n.y+dp(n),ybar=n.d*VP+VBAR,xs=n.kids.map(X),lo=Math.min(x,...xs),hi=Math.max(x,...xs);
     path(svg,pl([x,yb],[x,ybar])+pl([lo,ybar],[hi,ybar]),"#a69b8f",1.5);
     for(const k of n.kids)path(svg,pl([X(k),ybar],[X(k),k.y]),"#bdb2a5",1.4);
-    const lk=n.kids.find(k=>onLine.has(k.i));
-    if(lk&&onLine.has(n.i))path(svgL,pl([x,yb],[x,ybar],[X(lk),ybar],[X(lk),lk.y]),"#2a2622",2.6);
+    if(onLine.has(n.i))for(const k of n.kids)if(onLine.has(k.i))path(svgL,pl([x,yb],[x,ybar],[X(k),ybar],[X(k),k.y]),"#2a2622",2.6);
     /* marriage groups: a small label over each group when there is more than one */
     const gs=[...new Set(n.kids.map(k=>k.grp))];
     if(gs.length>1)for(const g of gs){const ks=n.kids.filter(k=>k.grp===g),o=ks[0].other,l=document.createElement("div");l.className="dsg";
       l.textContent=o>=0?"⚭ "+firstName(P[o]):"⚭ ?";l.style.cssText=HZ?`left:${OV+ybar+6}px;top:${X(ks[0])-ks[0].h/2-16}px`:`left:${X(ks[0])-ks[0].w/2}px;top:${ybar+5}px`;inn.appendChild(l)}}
+  /* the other parent's line: down its stem to a lane above the child's row (above the bar, so it never joins another family's bar), across,
+     then down onto the child beside the main stem. Lanes are staggered per row so two such lines don't run on top of each other. */
+  {const G=HZ?DS.HGAP:ROWGAP,lane=new Map();
+    for(const [q,k] of xe){const j=lane.get(k.d)||0;lane.set(k.d,j+1);
+      const px=X(q),pb=q.y+dp(q),kx=X(k),cx=kx+(px<kx?-DS.XOFF:DS.XOFF),on=onLine.has(q.i)&&onLine.has(k.i);
+      const d=k.y>pb?pl([px,pb],[px,k.y-G*DS.LANE[j%DS.LANE.length]],[cx,k.y-G*DS.LANE[j%DS.LANE.length]],[cx,k.y])
+        :pl([px,pb],[px,pb+G*.25],[cx,pb+G*.25],[cx,k.y+dp(k)]); /* a parent drawn at or below the child (rare): up into it from below */
+      path(on?svgL:svg,d,on?"#2a2622":"#a69b8f",on?2.6:1.5)}}
   for(const n of nodes){const p=P[n.i],d=document.createElement("div"),parts=short(p).split(" "),g=parts[0],s=p.s||parts.slice(1).join(" ");
     const lnOnly=!all&&!!K&&!!dsKey(p.s)&&dsKey(p.s)!==K;d.className="fc dsc"+(n.i===r?" root":"")+(n.young?" young":"")+(onLine.has(n.i)&&n.i!==r?" on":"")+(lnOnly?" lnonly":"");d.dataset.i=n.i;liveTag(d,n.i);
     {const R=rect(n);d.style.cssText=`left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px`}
@@ -3750,8 +3794,311 @@ function drawLijst(){const s=lsState(),w=document.createElement("div");w.classNa
   list.addEventListener("click",e=>{const r=e.target.closest(".ls-r");if(r)personSheet(+r.dataset.i)});
   fill();return w}
 
+/* ===== NETWERK (Network, view `netwerk`, the fourth tree tab): everyone in the tree at once, as a 3D network in ink on paper.
+   Layout (nwBuild, once per data set; a live swap builds again): a force network. Parent-child springs (NWC.LINK) that also pull sideways
+   (HOR_K, so lines stand as strands), partner springs, short-range repulsion on a grid (REP_*) and a weak long-range push away from far groups
+   (nwFar, cells of FAR_CELL) that opens the branches. Up = the past, as a soft wish: a parent wants to hang GAP above a child (ORDER_K) and
+   everyone is pulled lightly to the height of their birth year (YEAR_K; estimated years from relatives, weaker). It cools down over TICKS steps
+   (NW.alpha), PER_FRAME steps a frame, so the reader sees it grow.
+   Drawing (nwGL): own small WebGL, no library: round ink dots (size in world units, nwPx) and lines with per-vertex colour and opacity; partner
+   lines dashed (attribute d = distance along the line, -1 = solid); century rings with labels (.nw-yr).
+   Camera (NW.cam: target t, dist, angles th/ph) like 3D viewers: drag / one finger turns (with a little glide), Shift+drag, right button or two
+   fingers move, wheel / pinch zooms smoothly towards the pointer (NW.zoom), keys arrows/WASD move, Q/E turn, +/- zoom (eased, nwKeys).
+   It turns slowly by itself until the reader touches it (NW.touched). Colours: none (ink) or groups (nwGroups: label propagation over family
+   links, merged in rounds, named by their most common surname; NWC.PAL, never gold). A tap picks a person (NW.sel, a fixed label with "Open
+   card" → personSheet); hovering keeps working on everyone else. Highlight: Line (ancestors, descendants, partners), Same surname (dsKey, spelling variants count) or Blood relatives
+   (steps up to the nearest shared ancestor + down: brother 2, uncle 3, first cousin 4; brightness by nearness, slider "Up to").
+   Texts nw_*. Every number in NWC. */
+const NWC={
+  YEAR:0.5,GEN:28,GAP:10,ORDER_K:0.10,YEAR_K:0.012,YEAR_K_EST:0.003,
+  LINK:10,LINK_K:0.1,HOR_K:0.06,PART:4,PART_K:0.07,
+  REP_R:12,REP_S:0.3,REP_Y:0.3,CENTER:0.0005,DAMP:0.6,FAR_CELL:45,FAR_S:2.4,
+  TICKS:500,PER_FRAME:5,ALPHA_MIN:0.02,
+  GROUPS:10,GROUP_MIN:10,LPA_ROUNDS:30,LPA_LEVELS:6,GROUP_COVER:0.75,
+  SIZE:1.6,SIZE_START:4.5,SIZE_SEL:6,
+  DIM:0.06,LINE_A:0.38,LINE_A_SEL:0.85,DOT_A:0.5,DASH:1.3,DASH_GAP:0.6,
+  BLOOD_FALL:0.15,BLOOD_MINB:0.3,BLOOD_PART:0.7,BLOOD_NEAR:4,BLOOD_ALL:21,
+  FOV:50,SPIN:0.0012,PICK_PX:14,ROT_PX:0.006,GLIDE:0.9,
+  ZOOM_SPEED:0.0012,ZOOM_CLAMP:120,ZOOM_EASE:0.14,ZOOM_MIN:8,
+  KEY_PAN:0.006,KEY_ROT:0.014,KEY_ZOOM:0.02,KEY_EASE:0.08,
+  HINT_IDLE:12000,
+  INK:"#2a2622",OTHER:"#a49a8e",RING:"#ddd3c4",
+  PAL:["#2f5f8f","#3f7d52","#c4652b","#9e3d5f","#5b4b9a","#2f7f7a","#b2473a","#6f7a2a","#46679c","#8a4f7d"]
+};
+Object.assign(I18N.nl,{v_netwerk:"Netwerk",nw_none:"Geen kleur",nw_groups:"Groepen",nw_line:"Lijn",nw_blood:"Bloedverwanten",nw_name:"Naamverwanten",nw_selN:"{name}: {n} naamverwanten ({sur})",nw_upto:"Tot",nw_all:"iedereen",
+  nw_step1:"{n} stap",nw_stepN:"{n} stappen",nw_w1:"ouders en kinderen",nw_w2:"broers, zussen, grootouders",nw_w3:"ooms, tantes, neefjes",nw_w4:"volle neven en nichten",nw_w6:"achterneven en -nichten",
+  nw_stats:"{n} mensen · {e} ouder-kindbanden",nw_selL:"{name}: {a} voorouders · {d} nakomelingen",nw_selB:"{name}: {n} bloedverwanten · {near} dichtbij",nw_shown:" · {k} getoond",
+  nw_other:"overig",nw_busy:"Netwerk schikken…",nw_card:"Kaartje",nw_est:"geschat",nw_spin:"Vanzelf draaien",
+  nw_hint:"Slepen: draaien · Shift + slepen: verschuiven · Scrollen: zoomen · Klik: iemand kiezen",
+  nw_hintT:"Eén vinger: draaien · Twee vingers: verschuiven en zoomen · Tik: iemand kiezen",nw_nogl:"Deze browser kan geen 3D tekenen (WebGL staat uit)."});
+Object.assign(I18N.en,{v_netwerk:"Network",nw_none:"No colour",nw_groups:"Groups",nw_line:"Line",nw_blood:"Blood relatives",nw_name:"Same surname",nw_selN:"{name}: {n} people named {sur}",nw_upto:"Up to",nw_all:"everyone",
+  nw_step1:"{n} step",nw_stepN:"{n} steps",nw_w1:"parents and children",nw_w2:"brothers, sisters, grandparents",nw_w3:"uncles, aunts, nephews, nieces",nw_w4:"first cousins",nw_w6:"second cousins",
+  nw_stats:"{n} people · {e} parent-child links",nw_selL:"{name}: {a} ancestors · {d} descendants",nw_selB:"{name}: {n} blood relatives · {near} close",nw_shown:" · {k} shown",
+  nw_other:"other",nw_busy:"Arranging the network…",nw_card:"Card",nw_est:"estimated",nw_spin:"Turn by itself",
+  nw_hint:"Drag: turn · Shift + drag: move · Scroll: zoom · Click: pick someone",
+  nw_hintT:"One finger: turn · Two fingers: move and zoom · Tap: pick someone",nw_nogl:"This browser can't draw 3D (WebGL is off)."});
+let NW=null;
+const nwNum=n=>Math.round(n).toLocaleString(LANG==="nl"?"nl":"en");
+/* ---------- layout ---------- */
+function nwBuild(){
+  const N=P.length,S={P,N};
+  const Y=new Float64Array(N).fill(NaN),EST=new Uint8Array(N);
+  for(let i=0;i<N;i++){const p=P[i];if(p.by)Y[i]=p.by;else if(p.dy){Y[i]=p.dy-60;EST[i]=1}}
+  for(let pass=0;pass<40;pass++){let ch=0;const nY=Y.slice();
+    for(let i=0;i<N;i++){if(!isNaN(Y[i]))continue;let s=0,c=0;const p=P[i];
+      for(const j of [p.f,p.m])if(j>=0&&!isNaN(Y[j])){s+=Y[j]+NWC.GEN;c++}
+      for(const j of p.ch)if(!isNaN(Y[j])){s+=Y[j]-NWC.GEN;c++}
+      for(const j of p.sp)if(j>=0&&!isNaN(Y[j])){s+=Y[j];c++}
+      if(c){nY[i]=s/c;EST[i]=1;ch++}}
+    Y.set(nY);if(!ch)break}
+  {const k=[...Y].filter(v=>!isNaN(v)).sort((a,b)=>a-b),med=k[k.length>>1]||1900;for(let i=0;i<N;i++)if(isNaN(Y[i])){Y[i]=med;EST[i]=1}}
+  let y0=Infinity,y1=-Infinity;for(const v of Y){if(v<y0)y0=v;if(v>y1)y1=v}
+  S.Y=Y;S.EST=EST;S.YMIN=y0;S.YMAX=y1;S.YREF=(y0+y1)/2;
+  const PC=[],PT=[];for(let i=0;i<N;i++){for(const j of [P[i].f,P[i].m])if(j>=0)PC.push(j,i);for(const j of P[i].sp)if(j>i)PT.push(i,j)}
+  S.PC=PC;S.PT=PT;S.nPC=PC.length/2;
+  S.SUR=P.map(p=>p.s||String(p.n).split(" ").pop());S.SK=S.SUR.map(dsKey);
+  S.GL=nwGroups(PC,PT,N);
+  const cnt=new Map();for(let i=0;i<N;i++)cnt.set(S.GL[i],(cnt.get(S.GL[i])||0)+1);
+  S.TOP=[...cnt].sort((a,b)=>b[1]-a[1]).slice(0,NWC.GROUPS).filter(([,c])=>c>=NWC.GROUP_MIN);
+  S.GIX=new Map(S.TOP.map(([g],k)=>[g,k]));
+  S.GNAME=new Map(S.TOP.map(([g])=>{const c=new Map();for(let i=0;i<N;i++)if(S.GL[i]===g){const s=P[i].s||String(P[i].n).split(" ").pop();c.set(s,(c.get(s)||0)+1)}return [g,[...c].sort((a,b)=>b[1]-a[1])[0][0]]}));
+  for(const k of ["X","H","Z","VX","VY","VZ","TY"])S[k]=new Float32Array(N);
+  let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  for(let i=0;i<N;i++){S.TY[i]=(S.YREF-Y[i])*NWC.YEAR;S.H[i]=S.TY[i]+(r()-.5)*4;const k=S.GIX.has(S.GL[i])?S.GIX.get(S.GL[i]):-1,a=k>=0?k/S.TOP.length*Math.PI*2:r()*Math.PI*2,rad=(k>=0?60:20)+r()*40;
+    S.X[i]=Math.cos(a)*rad+(r()-.5)*20;S.Z[i]=Math.sin(a)*rad+(r()-.5)*20}
+  S.alpha=1;S.ticks=0;S.touched=false;S.sel=-1;S.fam=null;S.hov=-1;S.light="lijn";S.bmax=99;
+  try{S.mode=localStorage.getItem("ftrNetColor")==="groep"?"groep":"geen"}catch(_){S.mode="geen"}
+  S.cam={t:[0,0,0],dist:300,th:Math.PI/4,ph:1.25};S.vth=0;S.vph=0;S.zoom={k:0,at:[0,0,0]};S.keys=new Set();S.kv={x:0,y:0,r:0,z:0};
+  return S}
+function nwLpa(n,nb,size,seed){const lab=new Int32Array(n);for(let i=0;i<n;i++)lab[i]=i;
+  const rnd=()=>(seed=seed*16807%2147483647)/2147483647,order=[...Array(n).keys()];
+  for(let r=0;r<NWC.LPA_ROUNDS;r++){for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+    const tot=new Map();for(let i=0;i<n;i++)tot.set(lab[i],(tot.get(lab[i])||0)+size[i]);let ch=0;
+    for(const i of order){if(!nb[i].size)continue;const cnt=new Map();for(const [j,w] of nb[i])cnt.set(lab[j],(cnt.get(lab[j])||0)+w);
+      let best=lab[i],bc=cnt.get(lab[i])||0;for(const [l,c] of cnt)if(c>bc||(c===bc&&(tot.get(l)||0)>(tot.get(best)||0))){best=l;bc=c}
+      if(best!==lab[i]){lab[i]=best;ch++}}
+    if(!ch)break}
+  return lab}
+function nwGroups(PC,PT,N){let nb=Array.from({length:N},()=>new Map());const add=(a,b)=>{nb[a].set(b,(nb[a].get(b)||0)+1);nb[b].set(a,(nb[b].get(a)||0)+1)};
+  for(let e=0;e<PC.length;e+=2)add(PC[e],PC[e+1]);for(let e=0;e<PT.length;e+=2)add(PT[e],PT[e+1]);
+  const member=new Int32Array(N);for(let i=0;i<N;i++)member[i]=i;let size=new Array(N).fill(1),n=N;
+  for(let lvl=0;lvl<NWC.LPA_LEVELS;lvl++){const lab=nwLpa(n,nb,size,7+lvl),ids=new Map();for(let i=0;i<n;i++)if(!ids.has(lab[i]))ids.set(lab[i],ids.size);
+    const m=ids.size,ns=new Array(m).fill(0);for(let i=0;i<n;i++)ns[ids.get(lab[i])]+=size[i];
+    const nn=Array.from({length:m},()=>new Map());for(let i=0;i<n;i++)for(const [j,w] of nb[i]){const a=ids.get(lab[i]),b=ids.get(lab[j]);if(a!==b)nn[a].set(b,(nn[a].get(b)||0)+w)}
+    for(let i=0;i<N;i++)member[i]=ids.get(lab[member[i]]);
+    const top=[...ns].sort((p,q)=>q-p).slice(0,NWC.GROUPS).reduce((p,q)=>p+q,0),same=m===n;nb=nn;size=ns;n=m;
+    if(same||top>=N*NWC.GROUP_COVER||m<=NWC.GROUPS)break}
+  return member}
+function nwTick(S){const {N,X,H,Z,VX,VY,VZ,PC,PT}=S,C=NWC;
+  const spring=(i,j,L,K)=>{const dx=X[j]-X[i],dy=H[j]-H[i],dz=Z[j]-Z[i],d=Math.sqrt(dx*dx+dy*dy+dz*dz)||.01,f=(d-L)/d*K;VX[i]+=dx*f;VY[i]+=dy*f;VZ[i]+=dz*f;VX[j]-=dx*f;VY[j]-=dy*f;VZ[j]-=dz*f};
+  for(let e=0;e<PC.length;e+=2){const p=PC[e],c=PC[e+1];spring(p,c,C.LINK,C.LINK_K);
+    const dx=X[c]-X[p],dz=Z[c]-Z[p];VX[p]+=dx*C.HOR_K;VZ[p]+=dz*C.HOR_K;VX[c]-=dx*C.HOR_K;VZ[c]-=dz*C.HOR_K;
+    const dy=H[p]-H[c];if(dy<C.GAP){const f=(C.GAP-dy)*C.ORDER_K;VY[p]+=f;VY[c]-=f}}
+  for(let e=0;e<PT.length;e+=2)spring(PT[e],PT[e+1],C.PART,C.PART_K);
+  for(let i=0;i<N;i++){VY[i]+=(S.TY[i]-H[i])*(S.EST[i]?C.YEAR_K_EST:C.YEAR_K);VX[i]-=X[i]*C.CENTER;VZ[i]-=Z[i]*C.CENTER}
+  /* short range: a grid of REP_R cells, neighbours only */
+  {const R=C.REP_R,inv=1/R,cells=new Map();
+   for(let i=0;i<N;i++){const k=Math.floor(X[i]*inv)+","+Math.floor(H[i]*inv)+","+Math.floor(Z[i]*inv);let c=cells.get(k);if(!c)cells.set(k,c=[]);c.push(i)}
+   for(const [k,c] of cells){const [a,b,d]=k.split(",").map(Number);
+     for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++)for(let oz=-1;oz<=1;oz++){const o=cells.get((a+ox)+","+(b+oy)+","+(d+oz));if(!o)continue;
+       for(const i of c)for(const j of o){if(j<=i)continue;const dx=X[j]-X[i],dy=H[j]-H[i],dz=Z[j]-Z[i],d2=dx*dx+dy*dy+dz*dz;if(d2>=R*R)continue;
+         const dd=Math.sqrt(d2)||.01,m=C.REP_S*(1-dd/R)/dd;VX[i]-=dx*m;VY[i]-=dy*m*C.REP_Y;VZ[i]-=dz*m;VX[j]+=dx*m;VY[j]+=dy*m*C.REP_Y;VZ[j]+=dz*m}}}}
+  /* long range: pushed away from the centres of far cells, so whole branches open up */
+  {const Cs=C.FAR_CELL,inv=1/Cs,cells=new Map();
+   for(let i=0;i<N;i++){const k=Math.floor(X[i]*inv)+","+Math.floor(H[i]*inv)+","+Math.floor(Z[i]*inv);let c=cells.get(k);if(!c)cells.set(k,c={x:0,y:0,z:0,n:0});c.x+=X[i];c.y+=H[i];c.z+=Z[i];c.n++}
+   const L=[...cells.values()];for(const c of L){c.x/=c.n;c.y/=c.n;c.z/=c.n}
+   for(let i=0;i<N;i++)for(const c of L){const dx=X[i]-c.x,dy=H[i]-c.y,dz=Z[i]-c.z,d2=dx*dx+dy*dy+dz*dz;if(d2<Cs*Cs*.25)continue;
+     const f=C.FAR_S*c.n/(d2+Cs*Cs)/Math.sqrt(d2);VX[i]+=dx*f;VY[i]+=dy*f*C.REP_Y;VZ[i]+=dz*f}}
+  const a=Math.max(S.alpha,.04);
+  for(let i=0;i<N;i++){X[i]+=VX[i]*a;H[i]+=VY[i]*a;Z[i]+=VZ[i]*a;VX[i]*=C.DAMP;VY[i]*=C.DAMP;VZ[i]*=C.DAMP}}
+/* ---------- selection ---------- */
+function nwFamily(i){const up=new Map([[i,0]]),q=[i];
+  for(let h=0;h<q.length;h++){const j=q[h];for(const p of [P[j].f,P[j].m])if(p>=0&&!up.has(p)){up.set(p,up.get(j)+1);q.push(p)}}
+  up.delete(i);const down=new Set(),sd=[i];while(sd.length){const j=sd.pop();for(const c of P[j].ch)if(!down.has(c)){down.add(c);sd.push(c)}}
+  const deg=new Map([[i,0]]),dq=[i];for(const [a,g] of up){deg.set(a,g);dq.push(a)}
+  for(let h=0;h<dq.length;h++){const j=dq[h];for(const c of P[j].ch){const d=deg.get(j)+1;if(!deg.has(c)||deg.get(c)>d){deg.set(c,d);dq.push(c)}}}
+  deg.delete(i);return {up,down,deg}}
+function nwLev(S,i){if(S.sel<0||i===S.sel)return 1;const f=S.fam,sp=P[S.sel].sp;
+  if(S.light==="lijn")return f.up.has(i)||f.down.has(i)||sp.includes(i)?1:0;
+  if(S.light==="naam")return S.SK[S.sel]&&S.SK[i]===S.SK[S.sel]?1:sp.includes(i)?NWC.BLOOD_PART:0;
+  const d=f.deg.get(i);if(d!=null&&d<=S.bmax)return Math.max(NWC.BLOOD_MINB,Math.exp(-(d-1)*NWC.BLOOD_FALL));
+  return sp.includes(i)?NWC.BLOOD_PART:0}
+function nwHex(S,i){if(S.mode!=="groep")return NWC.INK;const k=S.GIX.get(S.GL[i]);return k!=null?NWC.PAL[k%NWC.PAL.length]:NWC.OTHER}
+const nwRGB=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+/* colours and sizes into the buffers; called on every change of selection, colour or light mode */
+function nwPaint(S){const G=S.g;if(!G)return;const N=S.N,fam=S.sel>=0,L=new Float32Array(N),starts=new Set(META.starts.map(s=>s.persoon));starts.add(state.root);
+  for(let i=0;i<N;i++)L[i]=nwLev(S,i);
+  for(let i=0;i<N;i++){const c=nwRGB(nwHex(S,i));G.pc.set(c,i*4);G.pc[i*4+3]=fam?(L[i]>0?.3+.7*L[i]:NWC.DIM):NWC.DOT_A;
+    G.ps[i]=i===S.sel?NWC.SIZE_SEL:starts.has(i)&&!fam?NWC.SIZE_START:NWC.SIZE*(S.EST[i]?.8:1)}
+  const E=S.PC.concat(S.PT);
+  for(let e=0,s=0;e<E.length;e+=2,s++){const a=E[e],b=E[e+1],lit=Math.min(L[a],L[b]),op=fam?(lit>0?NWC.LINE_A_SEL*lit:NWC.LINE_A*.25):NWC.LINE_A;
+    G.lc.set(nwRGB(nwHex(S,a)),s*8);G.lc[s*8+3]=op;G.lc.set(nwRGB(nwHex(S,b)),s*8+4);G.lc[s*8+7]=op}
+  const rc=nwRGB(NWC.RING);for(let s=S.PC.length/2+S.PT.length/2;s<G.nl;s++){G.lc.set(rc,s*8);G.lc[s*8+3]=.8;G.lc.set(rc,s*8+4);G.lc[s*8+7]=.8}
+  G.dirtyC=true;nwStats(S);nwLegend(S)}
+/* ---------- WebGL ---------- */
+function nwGL(S,cv){const gl=cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return null;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s};
+  const prog=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);return p};
+  const pp=prog("attribute vec3 p;attribute vec4 c;attribute float s;uniform mat4 V,M;uniform float px;varying vec4 vc;void main(){vec4 m=V*vec4(p,1.);gl_Position=M*m;gl_PointSize=max(1.5,s*px/-m.z);vc=c;}",
+    "precision mediump float;varying vec4 vc;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;gl_FragColor=vec4(vc.rgb,vc.a*smoothstep(1.,.7,r));}");
+  const lp=prog("attribute vec3 p;attribute vec4 c;attribute float d;uniform mat4 V,M;varying vec4 vc;varying float vd;void main(){gl_Position=M*(V*vec4(p,1.));vc=c;vd=d;}",
+    "precision mediump float;varying vec4 vc;varying float vd;uniform vec2 dash;void main(){if(vd>=0.&&mod(vd,dash.x+dash.y)>dash.x)discard;gl_FragColor=vc;}");
+  const RINGS=[];for(let c=Math.ceil(S.YMIN/100)*100;c<=S.YMAX;c+=100)RINGS.push(c);const RS=64;
+  const N=S.N,nl=S.PC.length/2+S.PT.length/2+RINGS.length*RS;
+  const G={gl,pp,lp,RINGS,RS,nl,pp_:{},lp_:{},pv:new Float32Array(N*3),pc:new Float32Array(N*4),ps:new Float32Array(N),lv:new Float32Array(nl*6),lc:new Float32Array(nl*8),ld:new Float32Array(nl*2).fill(-1),ringR:50};
+  for(const [p,o,names] of [[pp,G.pp_,["p","c","s"]],[lp,G.lp_,["p","c","d"]]])for(const n of names)o[n]=gl.getAttribLocation(p,n);
+  G.u={pV:gl.getUniformLocation(pp,"V"),pM:gl.getUniformLocation(pp,"M"),px:gl.getUniformLocation(pp,"px"),lV:gl.getUniformLocation(lp,"V"),lM:gl.getUniformLocation(lp,"M"),dash:gl.getUniformLocation(lp,"dash")};
+  G.b={};for(const k of ["pv","pc","ps","lv","lc","ld"])G.b[k]=gl.createBuffer();
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST);
+  return G}
+function nwSync(S){const G=S.g,{X,H,Z,PC,PT}=S,N=S.N;
+  for(let i=0;i<N;i++){G.pv[i*3]=X[i];G.pv[i*3+1]=H[i];G.pv[i*3+2]=Z[i]}
+  const E=PC.concat(PT),nPC=PC.length/2;let s=0;
+  for(let e=0;e<E.length;e+=2,s++){const a=E[e],b=E[e+1],o=s*6;G.lv[o]=X[a];G.lv[o+1]=H[a];G.lv[o+2]=Z[a];G.lv[o+3]=X[b];G.lv[o+4]=H[b];G.lv[o+5]=Z[b];
+    if(s>=nPC){G.ld[s*2]=0;G.ld[s*2+1]=Math.hypot(X[b]-X[a],H[b]-H[a],Z[b]-Z[a])}}
+  let r=0,cx=0,cz=0;for(let i=0;i<N;i++){cx+=X[i];cz+=Z[i]}cx/=N;cz/=N;for(let i=0;i<N;i++){const d=Math.hypot(X[i]-cx,Z[i]-cz);if(d>r)r=d}
+  G.ringR=r*1.05;G.ringC=[cx,cz];
+  for(const c of G.RINGS){const y=(S.YREF-c)*NWC.YEAR;for(let k=0;k<G.RS;k++,s++){const a0=k/G.RS*Math.PI*2,a1=(k+1)/G.RS*Math.PI*2,o=s*6;
+    G.lv[o]=cx+Math.cos(a0)*G.ringR;G.lv[o+1]=y;G.lv[o+2]=cz+Math.sin(a0)*G.ringR;G.lv[o+3]=cx+Math.cos(a1)*G.ringR;G.lv[o+4]=y;G.lv[o+5]=cz+Math.sin(a1)*G.ringR}}
+  G.dirtyP=true}
+function nwMat(S,w,h){const c=S.cam,f=NWC.FOV*Math.PI/180,t=1/Math.tan(f/2),n=Math.max(.5,c.dist/200),fa=c.dist*30,a=w/h;
+  const M=new Float32Array(16);M[0]=t/a;M[5]=t;M[10]=(fa+n)/(n-fa);M[11]=-1;M[14]=2*fa*n/(n-fa);
+  const e=[c.t[0]+c.dist*Math.sin(c.ph)*Math.cos(c.th),c.t[1]+c.dist*Math.cos(c.ph),c.t[2]+c.dist*Math.sin(c.ph)*Math.sin(c.th)];
+  let z=[e[0]-c.t[0],e[1]-c.t[1],e[2]-c.t[2]],zl=Math.hypot(...z);z=z.map(v=>v/zl);
+  let x=[z[2],0,-z[0]],xl=Math.hypot(...x)||1;x=x.map(v=>v/xl); /* up × z with up = (0,1,0) */
+  const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  const V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]);
+  const PV=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=M[k*4+i]*V[j*4+k];PV[j*4+i]=s}
+  return {M,V,PV,right:x,up:y,eye:e,half:Math.tan(f/2)}}
+function nwDraw(S){const G=S.g,gl=G.gl,cv=S.cv,w=cv.width,h=cv.height;if(!w||!h)return;
+  const m=S.m=nwMat(S,w,h);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const put=(k,arr,dirty)=>{gl.bindBuffer(gl.ARRAY_BUFFER,G.b[k]);if(dirty)gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW)};
+  const bind=(k,loc,n,arr,dirty)=>{put(k,arr,dirty);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0)};
+  gl.useProgram(G.lp);gl.uniformMatrix4fv(G.u.lV,false,m.V);gl.uniformMatrix4fv(G.u.lM,false,m.M);gl.uniform2f(G.u.dash,NWC.DASH,NWC.DASH_GAP);
+  bind("lv",G.lp_.p,3,G.lv,G.dirtyP);bind("lc",G.lp_.c,4,G.lc,G.dirtyC);bind("ld",G.lp_.d,1,G.ld,G.dirtyP);gl.drawArrays(gl.LINES,0,G.nl*2);
+  for(const k of ["p","c","d"])gl.disableVertexAttribArray(G.lp_[k]);
+  gl.useProgram(G.pp);gl.uniformMatrix4fv(G.u.pV,false,m.V);gl.uniformMatrix4fv(G.u.pM,false,m.M);gl.uniform1f(G.u.px,h/(2*m.half));
+  bind("pv",G.pp_.p,3,G.pv,G.dirtyP);bind("pc",G.pp_.c,4,G.pc,G.dirtyC);bind("ps",G.pp_.s,1,G.ps,G.dirtyC);gl.drawArrays(gl.POINTS,0,S.N);
+  for(const k of ["p","c","s"])gl.disableVertexAttribArray(G.pp_[k]);
+  G.dirtyP=G.dirtyC=false}
+/* world → CSS pixels in the frame; null when behind the camera */
+function nwScr(S,x,y,z){const P_=S.m.PV,w=P_[3]*x+P_[7]*y+P_[11]*z+P_[15];if(w<=0)return null;
+  return [((P_[0]*x+P_[4]*y+P_[8]*z+P_[12])/w+1)/2*S.cw,(1-(P_[1]*x+P_[5]*y+P_[9]*z+P_[13])/w)/2*S.ch]}
+function nwPick(S,cx,cy){if(!S.m)return -1;let best=-1,bd=NWC.PICK_PX*NWC.PICK_PX;
+  for(let i=0;i<S.N;i++){const s=nwScr(S,S.X[i],S.H[i],S.Z[i]);if(!s)continue;const dx=s[0]-cx,dy=s[1]-cy,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}return best}
+function nwFit(S){const {X,H,Z,N}=S;let cx=0,cy=0,cz=0;for(let i=0;i<N;i++){cx+=X[i];cy+=H[i];cz+=Z[i]}cx/=N;cy/=N;cz/=N;
+  const ds=[];for(let i=0;i<N;i++)ds.push(Math.hypot(X[i]-cx,H[i]-cy,Z[i]-cz));ds.sort((a,b)=>a-b);const r=Math.max(10,ds[Math.floor(ds.length*.97)]||10);
+  const f=NWC.FOV*Math.PI/360,a=S.cw/Math.max(1,S.ch);S.cam.t=[cx,cy,cz];S.cam.dist=r*1.15/Math.sin(f)/Math.min(1,a*1.2)}
+/* ---------- the frame each step ---------- */
+function nwFrame(){const S=NW;if(!S||!S.cv||!S.cv.isConnected){if(S)S.raf=0;return}
+  if(S.alpha>NWC.ALPHA_MIN){for(let k=0;k<NWC.PER_FRAME;k++){nwTick(S);S.ticks++;S.alpha=Math.max(0,S.alpha-1/NWC.TICKS)}nwSync(S);if(!S.touched&&S.ticks%25===0)nwFit(S);
+    if(S.alpha<=NWC.ALPHA_MIN){if(!S.touched)nwFit(S);const b=S.wrap.querySelector(".nw-busy");if(b)b.hidden=true}}
+  const c=S.cam;
+  if(!S.touched)c.th+=NWC.SPIN;
+  if(!S.drag&&(S.vth||S.vph)){c.th+=S.vth;c.ph=Math.max(.15,Math.min(Math.PI-.15,c.ph+S.vph));S.vth*=NWC.GLIDE;S.vph*=NWC.GLIDE;if(Math.abs(S.vth)<1e-5&&Math.abs(S.vph)<1e-5)S.vth=S.vph=0}
+  nwKeys(S);nwZoomStep(S);nwDraw(S);nwOverlay(S);
+  S.raf=requestAnimationFrame(nwFrame)}
+function nwZoomStep(S){const z=S.zoom;if(Math.abs(z.k)<1e-4){z.k=0;return}const st=z.k*NWC.ZOOM_EASE,f=Math.exp(st),c=S.cam;
+  if(c.dist*f<NWC.ZOOM_MIN){z.k=0;return}z.k-=st;for(let k=0;k<3;k++)c.t[k]=z.at[k]+(c.t[k]-z.at[k])*f;c.dist*=f}
+function nwKeys(S){const K=S.keys,v=S.kv,want={x:(K.has("r")?1:0)-(K.has("l")?1:0),y:(K.has("u")?1:0)-(K.has("d")?1:0),r:(K.has("q")?1:0)-(K.has("e")?1:0),z:(K.has("o")?1:0)-(K.has("i")?1:0)};
+  let any=false;for(const k in v){v[k]+=(want[k]-v[k])*NWC.KEY_EASE;if(Math.abs(v[k])<1e-3&&!want[k])v[k]=0;if(v[k])any=true}
+  if(!any||!S.m)return;const c=S.cam,st=c.dist*NWC.KEY_PAN,R=S.m.right,U=S.m.up;
+  for(let k=0;k<3;k++)c.t[k]+=R[k]*v.x*st+U[k]*v.y*st;c.th-=v.r*NWC.KEY_ROT;
+  if(v.z){const d=c.dist*Math.exp(v.z*NWC.KEY_ZOOM);if(d>NWC.ZOOM_MIN)c.dist=d}}
+/* labels: start people, the century rings, the hovered person (tip) and the chosen person (with a button to the card) */
+function nwOverlay(S){if(!S.m)return;const ox=S.ov;
+  for(const L of S.labs){const s=nwScr(S,S.X[L.i],S.H[L.i],S.Z[L.i]);const show=s&&S.sel<0;L.el.hidden=!show;if(show){L.el.style.transform=`translate(${s[0]+8}px,${s[1]}px) translateY(-50%)`}}
+  const G=S.g,R=S.m.right;
+  for(const Y of S.yrs){const y=(S.YREF-Y.c)*NWC.YEAR,s=nwScr(S,G.ringC[0]-R[0]*G.ringR,y,G.ringC[1]-R[2]*G.ringR);Y.el.hidden=!s;if(s)Y.el.style.transform=`translate(${s[0]-6}px,${s[1]}px) translate(-100%,-50%)`}
+  const put=(el,i)=>{if(i<0){el.hidden=true;return}const s=nwScr(S,S.X[i],S.H[i],S.Z[i]);el.hidden=!s;if(s)el.style.transform=`translate(${s[0]+12}px,${s[1]}px) translateY(-50%)`};
+  put(S.tipEl,S.hov!==S.sel?S.hov:-1);put(S.selEl,S.sel)}
+function nwPersonText(i){const p=P[i],y=p.living?_t("living"):(p.by||p.dy)?yrs(p):`± ${Math.round(NW.Y[i])} (${_t("nw_est")})`;return `${slEsc(p.n)} <small>${slEsc(y)}</small>`}
+function nwSelect(S,i){S.sel=i;S.fam=i>=0?nwFamily(i):null;nwPaint(S);
+  if(i>=0)S.selEl.innerHTML=`${nwPersonText(i)}<button type="button" class="nw-card">${_t("nw_card")} ›</button>`}
+function nwStats(S){const el=S.wrap&&S.wrap.querySelector(".nw-st");if(!el)return;const e=S.PC.length/2;
+  if(S.sel<0){el.textContent=_t("nw_stats",{n:nwNum(S.N),e:nwNum(e)});return}const f=S.fam,name=P[S.sel].n;
+  if(S.light==="naam"){const k=S.SK[S.sel];let n=0;if(k)for(let i=0;i<S.N;i++)if(S.SK[i]===k&&i!==S.sel)n++;el.textContent=_t("nw_selN",{name,n:nwNum(n),sur:S.SUR[S.sel]});return}
+  if(S.light==="lijn"){el.textContent=_t("nw_selL",{name,a:nwNum(f.up.size),d:nwNum(f.down.size)});return}
+  let near=0,shown=0;for(const d of f.deg.values()){if(d<=NWC.BLOOD_NEAR)near++;if(d<=S.bmax)shown++}
+  el.textContent=_t("nw_selB",{name,n:nwNum(f.deg.size),near:nwNum(near)})+(shown<f.deg.size?_t("nw_shown",{k:nwNum(shown)}):"")}
+function nwLegend(S){const el=S.wrap&&S.wrap.querySelector(".nw-leg");if(!el)return;
+  if(S.mode!=="groep"){el.hidden=true;el.innerHTML="";return}el.hidden=false;
+  el.innerHTML=S.TOP.map(([g,c],k)=>`<span><i style="background:${NWC.PAL[k%NWC.PAL.length]}"></i>${slEsc(S.GNAME.get(g))} <small>${nwNum(c)}</small></span>`).join("")+`<span><i style="background:${NWC.OTHER}"></i>${_t("nw_other")}</span>`}
+function nwFarText(S){const v=S.wrap.querySelector(".nw-far input"),l=S.wrap.querySelector(".nw-far b");if(!v)return;const n=+v.value;
+  l.textContent=n>=NWC.BLOOD_ALL?_t("nw_all"):_t(n===1?"nw_step1":"nw_stepN",{n})+(I18N[LANG]["nw_w"+n]?" · "+_t("nw_w"+n):"")}
+function nwInteracted(S){S.touched=true;const h=S.wrap.querySelector(".nw-hint");if(h){h.classList.add("off");clearTimeout(S.hintT);S.hintT=setTimeout(()=>h.classList.remove("off"),NWC.HINT_IDLE)}
+  const b=S.wrap.querySelector('[data-z="spin"]');if(b)b.setAttribute("aria-pressed","false")}
+/* ---------- the view ---------- */
+function drawNetwerk(){
+  if(!NW||NW.P!==P){if(NW&&NW.raf)cancelAnimationFrame(NW.raf);NW=nwBuild()}
+  const S=NW,wrap=document.createElement("div");wrap.className="nwk";S.wrap=wrap;
+  const touch=matchMedia("(pointer:coarse)").matches;
+  wrap.innerHTML=`<div class="nw-bar"><span class="nw-st"></span>
+      <span class="ls-seg nw-seg" data-k="mode"><button type="button" data-v="geen">${_t("nw_none")}</button><button type="button" data-v="groep">${_t("nw_groups")}</button></span>
+      <span class="ls-seg nw-seg" data-k="light"><button type="button" data-v="lijn">${_t("nw_line")}</button><button type="button" data-v="bloed">${_t("nw_blood")}</button><button type="button" data-v="naam">${_t("nw_name")}</button></span>
+      <label class="nw-far" hidden>${_t("nw_upto")} <input type="range" min="1" max="${NWC.BLOOD_ALL}" step="1" value="${S.bmax>=99?NWC.BLOOD_ALL:S.bmax}"> <b></b></label></div>
+    <div class="nw-ov"></div>
+    <div class="nw-foot"><div class="nw-hint${S.touched?" off":""}">${_t(touch?"nw_hintT":"nw_hint")}</div><div class="nw-leg" hidden></div></div>
+    <div class="nw-busy"${S.alpha<=NWC.ALPHA_MIN?" hidden":""}>${_t("nw_busy")}</div>`;
+  /* one canvas and one WebGL context for the whole visit: render() moves it into the new frame */
+  if(!S.cv){S.cv=document.createElement("canvas");S.cv.className="nw-cv";S.g=nwGL(S,S.cv);if(S.g)nwWire(S)}
+  if(!S.g){wrap.insertAdjacentHTML("beforeend",`<div class="empty"><p>${_t("nw_nogl")}</p></div>`);return wrap}
+  wrap.prepend(S.cv);
+  const ov=wrap.querySelector(".nw-ov");S.ov=ov;
+  S.labs=[...new Set([state.root].concat(META.starts.map(s=>s.persoon)))].filter(i=>P[i]).map(i=>{const el=document.createElement("div");el.className="nw-lab";el.textContent=firstName(P[i]);ov.appendChild(el);return {i,el}});
+  S.yrs=S.g.RINGS.map(c=>{const el=document.createElement("div");el.className="nw-yr";el.textContent=c;ov.appendChild(el);return {c,el}});
+  S.tipEl=document.createElement("div");S.tipEl.className="nw-tip";S.tipEl.hidden=true;ov.appendChild(S.tipEl);
+  S.selEl=document.createElement("div");S.selEl.className="nw-tip nw-sel";S.selEl.hidden=true;ov.appendChild(S.selEl);
+  S.selEl.addEventListener("click",e=>{if(e.target.closest(".nw-card")&&S.sel>=0)personSheet(S.sel)});
+  const segs=()=>wrap.querySelectorAll(".nw-seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S[g.dataset.k])));
+  wrap.querySelectorAll(".nw-seg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[g.dataset.k]=b.dataset.v;
+    if(g.dataset.k==="mode")try{localStorage.setItem("ftrNetColor",S.mode)}catch(_){}
+    wrap.querySelector(".nw-far").hidden=S.light!=="bloed";segs();nwPaint(S)}));
+  const far=wrap.querySelector(".nw-far input");far.addEventListener("input",()=>{const v=+far.value;S.bmax=v>=NWC.BLOOD_ALL?99:v;nwFarText(S);nwPaint(S)});
+  wrap.querySelector(".nw-far").hidden=S.light!=="bloed";segs();nwFarText(S);
+  treeCtl(wrap,`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="spin" aria-label="${_t("nw_spin")}" title="${_t("nw_spin")}" aria-pressed="${!S.touched}">⟳</button>`,
+    a=>{if(a==="spin"){S.touched=!S.touched;wrap.querySelector('[data-z="spin"]').setAttribute("aria-pressed",String(!S.touched))}},
+    ()=>z=>{S.zoom.at=S.cam.t.slice();S.zoom.k+=Math.log(1/z/S.cam.dist);nwInteracted(S)},()=>1/S.cam.dist); /* the shared buttons think in zoom (bigger = closer) */
+  if(S.sel>=0)nwSelect(S,S.sel);else nwPaint(S);
+  nwSync(S);
+  requestAnimationFrame(()=>{nwSize(S);if(!S.touched&&S.ticks===0)nwFit(S);if(!S.raf)S.raf=requestAnimationFrame(nwFrame)});
+  return wrap}
+function nwSize(S){const r=S.cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);S.cw=r.width;S.ch=r.height;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(S.cv.width!==w||S.cv.height!==h){S.cv.width=w;S.cv.height=h}}
+/* gestures and keys, wired once on the canvas (it lives as long as NW) */
+function nwWire(S){const cv=S.cv,pts=new Map();let mode=null,last=null,down=null,pinch=null;
+  new ResizeObserver(()=>{nwSize(S)}).observe(cv);
+  cv.addEventListener("contextmenu",e=>e.preventDefault());
+  cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    if(pts.size===1){down={x:e.clientX,y:e.clientY,t:Date.now()};mode=e.pointerType==="touch"?"rot":(e.button===2||e.shiftKey||e.ctrlKey||e.metaKey)?"pan":e.button===0?"rot":null;last=[e.clientX,e.clientY];S.drag=true;S.vth=S.vph=0}
+    else if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};mode="pinch";down=null}
+    nwInteracted(S)});
+  const pan=(dx,dy)=>{if(!S.m)return;const c=S.cam,k=2*c.dist*S.m.half/S.ch,R=S.m.right,U=S.m.up;for(let i=0;i<3;i++)c.t[i]+=-R[i]*dx*k+U[i]*dy*k};
+  cv.addEventListener("pointermove",e=>{
+    if(!pts.has(e.pointerId)){if(e.pointerType==="mouse"){const r=cv.getBoundingClientRect(),h=nwPick(S,e.clientX-r.left,e.clientY-r.top);if(h!==S.hov){S.hov=h;if(h>=0)S.tipEl.innerHTML=nwPersonText(h)}cv.style.cursor=h>=0?"pointer":"grab"}return}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(mode==="pinch"&&pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      pan(m[0]-pinch.m[0],m[1]-pinch.m[1]);const nd=S.cam.dist*pinch.d/Math.max(1,d);if(nd>NWC.ZOOM_MIN)S.cam.dist=nd;pinch={d,m};return}
+    if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];
+    if(mode==="rot"){const c=S.cam;S.vth=-dx*NWC.ROT_PX;S.vph=-dy*NWC.ROT_PX;c.th+=S.vth;c.ph=Math.max(.15,Math.min(Math.PI-.15,c.ph+S.vph))}
+    else if(mode==="pan")pan(dx,dy)});
+  const end=e=>{pts.delete(e.pointerId);
+    if(down&&pts.size===0){const m=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(m<=5&&(e.button===0||e.pointerType!=="mouse")){S.vth=S.vph=0;const r=cv.getBoundingClientRect(),i=nwPick(S,e.clientX-r.left,e.clientY-r.top);nwSelect(S,i===S.sel?-1:i)}}
+    if(pts.size===0){mode=null;last=null;down=null;S.drag=false}else if(pts.size===1){last=[...pts.values()][0];mode="rot";pinch=null}};
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  cv.addEventListener("pointerleave",()=>{if(!pts.size)S.hov=-1});
+  cv.addEventListener("wheel",e=>{e.preventDefault();if(!S.m)return;const d=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*400:e.deltaY;
+    S.zoom.k+=Math.max(-NWC.ZOOM_CLAMP,Math.min(NWC.ZOOM_CLAMP,d))*NWC.ZOOM_SPEED*(e.ctrlKey?3:1);
+    const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=1-(e.clientY-r.top)/r.height*2,c=S.cam,hh=c.dist*S.m.half,hw=hh*r.width/r.height;
+    for(let k=0;k<3;k++)S.zoom.at[k]=c.t[k]+S.m.right[k]*nx*hw+S.m.up[k]*ny*hh;nwInteracted(S)},{passive:false});
+  const KEY={arrowleft:"l",a:"l",arrowright:"r",d:"r",arrowup:"u",w:"u",arrowdown:"d",s:"d",q:"q",e:"e","+":"i","=":"i","-":"o","_":"o"};
+  addEventListener("keydown",e=>{if(state.view!=="netwerk"||!cv.isConnected||document.querySelector("dialog[open],#slsheet")||(e.target.closest&&e.target.closest("input,select,textarea,[contenteditable]")))return;
+    if(e.key==="Escape"&&S.sel>=0&&!treeFsOn()){nwSelect(S,-1);return}
+    const k=KEY[e.key.toLowerCase()];if(!k||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();S.keys.add(k);nwInteracted(S)});
+  addEventListener("keyup",e=>{const k=KEY[e.key.toLowerCase()];if(k)S.keys.delete(k)});
+  addEventListener("blur",()=>S.keys.clear())}
+
 /* ================= shell ================= */
-const VIEWS=["familie","nazaten","verhaal","waaier","kosmos","kaart","lijst"];
+const VIEWS=["familie","nazaten","verhaal","waaier","kosmos","netwerk","kaart","lijst"];
 /* views that were removed (Line, Timeline): old links, history and saved choices open Family */
 const VIEW_GONE={stamlijn:"familie",tijdlijn:"familie"};
 /* ===== LIJN: "In the tree" in Story's route bar shows the Story trail (state.vh.path) in every tree view; the rest dims (ln-dim).
@@ -3796,7 +4143,7 @@ function initGenSlider(){const sl=$("gens"),MIN=3,ticks=sl.querySelector(".gsl-t
   GSL_SHOW=()=>show(cur());show(cur())}
 function render(){
   hideTip(); // the hovered node is removed, so its mouseleave never comes
-  if(treeFsOn()&&state.view!=="familie"&&state.view!=="nazaten"){$("stage").classList.remove("fsx");document.body.classList.remove("fsx-on");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+  if(treeFsOn()&&state.view!=="familie"&&state.view!=="nazaten"&&state.view!=="netwerk"){$("stage").classList.remove("fsx");document.body.classList.remove("fsx-on");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
   if(VIEW_GONE[state.view])state.view=VIEW_GONE[state.view];if(VIEW_GONE[state.lastTree])state.lastTree=VIEW_GONE[state.lastTree];if(state.lastTree==="kaart")state.lastTree="familie";
   const v=state.view;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v||b.dataset.v==="familie"&&v==="nazaten"?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"&&v!=="kaart"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("mapBtn").setAttribute("aria-pressed",v==="kaart"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst"||v==="kaart";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst"&&v!=="kaart")state.lastTree=v;if(v==="familie"||v==="nazaten")state.famLast=v;
@@ -3816,11 +4163,12 @@ function render(){
   const stage=$("stage");stage.innerHTML="";{const sh=$("slsheet");if(sh)sh.remove()}
   $("legend").style.display="";$("hint").textContent="";
   const noAnc=!parentsOf(state.root).length;
-  if(noAnc&&v!=="familie"&&v!=="lijst"&&v!=="nazaten"){stage.appendChild(emptyState(v));$("legend").style.display="none"}
+  if(noAnc&&v!=="familie"&&v!=="lijst"&&v!=="nazaten"&&v!=="netwerk"){stage.appendChild(emptyState(v));$("legend").style.display="none"}
   else{
   if(v==="lijst"){stage.appendChild(drawLijst());$("legend").style.display="none"}
   if(v==="nazaten"){stage.appendChild(drawNazaten());$("legend").style.display="none"}
   if(v==="kaart"){stage.appendChild(drawKaart());$("legend").style.display="none"}
+  if(v==="netwerk"){stage.appendChild(drawNetwerk());$("legend").style.display="none"}
   if(v==="familie"){stage.appendChild(drawFamilie());legend(colorLegend("lijn").concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]))}
   if(v==="verhaal"){stage.appendChild(drawVerhaal());$("legend").style.display="none"}
   if(v==="waaier"){stage.appendChild(drawFan());legend(colorLegend(state.color).concat([[_t("lg_dup"),"#c0392b","ring"],[_t("lg_missing"),"#f6f1ea"]],adoptSet(state.root).size?[[_t("lg_adopt"),ADOPT_COL]]:[]));$("hint").textContent=_t("hint_waaier")}
