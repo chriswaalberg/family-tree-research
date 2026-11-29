@@ -71,6 +71,8 @@ python3 -I scripts/live.py focus "Jan de Vries" "his marriage around 1946"
 
 A GEDCOM id (`I87`) is surest; a name works too. It puts a ring and the name at that person's star (in the helper's colour, one per helper) and a line "Working on" above the log; it stays until your next focus or two minutes. Someone without a star of their own (a wife, a brother, a child who is not an ancestor) shows at their nearest relative in the fan, with the relation: "Griet Bakker · wife of Jan de Vries".
 
+This is a fixed step, also in batch work: a backfill of source images, a pass over old links, a series of rebuilds. Work through people one at a time and set the focus on each (by GEDCOM id) before you fetch, read, crop or link anything for them. The live viewer and the live website use the same focus: they put a pulsing ring and "Being researched" on that person, so readers can watch along. Without it they show nobody. Fetching by record id (`archives.py oa scans <archive:id>`, `saa <uuid>`, `transkribus page`) says nothing about who the record is for, so those steps need the focus most.
+
 Searches with a name (`archives.py`, `delpher.py`, `note --person`, `progress --person`) do this by themselves. Names are recognised the way genealogists search them: spelling variants (Marritje = Maritje = Marretje, IJ = Y, double letters), a surname with a first name, two given names or a patronymic ("Grietje Jans"), or a surname that only one person in the fan has; years in the search pick between namesakes. A name nobody in the tree has (yet) just shows in the log.
 
 ## Tell what you do: `note` and `progress`

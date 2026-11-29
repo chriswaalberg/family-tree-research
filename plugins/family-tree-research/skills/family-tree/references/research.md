@@ -3,7 +3,7 @@
 ## Order
 
 1. Determine the **search frontier**: all direct ancestors without (confirmed) parents. Work from young to old; finish one generation before starting the next, unless the user wants to follow one line.
-2. Per person, in this order of usefulness:
+2. Per person, first set the focus on them in Claude Code (`live.py focus <GEDCOM id>`, see `workshop.md`), then search in this order of usefulness:
    - **Marriage record** of the person: almost always names both parents (Netherlands from 1811), plus age and birthplace.
    - **Birth record** or **baptism entry**: parents, date, place.
    - **Death record**: parents and partner (Netherlands from 1811), age.
@@ -56,6 +56,7 @@ child_id,parent_id,status,source,note,type
 
 A reader believes a link much sooner when they can see the old record itself. So every person you add or confirm gets an image of the record their link rests on, and for people born before 1900 this is a fixed step of every round, not an extra. The viewer shows it under "Photos and documents" on the person card and in Story and Cards.
 
+0. **Focus first** (Claude Code with the Workshop): `live.py focus <GEDCOM id>` for the person, before you fetch, read, crop or link their record. This applies in every round and in every portion of a backfill, one person at a time, so the Workshop and the live viewer show who is being researched (see "Say who you are working on" in `workshop.md`).
 1. **Always try.** Per person, the key record: the one in the link's `source` (baptism, marriage, burial, civil birth/marriage/death, population register, notarial deed, a newspaper announcement).
 2. **Fetch it** by the first route that works (details per archive in `sources.md`, "Getting the scan"): `archives.py oa scans <archive:id> --out scans/` when `oa show` lists scans; `saa` and `transkribus page` for Amsterdam; `leiden … --scans` for Erfgoed Leiden; `delpher.py cut` for a newspaper; otherwise the archive's own scan viewer in a browser (the built-in one or Chrome); otherwise ask the user for a screenshot or photo.
 3. **Read the whole scan yourself** (it often adds a witness, an age or an occupation the index lacks) and transcribe what matters in the work log.
