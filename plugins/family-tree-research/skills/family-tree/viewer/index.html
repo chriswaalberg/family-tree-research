@@ -940,7 +940,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.102",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.103",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -3305,9 +3305,10 @@ function dsAuto(r){let i=r;const seen=new Set(),K=dsKey(P[r].s);
   while(!seen.has(i)){seen.add(i);const f=P[i].f,m=P[i].m,kf=f>=0?dsKey(P[f].s):null,km=m>=0?dsKey(P[m].s):null;
     if(f>=0&&(!K||kf===K||!kf&&km!==K))i=f;else if(m>=0&&K&&km===K)i=m;else break}
   return i}
-function dsSv(){const S=dsState(),i=S.sv!=null?ixOf(S.sv):-1;return i>=0?i:dsAuto(state.root)}
+/* the founder: the reader's pick, else the top of the Story line while "In the tree" is on (the trail Story is reading), else dsAuto */
+function dsSv(){const S=dsState(),i=S.sv!=null?ixOf(S.sv):-1;if(i>=0)return i;const L=lineInfo();return L?L.last:dsAuto(state.root)}
 /* open the Descendants view from person i (a person sheet's button, the picker, search) */
-function dsOpen(i){const S=dsState();S.sv=i===dsAuto(state.root)?null:idOf(i);S.tog=new Map();S.allOpen=false;S.pos=null;state.view="nazaten";render();scrollTo(0,0)}
+function dsOpen(i){const S=dsState(),L=lineInfo();S.sv=i===(L?L.last:dsAuto(state.root))?null:idOf(i);S.tog=new Map();S.allOpen=false;S.pos=null;state.view="nazaten";render();scrollTo(0,0)}
 function dsBtn(i){const kids=(P[i].ch||[]).length;if(!kids||state.view==="nazaten"&&dsSv()===i)return"";return `<button type="button" class="btn" data-variant="outline" data-a="ds">${_t("ds_btn",{name:slEsc(firstName(P[i]))})}</button>`}
 function dsBtnWire(dlg,i,go){const b=dlg.querySelector('[data-a="ds"]');if(b)b.onclick=()=>go(()=>dsOpen(i))}
 /* children shown under i: everyone through sons (or a parent of unknown sex); through a daughter only a child with the founder's name; the line to the start person always */
@@ -3353,7 +3354,9 @@ function drawNazaten(){
     return n}
   const root=build(sv,0,new Set());
   /* on the line = the founder down to the start person (only when the start person descends from the founder) */
-  const onLine=new Set();(function mark(n){let hit=n.i===r;for(const k of n.kids)if(mark(k))hit=true;if(hit&&anc.has(n.i))onLine.add(n.i);return hit&&anc.has(n.i)})(root);
+  const LNI=lineInfo(),onLine=new Set();
+  if(LNI&&LNI.last===sv)LNI.path.forEach(i=>onLine.add(i)); /* the Story trail itself */
+  else(function mark(n){let hit=n.i===r;for(const k of n.kids)if(mark(k))hit=true;if(hit&&anc.has(n.i))onLine.add(n.i);return hit&&anc.has(n.i)})(root);
   /* ---------- layout: contours per row ---------- */
   (function lay(n){if(!n.kids.length){n.l=[-sz(n)/2];n.r=[sz(n)/2];return}
     n.kids.forEach(lay);let L=null,R=null;const xs=[];
@@ -3687,7 +3690,7 @@ function lineFit(fam){const L=lineInfo();if(!L)return;const need=L.path.length-1
   if(state.gens<need)state.gens=need;
   /* Family: only the line open (no side branches, no brothers and sisters), so it stands compact; the reader's own tree comes back on "Hide line" */
   const F=famState();if(!F.saved){F.saved={up:new Set(F.up),sib:new Set(F.sib)};F.up=new Set();F.sib=new Set()}L.path.slice(0,-1).forEach(i=>F.up.add(i));if(fam){F.focus=L.last;F.lineFit=true}}
-function lineShow(){state.line=true;state.view=state.lastTree||"familie";lineFit(true);render();scrollTo(0,0)}
+function lineShow(){state.line=true;state.view=state.lastTree||"familie";if(state.ds){state.ds.sv=null;state.ds.pos=null}lineFit(true);render();scrollTo(0,0)}
 function lineBar(){const b=$("lineBar"),L=state.view!=="verhaal"&&lineInfo();if(!L){b.hidden=true;b.innerHTML="";return}
   b.innerHTML=`<div class="lb-t"><b>${_t("ln_title")}</b><span class="lb-n">${L.path.map(i=>slEsc(vhFn(P[i]))).join("<i>›</i>")}</span></div>
     <div class="lb-b"><button type="button" class="lb-s">✦ ${_t("ln_story")}</button><button type="button" class="lb-x">${_t("ln_hide")} <span aria-hidden="true">×</span></button></div>`;
