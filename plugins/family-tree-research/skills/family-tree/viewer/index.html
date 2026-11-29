@@ -549,7 +549,15 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .rootdlg h2{font:700 20px Fraunces,Georgia,serif;margin:0 0 4px}.rootdlg p{margin:0 0 12px;color:var(--muted-foreground);font-size:13.5px}
 .rp-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .rp-list button,.rp-search{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
-.rp-list button:hover,.rp-search:hover{border-color:var(--gold)}/* ===== KAART (Map: where they lived) */
+.rp-list button:hover,.rp-search:hover{border-color:var(--gold)}/* full screen (Family, Descendants): #stage.fsx fills the screen; the view inside takes the rest of the height */
+#stage.fsx{position:fixed;inset:0;z-index:60;margin:0;padding:0;border:0;border-radius:0;display:flex;flex-direction:column;background:var(--paper)}
+#stage.fsx:fullscreen{position:static;width:100vw;height:100vh}
+#stage.fsx>.fam{flex:1;height:auto;min-height:0;margin:0;border-radius:0}
+#stage.fsx>.ds{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;padding:10px 12px 0}
+#stage.fsx>.ds>.fam{flex:1;height:auto;min-height:0;margin:0 -12px;border-radius:0}
+#stage.fsx .famctl{top:calc(10px + env(safe-area-inset-top,0px))}
+body.fsx-on{overflow:hidden}
+/* ===== KAART (Map: where they lived) */
 .kt{max-width:1180px;margin:0 auto}
 .kt-h{padding:6px 4px 14px}.kt-h h2{font:700 clamp(26px,4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0 0 6px;color:var(--ink)}.kt-h p{margin:0;color:#7a6a58;font-size:15px;max-width:760px}
 .kt-none{padding:30px 6px;color:#7a6a58}
@@ -883,7 +891,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
 /* ================= TEKSTEN (NL / EN) ================= */
 const I18N={
 nl:{loading:"Stamboom laden…",loadError:"Kon de stamboom niet laden ({msg}).",title:"Stamboom",titleFam:"Stamboom {name}",titleOf:"Stamboom van {name}",
- v_familie:"Familie",dir:"Richting",dir_v:"Verticaal",dir_h:"Horizontaal",madeWith:"Gemaakt met {link} v{v}",ln_btn:"In de stamboom",ln_btn_t:"Bekijk deze lijn in de stamboom",ln_title:"Je ziet de lijn uit het verhaal",ln_story:"Terug naar het verhaal",ln_hide:"Lijn verbergen",updated:"Laatst bijgewerkt: {d}",v_tree:"Stamboom",modes:"Wat wil je zien?",rp_title:"Begin bij…",rp_sub:"Het verhaal, de kaarten en de stamboom beginnen allemaal bij deze persoon.",rp_other:"Iemand anders zoeken…",rp_btn:"Andere startpersoon kiezen",v_waaier:"Waaier",v_kosmos:"Kosmos",tabs:"Weergave",startPeople:"Startpersoon",
+ v_familie:"Familie",fs_on:"Volledig scherm",fs_off:"Volledig scherm sluiten",dir:"Richting",dir_v:"Verticaal",dir_h:"Horizontaal",madeWith:"Gemaakt met {link} v{v}",ln_btn:"In de stamboom",ln_btn_t:"Bekijk deze lijn in de stamboom",ln_title:"Je ziet de lijn uit het verhaal",ln_story:"Terug naar het verhaal",ln_hide:"Lijn verbergen",updated:"Laatst bijgewerkt: {d}",v_tree:"Stamboom",modes:"Wat wil je zien?",rp_title:"Begin bij…",rp_sub:"Het verhaal, de kaarten en de stamboom beginnen allemaal bij deze persoon.",rp_other:"Iemand anders zoeken…",rp_btn:"Andere startpersoon kiezen",v_waaier:"Waaier",v_kosmos:"Kosmos",tabs:"Weergave",startPeople:"Startpersoon",
  search:"Zoek een persoon",searchPh:"Naam, jaartal of plaats",searchEmpty:"Typ een naam, jaartal of plaats",searchNone:"Niemand gevonden",searchAnc:"Voorouders van {name}",searchOthers:"Anderen",searchPeople:"Personen",genShort:"gen. {n}",
  back:"Terug",backTitle:"Vorige startpersoon",gens:"Generaties",color:"Kleur",
  c_lijn:"Grootouderlijn",c_land:"Land van geboorte",c_zek_v:"Zekerheid (verificatie)",c_zek_d:"Zekerheid (directe lijn)",
@@ -911,7 +919,7 @@ nl:{loading:"Stamboom laden…",loadError:"Kon de stamboom niet laden ({msg}).",
  zoomIn:"Inzoomen",zoomOut:"Uitzoomen",home:"Naar startpersoon",living:"Levend",
  notFound:"Nog niet gevonden",emptyTitle:"Nog niet gevonden",emptyBody:"Voor {name} zijn nog geen ouders gevonden. Zodra er ouders in de stamboom staan, zie je hier meer.",emptyPeople:"Deze stamboom bevat nog geen personen."},
 en:{loading:"Loading family tree…",loadError:"Could not load the family tree ({msg}).",title:"Family tree",titleFam:"{name} family tree",titleOf:"Family tree of {name}",
- v_familie:"Family",dir:"Direction",dir_v:"Vertical",dir_h:"Horizontal",madeWith:"Made with {link} v{v}",ln_btn:"In the tree",ln_btn_t:"Show this line in the family tree",ln_title:"You're looking at the line from the story",ln_story:"Back to the story",ln_hide:"Hide line",updated:"Last updated: {d}",v_tree:"Tree",modes:"What do you want to see?",rp_title:"Start with…",rp_sub:"The story, the cards and the family tree all start with this person.",rp_other:"Find someone else…",rp_btn:"Choose another start person",v_waaier:"Fan",v_kosmos:"Cosmos",tabs:"View",startPeople:"Start person",
+ v_familie:"Family",fs_on:"Full screen",fs_off:"Exit full screen",dir:"Direction",dir_v:"Vertical",dir_h:"Horizontal",madeWith:"Made with {link} v{v}",ln_btn:"In the tree",ln_btn_t:"Show this line in the family tree",ln_title:"You're looking at the line from the story",ln_story:"Back to the story",ln_hide:"Hide line",updated:"Last updated: {d}",v_tree:"Tree",modes:"What do you want to see?",rp_title:"Start with…",rp_sub:"The story, the cards and the family tree all start with this person.",rp_other:"Find someone else…",rp_btn:"Choose another start person",v_waaier:"Fan",v_kosmos:"Cosmos",tabs:"View",startPeople:"Start person",
  search:"Find a person",searchPh:"Name, year or place",searchEmpty:"Type a name, year or place",searchNone:"No one found",searchAnc:"Ancestors of {name}",searchOthers:"Others",searchPeople:"People",genShort:"gen. {n}",
  back:"Back",backTitle:"Previous start person",gens:"Generations",color:"Colour",
  c_lijn:"Grandparent line",c_land:"Country of birth",c_zek_v:"Certainty (verification)",c_zek_d:"Certainty (direct line)",
@@ -940,7 +948,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.103",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.104",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -1991,6 +1999,20 @@ function setRootHard(i){startSave(i);if(i===state.root)return;state.hist.push(st
 function startKey(){const s=P[META.starts[0].persoon];return "stamboomStart:"+(s&&s.id!=null?s.id:"")+"|"+(s?s.n||"":"")}
 function startSave(i){if(!P[i]||P[i].id==null)return;try{localStorage.setItem(startKey(),String(P[i].id))}catch(e){}}
 function startLoad(){let v=null;try{v=localStorage.getItem(startKey())}catch(e){}return v?P.findIndex(p=>p.id!=null&&String(p.id)===v):-1}
+/* ===== FULL SCREEN (Family and Descendants): the button at the bottom of `.famctl`. The target is #stage, which survives render(),
+   so opening a branch keeps full screen. The browser's own full screen where it exists; else (iPhone) #stage covers the window
+   (class `fsx` in both cases, so the CSS is one). Esc, the button or leaving the view ends it. */
+const FS_IN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  FS_OUT='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function treeFsOn(){return $("stage").classList.contains("fsx")}
+function treeFsBtn(){const on=treeFsOn(),t=_t(on?"fs_off":"fs_on");return `<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="fs" aria-label="${t}" title="${t}" aria-pressed="${on}">${on?FS_OUT:FS_IN}</button>`}
+function treeFs(on){const st=$("stage");if(on==null)on=!treeFsOn();if(on===treeFsOn())return;
+  st.classList.toggle("fsx",on);document.body.classList.toggle("fsx-on",on);
+  if(on){if(st.requestFullscreen&&!document.fullscreenElement)st.requestFullscreen().catch(()=>{})}
+  else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  render()}
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&treeFsOn())treeFs(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&treeFsOn()&&!document.fullscreenElement&&!document.querySelector("dialog[open]"))treeFs(false)});
 function drawFamilie(){
   const F=famState(),r=state.root,LN=lineInfo(),{CW,CH,GAP,ROWGAP}=FAM,SLOT=CW+GAP,ROWH=CH+ROWGAP;
   const stats=ancestorStats(r);
@@ -2153,7 +2175,7 @@ function drawFamilie(){
   const center=(c,smooth)=>{if(!c)return;const R=rect(c),tx=PADX+(R.x+R.w/2)*F.z-sc.clientWidth*(HZ?(sc.clientWidth<700?.26:.4):.5),ty=PADY+(R.y+R.h/2)*F.z-sc.clientHeight*(HZ?.5:.55);sc.scrollTo({left:tx,top:ty,behavior:smooth?"smooth":"auto"})};
   const zoomTo=(nz,ax,ay)=>{nz=Math.max(.3,Math.min(1.8,nz));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2}const cxp=(sc.scrollLeft+ax-PADX)/F.z,cyp=(sc.scrollTop+ay-PADY)/F.z;F.z=nz;
     sizer.style.width=PW*nz+2*PADX+"px";sizer.style.height=PH*nz+2*PADY+"px";inn.style.transform=`scale(${nz})`;sc.scrollLeft=PADX+cxp*nz-ax;sc.scrollTop=PADY+cyp*nz-ay;drawMap()};
-  ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="in")zoomTo(F.z*1.2);else if(a==="out")zoomTo(F.z/1.2);else center(rootCard,true)};
+  ctl.insertAdjacentHTML("beforeend",treeFsBtn());ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="fs")return treeFs();if(a==="in")zoomTo(F.z*1.2);else if(a==="out")zoomTo(F.z/1.2);else center(rootCard,true)};
   sc.addEventListener("wheel",e=>{e.preventDefault();const b=sc.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
     zoomTo(F.z*Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
   /* mouse drag to pan */
@@ -3422,7 +3444,7 @@ function drawNazaten(){
     sizer.style.width=PW*Z+2*PADX+"px";sizer.style.height=PH*Z+2*PADY+"px";inn.style.transform=`scale(${Z})`;sc.scrollLeft=PADX+cxp*Z-ax;sc.scrollTop=PADY+cyp*Z-ay;save()};
   const center=(n,smooth,top)=>{const R=rect(n),cx=R.x+R.w/2,cy=R.y+R.h/2;
     sc.scrollTo({left:PADX+cx*Z-sc.clientWidth*(top&&HZ?.18:.5),top:PADY+cy*Z-sc.clientHeight*(top&&!HZ?.18:.5),behavior:smooth?"smooth":"auto"})};
-  ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="in")zoomTo(Z*1.2);else if(a==="out")zoomTo(Z/1.2);else if(a==="me")center(rn,true);else center(root,true,true)};
+  ctl.insertAdjacentHTML("beforeend",treeFsBtn());ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="fs")return treeFs();if(a==="in")zoomTo(Z*1.2);else if(a==="out")zoomTo(Z/1.2);else if(a==="me")center(rn,true);else center(root,true,true)};
   sc.addEventListener("wheel",e=>{e.preventDefault();const b=sc.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
     zoomTo(Z*Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
   let dr=null,sup=false;sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||e.target.closest(".fbt"))return;e.preventDefault();dr={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop,id:e.pointerId,moved:false}});
@@ -3721,6 +3743,7 @@ function initGenSlider(){const sl=$("gens"),MIN=3,ticks=sl.querySelector(".gsl-t
   GSL_SHOW=()=>show(cur());show(cur())}
 function render(){
   hideTip(); // the hovered node is removed, so its mouseleave never comes
+  if(treeFsOn()&&state.view!=="familie"&&state.view!=="nazaten"){$("stage").classList.remove("fsx");document.body.classList.remove("fsx-on");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
   if(VIEW_GONE[state.view])state.view=VIEW_GONE[state.view];if(VIEW_GONE[state.lastTree])state.lastTree=VIEW_GONE[state.lastTree];if(state.lastTree==="kaart")state.lastTree="familie";
   const v=state.view;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"&&v!=="kaart"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("mapBtn").setAttribute("aria-pressed",v==="kaart"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst"||v==="kaart";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst"&&v!=="kaart")state.lastTree=v;
