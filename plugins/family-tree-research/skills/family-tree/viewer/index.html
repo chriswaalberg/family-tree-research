@@ -940,7 +940,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.101",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.102",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -3010,7 +3010,7 @@ function liveFollowMiss(i){const fam=state.view!=="familie",nm=slEsc(P[i].n);
 function liveFollowSet(on){LIVE.follow=on;LIVE.fpause=false;clearTimeout(LIVE.ft);LIVE.fq=[];try{localStorage.setItem("ftrFollow",on?"1":"0")}catch(e){}
   liveBar();if(on&&liveFollowing()){const f=liveFocus();LIVE.ffid=idOf(f);if(f>=0)liveFollowGo({id:idOf(f)})}}
 function liveFollowPause(){if(!LIVE.follow||LIVE.fpause||!LIVE.active)return;LIVE.fpause=true;clearTimeout(LIVE.ft);LIVE.fq=[];liveBar()}
-function liveApplyPending(){const d=LIVE.pending;if(!d)return;LIVE.pending=null;
+function liveApplyPending(){const d=LIVE.pending,t=$("liveToast");if(t)t.hidden=true;clearTimeout(LIVE.toastT);if(!d)return;LIVE.pending=null; /* the note goes, also when the news was already shown */
   if(SW)swClose();const dl=document.querySelector("dialog[open]");if(dl)dl.close();
   const wasStory=state.view==="verhaal",keep=wasStory&&state.vh?state.vh.path.map(idOf):null;
   liveSwap(d);
@@ -3272,7 +3272,7 @@ function relHtml(i){const v=relOf(i),r=state.root;if(i===r||!P[r])return "";cons
   if(v.kind==="sp")return `<div class="rl"><b>${slEsc(_t("rl_sp",{w:pw,p:short(P[v.via]),r:w,name:firstName(P[r])})+relSuffix(v.a,v.b))}</b><span class="rl-s">${relShare(v,r,v.via)}</span></div>`;
   return `<div class="rl"><b>${slEsc(relCap(_t("rl_spr",{w,p:short(P[v.via])+relSuffix(v.a,v.b),name:firstName(P[r])})))}</b><span class="rl-s">${relShare(v,v.via,i)}</span></div>`}
 /* ===== NAZATEN (Descendants): a tree that fans out downwards from a chosen founder (stamvader).
-   state.ds = {sv: GEDCOM id of the founder or null (= dsAuto: the oldest ancestor in the start person's male line), all: also through
+   state.ds = {sv: GEDCOM id of the founder or null (= dsAuto: the oldest ancestor carrying the start person's surname), all: also through
    daughters (off by default = only who carries the founder's name: sons' children, a daughter herself but not her children, unless a child
    carries the name; spelling variants by dsKey), tog: Map id → open/closed set by the reader, allOpen, pos: scroll + zoom kept across renders}.
    Open by default: DS.OPEN generations under the founder plus the whole line to the start person. Layout: a tidy tree (Reingold–Tilford idea:
@@ -3283,14 +3283,14 @@ const DS={OPEN:3,YOUNG:16,CW:118,CH:70,CWY:92,CHY:50,GAP:12,GGAP:26,ROWGAP:58,ZM
   HGAP:56,HGAPU:10};
 Object.assign(I18N.nl,{v_nazaten:"Nazaten",ds_of:"Nazaten van",ds_name:"Met de naam {name}",ds_all:"Alle nazaten",ds_open:"Alles open",ds_close:"Inklappen",
  ds_n:"{n} mensen · {g} generaties",ds_n1:"{n} mensen · 1 generatie",ds_more:"{n} nazaten tonen",ds_more1:"1 nazaat tonen",ds_less:"Tak inklappen",ds_btn:"Nazaten van {name}",
- ds_pickT:"Nazaten van wie?",ds_pickS:"Kies een stamvader: de boom waaiert vanaf hem of haar naar beneden uit.",ds_auto:"oudste in de mannelijke lijn van {name}",
+ ds_pickT:"Nazaten van wie?",ds_pickS:"Kies een stamvader: de boom waaiert vanaf hem of haar naar beneden uit.",ds_auto:"oudste {sur} in de lijn van {name}",
  ds_other:"Iemand anders zoeken",ds_none:"{name} heeft geen kinderen in de stamboom.",ds_home:"Naar de stamvader",ds_root:"Naar {name}",ds_kids:"{n} kinderen",ds_kids1:"1 kind",
- ds_modeT:"Wie tonen",ds_nameT:"Alleen wie de achternaam draagt: de takken gaan via de zonen; een dochter staat er zelf in, haar kinderen niet."});
+ ds_modeT:"Wie tonen",ds_nameT:"Alleen wie de achternaam draagt (spellingvarianten tellen mee); de lijn naar de startpersoon staat er altijd in."});
 Object.assign(I18N.en,{v_nazaten:"Descendants",ds_of:"Descendants of",ds_name:"Named {name}",ds_all:"All descendants",ds_open:"Open all",ds_close:"Collapse",
  ds_n:"{n} people · {g} generations",ds_n1:"{n} people · 1 generation",ds_more:"Show {n} descendants",ds_more1:"Show 1 descendant",ds_less:"Collapse branch",ds_btn:"Descendants of {name}",
- ds_pickT:"Descendants of whom?",ds_pickS:"Pick a founder: the tree fans out downwards from them.",ds_auto:"oldest in {name}'s male line",
+ ds_pickT:"Descendants of whom?",ds_pickS:"Pick a founder: the tree fans out downwards from them.",ds_auto:"oldest {sur} in {name}'s line",
  ds_other:"Find someone else",ds_none:"{name} has no children in the tree.",ds_home:"Go to the founder",ds_root:"Go to {name}",ds_kids:"{n} children",ds_kids1:"1 child",
- ds_modeT:"Who to show",ds_nameT:"Only who carries the surname: branches go through the sons; a daughter is shown herself, her children are not."});
+ ds_modeT:"Who to show",ds_nameT:"Only who carries the surname (spelling variants count); the line to the start person is always shown."});
 /* a surname as genealogists compare it: no prefixes (van, de, …), no accents, spelling variants share a skeleton (Bakker = Backer = Becker, Smit = Smits) */
 function dsKey(s){s=String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim()
   .replace(/^(('t|t|van|de|der|den|ter|ten|het|von|du|la|le|vd)\s+)+/,"");
@@ -3298,24 +3298,30 @@ function dsKey(s){s=String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"
     .replace(/[aeiouy' ]/g,"").replace(/h/g,"").replace(/(.)\1+/g,"$1");
   return s.replace(/[ns]+$/,"")||s}
 function dsState(){if(!state.ds){let all=false;try{all=localStorage.getItem("ftrDescAll")==="1"}catch(_){}state.ds={sv:null,all,tog:new Map(),allOpen:false,pos:null,for:null}}return state.ds}
-/* the oldest ancestor in someone's male line (themselves when the father is unknown) */
-function dsAuto(r){let i=r;const seen=new Set();while(P[i].f>=0&&!seen.has(i)){seen.add(i);i=P[i].f}return i}
+/* the default founder: up the line that carries the start person's surname (spelling variants count, dsKey): to the father when he
+   has it (or his surname is unknown and the mother's isn't it), to the mother when the name came through her (a child named after
+   the mother); it stops where nobody above carries it. Without a surname: the male line. */
+function dsAuto(r){let i=r;const seen=new Set(),K=dsKey(P[r].s);
+  while(!seen.has(i)){seen.add(i);const f=P[i].f,m=P[i].m,kf=f>=0?dsKey(P[f].s):null,km=m>=0?dsKey(P[m].s):null;
+    if(f>=0&&(!K||kf===K||!kf&&km!==K))i=f;else if(m>=0&&K&&km===K)i=m;else break}
+  return i}
 function dsSv(){const S=dsState(),i=S.sv!=null?ixOf(S.sv):-1;return i>=0?i:dsAuto(state.root)}
 /* open the Descendants view from person i (a person sheet's button, the picker, search) */
 function dsOpen(i){const S=dsState();S.sv=i===dsAuto(state.root)?null:idOf(i);S.tog=new Map();S.allOpen=false;S.pos=null;state.view="nazaten";render();scrollTo(0,0)}
 function dsBtn(i){const kids=(P[i].ch||[]).length;if(!kids||state.view==="nazaten"&&dsSv()===i)return"";return `<button type="button" class="btn" data-variant="outline" data-a="ds">${_t("ds_btn",{name:slEsc(firstName(P[i]))})}</button>`}
 function dsBtnWire(dlg,i,go){const b=dlg.querySelector('[data-a="ds"]');if(b)b.onclick=()=>go(()=>dsOpen(i))}
 /* children shown under i: everyone through sons (or a parent of unknown sex); through a daughter only a child with the founder's name; the line to the start person always */
-function dsKidsOf(i,K,all,anc){const p=P[i];
-  return (p.ch||[]).filter(c=>P[c]&&(P[c].f===i||P[c].m===i)&&(all||p.x!=="F"||anc.has(c)||(K&&dsKey(P[c].s)===K)))
+/* named mode: only children who carry the name (through a son also those without a known surname); the line to the start person always */
+function dsKidsOf(i,K,all,anc){const p=P[i],ok=c=>{if(all||anc.has(c))return true;if(!K)return p.x!=="F";const k=dsKey(P[c].s);return k===K||!k&&p.x!=="F"};
+  return (p.ch||[]).filter(c=>P[c]&&(P[c].f===i||P[c].m===i)&&ok(c))
     .sort((a,b)=>(P[a].by||9999)-(P[b].by||9999))}
 function dsYoung(p){return p.by&&p.dy&&p.dy-p.by<DS.YOUNG}
-/* founder picker: the tops of the male lines of the start person and their ancestors up to great-grandparents, then search */
+/* founder picker: the tops of the name lines (dsAuto) of the start person and their ancestors up to great-grandparents, then search */
 let SEARCH_DS=false;
 function dsPick(){let d=$("dsDlg");if(!d){d=document.createElement("dialog");d.id="dsDlg";d.className="rootdlg";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)d.close()})}
-  const r=state.root,cur=dsSv(),tops=[];const add=(a,why)=>{const t=dsAuto(a);if(!tops.some(x=>x.i===t))tops.push({i:t,why})};
-  add(r,_t("ds_auto",{name:firstName(P[r])}));
-  let gen=[r];for(let g=0;g<3;g++){const nx=[];for(const a of gen)for(const q of parentsOf(a)){nx.push(q);add(q,_t("ds_auto",{name:firstName(P[q])}))}gen=nx}
+  const r=state.root,cur=dsSv(),tops=[];const add=a=>{const t=dsAuto(a);if(!tops.some(x=>x.i===t))tops.push({i:t,why:_t("ds_auto",{name:firstName(P[a]),sur:(P[t].s||"").trim()||firstName(P[t])})})};
+  add(r);
+  let gen=[r];for(let g=0;g<3;g++){const nx=[];for(const a of gen)for(const q of parentsOf(a)){nx.push(q);add(q)}gen=nx}
   d.innerHTML=`<h2>${_t("ds_pickT")}</h2><p>${_t("ds_pickS")}</p><div class="rp-list">${tops.filter(t=>(P[t.i].ch||[]).length).slice(0,9).map(t=>`<button type="button" data-p="${t.i}" class="${t.i===cur?"on":""}"><span><b>${slEsc(P[t.i].n)}</b><small class="ds-why">${slEsc(t.why)}</small></span><span>${slEsc(yrs(P[t.i]))}</span></button>`).join("")}</div><button type="button" class="rp-search">⌕ ${_t("ds_other")}</button>`;
   d.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{d.close();dsOpen(+b.dataset.p)});
   d.querySelector(".rp-search").onclick=()=>{d.close();SEARCH_DS=true;if(SEARCH_OPEN)SEARCH_OPEN()};
