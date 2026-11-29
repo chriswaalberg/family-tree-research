@@ -520,6 +520,8 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .mode:focus-visible{outline:2px solid #e8d5aa;outline-offset:2px}
 .m-story::before{content:"\2726"}
 .m-cards::before{content:"\25B6";font-size:10px}
+/* five modes on a phone: icon above the word */
+@media(max-width:560px){.modes .mode{flex-direction:column;gap:3px;padding:6px 2px;font-size:12px;line-height:1.1;min-width:0}.modes .mode svg{width:16px;height:16px}.m-story::before,.m-cards::before{font-size:13px;line-height:16px}}
 .mode[aria-pressed="true"]{background:var(--parch2);color:var(--walnut);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .topband #tabs[hidden]{display:none}
 /* "Interesting people" (Story only): sits where the tree tabs sit, in the same pill */
@@ -850,13 +852,12 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
   <div class="tools"><div class="langsw" id="langsw" role="group" aria-label="Language / Taal"><button type="button" data-l="en" lang="en" title="English">EN</button><button type="button" data-l="nl" lang="nl" title="Nederlands">NL</button></div>
     <button type="button" class="btn sbtn" data-variant="outline" id="searchBtn" aria-haspopup="dialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span data-t="search"></span><kbd class="kbd">/</kbd></button></div></div>
   <div class="bar">
-    <div class="modes" role="group" data-t-aria="modes"><button type="button" class="mode m-story" id="storyBtn" data-v="verhaal" aria-pressed="false"><span data-t="v_verhaal"></span></button><button type="button" class="mode m-cards" id="swBtn" data-t-title="sw_btn_t"><span data-t="sw_btn"></span></button><button type="button" class="mode m-tree" id="treeBtn" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span data-t="v_tree"></span></button><button type="button" class="mode m-list" id="listBtn" data-v="lijst" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-t="v_lijst"></span></button></div>
+    <div class="modes" role="group" data-t-aria="modes"><button type="button" class="mode m-story" id="storyBtn" data-v="verhaal" aria-pressed="false"><span data-t="v_verhaal"></span></button><button type="button" class="mode m-cards" id="swBtn" data-t-title="sw_btn_t"><span data-t="sw_btn"></span></button><button type="button" class="mode m-tree" id="treeBtn" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span data-t="v_tree"></span></button><button type="button" class="mode m-map" id="mapBtn" data-v="kaart" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-t="v_kaart"></span></button><button type="button" class="mode m-list" id="listBtn" data-v="lijst" aria-pressed="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-t="v_lijst"></span></button></div>
     <div class="tabs" id="tabs"><nav role="tablist" aria-orientation="horizontal" data-t-aria="tabs">
       <button type="button" role="tab" data-v="familie" data-t="v_familie"></button>
       <button type="button" role="tab" data-v="nazaten" data-t="v_nazaten"></button>
       <button type="button" role="tab" data-v="waaier" data-t="v_waaier"></button>
       <button type="button" role="tab" data-v="kosmos" data-t="v_kosmos"></button>
-      <button type="button" role="tab" data-v="kaart" data-t="v_kaart"></button>
     </nav></div>
     <div id="vhPickWrap" hidden></div>
     <div id="starts" role="group" hidden></div>
@@ -910,7 +911,7 @@ nl:{loading:"Stamboom laden…",loadError:"Kon de stamboom niet laden ({msg}).",
  zoomIn:"Inzoomen",zoomOut:"Uitzoomen",home:"Naar startpersoon",living:"Levend",
  notFound:"Nog niet gevonden",emptyTitle:"Nog niet gevonden",emptyBody:"Voor {name} zijn nog geen ouders gevonden. Zodra er ouders in de stamboom staan, zie je hier meer.",emptyPeople:"Deze stamboom bevat nog geen personen."},
 en:{loading:"Loading family tree…",loadError:"Could not load the family tree ({msg}).",title:"Family tree",titleFam:"{name} family tree",titleOf:"Family tree of {name}",
- v_familie:"Family",dir:"Direction",dir_v:"Vertical",dir_h:"Horizontal",madeWith:"Made with {link} v{v}",ln_btn:"In the tree",ln_btn_t:"Show this line in the family tree",ln_title:"You're looking at the line from the story",ln_story:"Back to the story",ln_hide:"Hide line",updated:"Last updated: {d}",v_tree:"Family tree",modes:"What do you want to see?",rp_title:"Start with…",rp_sub:"The story, the cards and the family tree all start with this person.",rp_other:"Find someone else…",rp_btn:"Choose another start person",v_waaier:"Fan",v_kosmos:"Cosmos",tabs:"View",startPeople:"Start person",
+ v_familie:"Family",dir:"Direction",dir_v:"Vertical",dir_h:"Horizontal",madeWith:"Made with {link} v{v}",ln_btn:"In the tree",ln_btn_t:"Show this line in the family tree",ln_title:"You're looking at the line from the story",ln_story:"Back to the story",ln_hide:"Hide line",updated:"Last updated: {d}",v_tree:"Tree",modes:"What do you want to see?",rp_title:"Start with…",rp_sub:"The story, the cards and the family tree all start with this person.",rp_other:"Find someone else…",rp_btn:"Choose another start person",v_waaier:"Fan",v_kosmos:"Cosmos",tabs:"View",startPeople:"Start person",
  search:"Find a person",searchPh:"Name, year or place",searchEmpty:"Type a name, year or place",searchNone:"No one found",searchAnc:"Ancestors of {name}",searchOthers:"Others",searchPeople:"People",genShort:"gen. {n}",
  back:"Back",backTitle:"Previous start person",gens:"Generations",color:"Colour",
  c_lijn:"Grandparent line",c_land:"Country of birth",c_zek_v:"Certainty (verification)",c_zek_d:"Certainty (direct line)",
@@ -939,7 +940,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.100",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.101",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2399,17 +2400,17 @@ function mapStops(p){const out=[],add=(pl,y,k)=>{const c=mapCo(pl);if(!c)return;
   if(p.dplac)add(p.dplac,p.dy,"d");return out}
 
 /* ===== SWIPE (experimental Swipe Stories: full-screen cards that play by themselves, built from the Story view) ===== */
-Object.assign(I18N.nl,{sw_btn:"Kaarten",sw_btn_t:"Het verhaal als kaarten die vanzelf doorlopen",sw_close:"Sluiten",sw_pause:"Pauze",sw_play:"Verder",sw_next:"Volgende",sw_prev:"Vorige",
+Object.assign(I18N.nl,{sw_btn:"Insta",sw_btn_t:"Het verhaal als kaarten die vanzelf doorlopen",sw_close:"Sluiten",sw_pause:"Pauze",sw_play:"Verder",sw_next:"Volgende",sw_prev:"Vorige",
  sw_hint:"Tik rechts: verder · tik links: terug · vasthouden: pauze · omhoog vegen: een generatie verder terug",
  sw_family:"Gezin",sw_sibs:"Broers en zussen",
- bg_title:"Kaartbudget",bg_intro:"Hoeveel kaarten laat Kaarten zien als je bij deze persoon begint, en hoe lang is de langste reeks met alleen tekst? Doel: hooguit {max} kaarten en {run} tekstkaarten op rij. Kaarten met een beeld (ook tekst óp een beeld) breken een reeks.",
+ bg_title:"Kaartbudget",bg_intro:"Hoeveel kaarten laat Insta zien als je bij deze persoon begint, en hoe lang is de langste reeks met alleen tekst? Doel: hooguit {max} kaarten en {run} tekstkaarten op rij. Kaarten met een beeld (ook tekst óp een beeld) breken een reeks.",
  bg_who:"Persoon",bg_ownn:"Uit het verhaal",bg_viewer:"Van de viewer",bg_g_map:"landkaart",bg_g_era:"meegemaakt",bg_g_events:"in die tijd",bg_g_life:"leven",bg_g_tgimg:"tijdgeestbeeld",bg_g_person:"persoon en gezin",bg_g_sib:"bijzonder familielid",bg_n:"Kaarten",bg_run:"Tekst op rij",bg_where:"Waar",bg_ok:"in orde",bg_close:"Sluiten",bg_card:"kaart {n}",
  bg_many:"Te veel kaarten: voeg verhaalkaarten samen of laat er een paar weg.",bg_long:"Te lange reeks tekst: geef een kaart in deze reeks een beeld (\"kaart\" bij het beeld) of voeg kaarten samen.",
  bg_own:"Met een eigen verhaal",bg_other:"Zonder eigen verhaal, maar boven het doel",bg_none:"Niemand.",sw_era:"Meegemaakt",sw_doc:"Bekijk document",sw_view:"Bekijk beeld",sw_nextp:"hierna: {name}",sw_route:"Afgelegde route",sw_death:"Afscheid",sw_scan:"Hele krant",sw_page:"Hele bladzijde",tg_k_document:"Uit het archief",tg_k_foto:"Een foto uit die tijd",tg_k_tekening:"Een tekening uit die tijd",tg_k_prent:"Een prent uit die tijd",tg_k_schilderij:"Een schilderij uit die tijd",tg_k_kaart:"Een kaart uit die tijd",tg_k_munt:"Een munt uit die tijd",tg_k_affiche:"Een affiche uit die tijd",tg_k_krant:"Uit de krant",tg_k_x:"Een beeld uit die tijd",sw_birth:"Geboren"});
-Object.assign(I18N.en,{sw_btn:"Cards",sw_btn_t:"The story as cards that play by themselves",sw_close:"Close",sw_pause:"Pause",sw_play:"Play",sw_next:"Next",sw_prev:"Previous",
+Object.assign(I18N.en,{sw_btn:"Insta",sw_btn_t:"The story as cards that play by themselves",sw_close:"Close",sw_pause:"Pause",sw_play:"Play",sw_next:"Next",sw_prev:"Previous",
  sw_hint:"Tap right: next · tap left: back · hold: pause · swipe up: one generation further back",
  sw_family:"Family",sw_sibs:"Brothers and sisters",
- bg_title:"Card budget",bg_intro:"How many cards does Cards show when you start at this person, and how long is the longest run of text only? Aim: at most {max} cards and {run} text cards in a row. Cards with an image (also text on an image) break a run.",
+ bg_title:"Card budget",bg_intro:"How many cards does Insta show when you start at this person, and how long is the longest run of text only? Aim: at most {max} cards and {run} text cards in a row. Cards with an image (also text on an image) break a run.",
  bg_who:"Person",bg_ownn:"From the story",bg_viewer:"From the viewer",bg_g_map:"map",bg_g_era:"lived through",bg_g_events:"around that time",bg_g_life:"life",bg_g_tgimg:"zeitgeist image",bg_g_person:"person and family",bg_g_sib:"remarkable relative",bg_n:"Cards",bg_run:"Text in a row",bg_where:"Where",bg_ok:"fine",bg_close:"Close",bg_card:"card {n}",
  bg_many:"Too many cards: merge story cards or leave a few out.",bg_long:"Too much text in a row: give a card in this run an image (\"card\" on the image) or merge cards.",
  bg_own:"With an own story",bg_other:"Without an own story, but over the aim",bg_none:"Nobody.",sw_era:"Lived through",sw_doc:"View document",sw_view:"View image",sw_nextp:"next: {name}",sw_route:"Route so far",sw_death:"Farewell",sw_scan:"Whole page",sw_page:"Whole page",tg_k_document:"From the archive",tg_k_foto:"A photo from that time",tg_k_tekening:"A drawing from that time",tg_k_prent:"A print from that time",tg_k_schilderij:"A painting from that time",tg_k_kaart:"A map from that time",tg_k_munt:"A coin from that time",tg_k_affiche:"A poster from that time",tg_k_krant:"From the newspaper",tg_k_x:"An image from that time",sw_birth:"Born"});
@@ -3433,7 +3434,7 @@ function drawNazaten(){
   requestAnimationFrame(place0);setTimeout(place0,60); /* a timer too: a hidden window gets no animation frames */
   return out}
 
-/* ===== KAART ("Where they lived", view `kaart`, a tree tab after Cosmos): the start person's direct ancestors as dots on the paper map
+/* ===== KAART ("Where they lived", view `kaart`, its own mode `#mapBtn` between Family tree and List): the start person's direct ancestors as dots on the paper map
    (the same Natural Earth base as the Story maps: mapBase/mapFlat), each where they lived in the chosen year (`woon` periods; before the first
    one = the first, between two = the last one begun; no `woon`: birth place, else death place), coloured by grandparent line (LINE_COL;
    the start person and parents dark). Precision regio/land = a dashed ring. Year mode: everyone alive that year. Per generation: one
@@ -3711,9 +3712,9 @@ function initGenSlider(){const sl=$("gens"),MIN=3,ticks=sl.querySelector(".gsl-t
   GSL_SHOW=()=>show(cur());show(cur())}
 function render(){
   hideTip(); // the hovered node is removed, so its mouseleave never comes
-  if(VIEW_GONE[state.view])state.view=VIEW_GONE[state.view];if(VIEW_GONE[state.lastTree])state.lastTree=VIEW_GONE[state.lastTree];
+  if(VIEW_GONE[state.view])state.view=VIEW_GONE[state.view];if(VIEW_GONE[state.lastTree])state.lastTree=VIEW_GONE[state.lastTree];if(state.lastTree==="kaart")state.lastTree="familie";
   const v=state.view;
-  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst")state.lastTree=v;
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"&&v!=="kaart"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("mapBtn").setAttribute("aria-pressed",v==="kaart"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst"||v==="kaart";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst"&&v!=="kaart")state.lastTree=v;
   document.querySelectorAll("#starts [data-p]").forEach(b=>b.dataset.variant=+b.dataset.p===state.root?"primary":"outline");
   const hasP=parentsOf(state.root).length>0,ctl=(v==="waaier"||v==="kosmos")&&hasP;$("genWrap").style.display=ctl?"":"none";$("colorWrap").style.display=ctl?"":"none";$("sibsWrap").style.display=v==="kosmos"&&hasP?"":"none";{const dw=$("dirWrap"),on=v==="familie"||v==="nazaten";dw.style.display=on?"":"none";if(on)dw.querySelectorAll("[data-dir]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dir===treeDir(v)?"true":"false"))}$("ksSibs").checked=!!state.ksSibs;$("sibsWrap").title=_t("ks_sibs_t");if(typeof GSL_SHOW==="function")GSL_SHOW();
   const opts=[["lijn",_t("c_lijn")],["land",_t("c_land")],["zekerheid",v==="waaier"?_t("c_zek_v"):_t("c_zek_d")],["lijnzek",_t("c_zek_l",{name:firstName(P[state.root])})]];
@@ -3780,7 +3781,7 @@ fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.
   $("color").onchange=e=>{state.color=e.target.value;render()};
   $("ksSibs").onchange=e=>{state.ksSibs=e.target.checked;try{localStorage.setItem("ftrCosmosSibs",state.ksSibs?"1":"")}catch(_){}render()};
   try{state.ksSibs=localStorage.getItem("ftrCosmosSibs")==="1"}catch(_){}
-  document.querySelectorAll("#tabs button,#storyBtn,#listBtn").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;lineFit(b.dataset.v==="familie");render()});
+  document.querySelectorAll("#tabs button,#storyBtn,#listBtn,#mapBtn").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;lineFit(b.dataset.v==="familie");render()});
   $("swBtn").onclick=()=>swOpen(state.root);
   $("dirWrap").addEventListener("click",e=>{const b=e.target.closest("[data-dir]");if(!b||b.dataset.dir===treeDir(state.view))return;treeDirSet(state.view,b.dataset.dir);if(state.view==="familie")famState().anchor=null;if(state.view==="nazaten"&&state.ds)state.ds.pos=null;render()});
   $("treeBtn").onclick=()=>{state.view=state.lastTree||"familie";lineFit(state.view==="familie");render()};
