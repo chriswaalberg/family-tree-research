@@ -949,7 +949,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.107",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.108",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2907,7 +2907,7 @@ function liveSwap(d){
   D=d;P=prepareData(d);LANG=L;document.documentElement.lang=L;langTitle();idxBuild();
   LC_CACHE=null;ADOPT_CACHE=null;HAS_ADOPT=null;VH_RICH=null;VH_DEPTH=null;VH_STO=null;VH_PICK=null;MAP_GEO=null;SEARCH_IDX=null;
   const oldRoot=c.root&&oldP.find(p=>String(p.id)===c.root),lost=liveRestore(c),ch=liveDiff(oldP,P);
-  ch.added.forEach(id=>LIVE.pop.add(id));ch.changed.forEach(id=>LIVE.chg.add(id));
+  ch.added.forEach(id=>LIVE.pop.add(id));ch.changed.forEach(id=>LIVE.chg.add(id));{const l=liveLatest(ch.added.concat(ch.changed));if(l)LIVE.lastId=l}
   /* Family: new parents of someone already in view open that branch, so they can be seen arriving */
   const fq=liveFollowQueue(ch);
   /* repeated until nothing changes: a round can bring parents and grandparents at once, in any order, so the grandparents
@@ -3048,8 +3048,7 @@ function liveFollowMiss(i){const fam=state.view!=="familie",nm=slEsc(P[i].n);
 function liveFollowSet(on){LIVE.follow=on;LIVE.fpause=false;clearTimeout(LIVE.ft);LIVE.fq=[];try{localStorage.setItem("ftrFollow",on?"1":"0")}catch(e){}
   liveBar();if(on&&liveFollowing()){const f=liveFocus();LIVE.ffid=idOf(f);if(f>=0){liveFollowGo({id:idOf(f)});return}
     /* nobody in focus: go to whoever was added or changed last, so turning it on always shows something */
-    const k=p=>{const a=p.gewijzigd||p.toegevoegd;return a?String(a[0]||"")+"|"+String(a[3]||0).padStart(9,"0"):""};let best=-1,bk="";
-    P.forEach((p,i)=>{const x=k(p);if(x>bk){bk=x;best=i}});
+    let best=-1,bk="";P.forEach((p,i)=>{const x=liveStamp(p);if(x>bk){bk=x;best=i}});
     if(best>=0)liveFollowGo({id:idOf(best)});else liveToast(`<span class="lv-dot" aria-hidden="true"></span>${_t("lv_fwait")}`)}}
 function liveFollowPause(){if(!LIVE.follow||LIVE.fpause||!LIVE.active)return;LIVE.fpause=true;clearTimeout(LIVE.ft);LIVE.fq=[];liveBar()}
 function liveApplyPending(){const d=LIVE.pending,t=$("liveToast");if(t)t.hidden=true;clearTimeout(LIVE.toastT);if(!d)return;LIVE.pending=null; /* the note goes, also when the news was already shown */
@@ -3089,7 +3088,9 @@ async function liveTick(){clearTimeout(LIVE.timer);if(!LIVE.on)return;
 async function liveVersion(v,srvNow){LIVE.v=v;const s=v.sessie||{},now=srvNow||v.nu;
   LIVE.active=!!(s.laatst&&now&&now-s.laatst<LIVE_CFG.STALE_MIN*60);
   LIVE.nieuw=new Set((v.nieuw||[]).map(String));LIVE.focusRaw=v.focus||null;
-  if(LIVE.n==null)LIVE.n=v.n;
+  if(LIVE.n==null){LIVE.n=v.n;if(s.start&&!LIVE.lastId){const i=P.map((p,k)=>k).reduce((b,k)=>b<0||liveStamp(P[k])>liveStamp(P[b])?k:b,-1),
+      m=i>=0&&/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(liveStamp(P[i]));
+    if(m&&new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5])/1000>=s.start-120)LIVE.lastId=idOf(i)}}
   else if(v.n!==LIVE.n&&!LIVE.busy){LIVE.busy=true;
     try{const r=await fetch("data.json?n="+encodeURIComponent(v.n),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();
       LIVE.n=v.n;if(liveSafe())liveSwap(d);else{LIVE.pending=d;liveToast(`<span class="lv-dot" aria-hidden="true"></span>${_t("lv_pend")} <u>${_t("lv_show")}</u>`,liveApplyPending)}}
@@ -3097,7 +3098,11 @@ async function liveVersion(v,srvNow){LIVE.v=v;const s=v.sessie||{},now=srvNow||v
   else if(LIVE.pending&&liveSafe())liveApplyPending();
   liveDecor();
   if(liveFollowing()&&!LIVE.fq.length){const fid=idOf(LIVE.focus);if(fid&&fid!==LIVE.ffid){LIVE.ffid=fid;liveFollowGo({id:fid})}else if(!fid)LIVE.ffid=null}}
-function liveFocus(){const f=LIVE.focusRaw;if(!f||!LIVE.active)return -1;let i=ixOf(f);if(i>=0)return i;
+/* who the research is on: the focus it sets (live.py focus), else whoever it changed last (LIVE.lastId), so a session that forgets
+   to set a focus is still visible */
+function liveStamp(p){const a=p&&(p.gewijzigd||p.toegevoegd);return a?String(a[0]||"")+"|"+String(a[3]||0).padStart(9,"0"):""}
+function liveLatest(ids){let best=null,bk="";for(const id of ids){const k=liveStamp(P[ixOf(id)]);if(best==null||k>bk){bk=k;best=id}}return best}
+function liveFocus(){const f=LIVE.focusRaw;if(!LIVE.active)return -1;if(!f)return LIVE.lastId?ixOf(LIVE.lastId):-1;let i=ixOf(f);if(i>=0)return i;
   const q=NORM(f).trim();i=P.findIndex(p=>NORM(p.n)===q);if(i<0)i=P.findIndex(p=>NORM(p.n).startsWith(q));return i}
 
 /* ---- the marks: after every render and every check */
