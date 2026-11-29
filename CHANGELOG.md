@@ -6,6 +6,7 @@ One line per version from 0.9.38 on; older versions are in the git history (`git
 
 - `archives.py` (`oa scans`, `saa`) fetches Memorix scans through IIIF at up to 5000 px instead of the 1920×1080 thumbnail (falls back to it): Amsterdam, Brabant (BHIC) and Gouda church-book scans came in at 1080 px high, too small to read old handwriting or crop one entry from.
 
+- **0.9.107** — Follow live: a new source image, photo, source or story text counts as a change to that person, so the viewer goes there (research that only adds scans was invisible before). Turning Follow live on goes straight to the person in focus, else to whoever changed last, else says it is waiting.
 - **0.9.106** — Ancestors and Descendants look the same: both sit in the white frame with a bar on top, holding Open all, the count and, on the right, the ↑ Ancestors / ↓ Descendants and direction switches (moved out of the settings bar; on a phone the direction shows arrows only). Ancestors gets Open all / Collapse too (a real tree of 1,429 ancestors opens in about half a second).
 - **0.9.105** — Family and Descendants are one tab: **Family**, with a switch ↑ Ancestors / ↓ Descendants next to Direction. The Family tab remembers which one you had; "Descendants of …" on a person card and old #nazaten links still open the descendants.
 - **0.9.104** — Full screen button in Family and Descendants (bottom of the zoom buttons): the tree fills the screen and stays so while branches open; Esc or the button ends it. On an iPhone, where the browser can't, it fills the window.

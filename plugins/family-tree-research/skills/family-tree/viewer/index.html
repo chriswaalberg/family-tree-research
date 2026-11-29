@@ -949,7 +949,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.106",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.107",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2851,14 +2851,14 @@ Object.assign(I18N.nl,{lv_live:"Live",lv_now:"Er wordt nu onderzoek gedaan",lv_a
  lv_and:" en ",lv_pend:"Er is nieuws in de stamboom.",lv_show:"Laten zien",lv_lost:"{name} staat niet meer in de stamboom; je bent terug bij {start}.",
  lv_found:"Net gevonden, bij het onderzoek van nu.",lv_wip:"Nieuw in de stamboom sinds {d}.",lv_later:"Foto's en een verhaal volgen later.",
  lv_focus:"Wordt nu onderzocht",lv_tag_new:"✦ net gevonden",lv_tag_wip:"✦ nieuw",
- lv_follow:"Volg live",lv_following:"Volgt live",lv_fpaused:"Volgen gepauzeerd",lv_fagain:"Volg weer",lv_follow_t:"Ga vanzelf naar wie er nieuw is of nu onderzocht wordt",
+ lv_follow:"Volg live",lv_fwait:"Volgt live: zodra er iets verandert, ga ik erheen.",lv_following:"Volgt live",lv_fpaused:"Volgen gepauzeerd",lv_fagain:"Volg weer",lv_follow_t:"Ga vanzelf naar wie er nieuw is of nu onderzocht wordt",
  lv_fmiss:"{name} staat niet in deze weergave.",lv_fshow:"Toon in Familie",lv_fcard:"Bekijk {name}"});
 Object.assign(I18N.en,{lv_live:"Live",lv_now:"Research is going on right now",lv_at:"now at {name}",lv_new1:"New in the family tree: {names}",
  lv_newN:"New in the family tree: {names} and {n} others",lv_newN1:"New in the family tree: {names} and 1 other",lv_chg1:"1 person updated",lv_chgN:"{n} people updated",
  lv_and:" and ",lv_pend:"There is news in the family tree.",lv_show:"Show",lv_lost:"{name} is no longer in the family tree; you are back at {start}.",
  lv_found:"Just found, in the research going on now.",lv_wip:"New in the family tree since {d}.",lv_later:"Photos and a story will follow later.",
  lv_focus:"Being researched now",lv_tag_new:"✦ just found",lv_tag_wip:"✦ new",
- lv_follow:"Follow live",lv_following:"Following live",lv_fpaused:"Following paused",lv_fagain:"Follow again",lv_follow_t:"Go by itself to whoever is new or being researched now",
+ lv_follow:"Follow live",lv_fwait:"Following live: as soon as something changes, I'll go there.",lv_following:"Following live",lv_fpaused:"Following paused",lv_fagain:"Follow again",lv_follow_t:"Go by itself to whoever is new or being researched now",
  lv_fmiss:"{name} is not in this view.",lv_fshow:"Show in Family",lv_fcard:"View {name}"});
 const LIVE={on:false,url:"",every:20,n:null,v:null,active:false,nieuw:new Set(),focus:-1,pending:null,pop:new Set(),chg:new Set(),timer:0,busy:false,fails:0,toastT:0,
   follow:false,fpause:false,fq:[],ft:0,ffid:null};
@@ -2884,10 +2884,12 @@ function liveRestore(c){const set=a=>new Set((a||[]).map(ixOf).filter(i=>i>=0));
 
 /* ---- what changed between two versions, by id */
 function liveDiff(oldP,newP){const om=new Map(oldP.map(p=>[String(p.id),p])),nm=new Map(newP.map(p=>[String(p.id),p]));
-  const oid=(L,i)=>i!=null&&i>=0&&L[i]?String(L[i].id):"",ct=(p,k)=>p.c&&p.c[k]?p.c[k][0]:"";
+  const oid=(L,i)=>i!=null&&i>=0&&L[i]?String(L[i].id):"",ct=(p,k)=>p.c&&p.c[k]?p.c[k][0]:"",
+    /* new scans, photos, sources or story text count as a change too (research that only adds source images is still news) */
+    ms=p=>mediaList(p).map(m=>m.bestand).join("|")+"#"+(Array.isArray(p.bronnen)?p.bronnen.length:0)+"#"+(p.verhaal?JSON.stringify(p.verhaal).length:0);
   const added=[],changed=[],removed=[];
   for(const [id,p] of nm){const o=om.get(id);if(!o){added.push(id);continue}
-    if(o.n!==p.n||oid(oldP,o.f)!==oid(newP,p.f)||oid(oldP,o.m)!==oid(newP,p.m)||ct(o,"f")!==ct(p,"f")||ct(o,"m")!==ct(p,"m")||o.bdate!==p.bdate||o.ddate!==p.ddate)changed.push(id)}
+    if(o.n!==p.n||oid(oldP,o.f)!==oid(newP,p.f)||oid(oldP,o.m)!==oid(newP,p.m)||ct(o,"f")!==ct(p,"f")||ct(o,"m")!==ct(p,"m")||o.bdate!==p.bdate||o.ddate!==p.ddate||ms(o)!==ms(p))changed.push(id)}
   for(const id of om.keys())if(!nm.has(id))removed.push(id);
   return {added,changed,removed}}
 
@@ -3044,7 +3046,11 @@ function liveFollowMiss(i){const fam=state.view!=="familie",nm=slEsc(P[i].n);
   liveToast(`<span class="lv-dot" aria-hidden="true"></span>${fam?_t("lv_fmiss",{name:`<b>${nm}</b>`})+` <u>${_t("lv_fshow")}</u>`:`<u>${_t("lv_fcard",{name:`<b>${nm}</b>`})}</u>`}`,
     ()=>{$("liveToast").hidden=true;if(fam&&famOpenFor(i)){state.view="familie";famState().focus=i;render()}else personSheet(i)})}
 function liveFollowSet(on){LIVE.follow=on;LIVE.fpause=false;clearTimeout(LIVE.ft);LIVE.fq=[];try{localStorage.setItem("ftrFollow",on?"1":"0")}catch(e){}
-  liveBar();if(on&&liveFollowing()){const f=liveFocus();LIVE.ffid=idOf(f);if(f>=0)liveFollowGo({id:idOf(f)})}}
+  liveBar();if(on&&liveFollowing()){const f=liveFocus();LIVE.ffid=idOf(f);if(f>=0){liveFollowGo({id:idOf(f)});return}
+    /* nobody in focus: go to whoever was added or changed last, so turning it on always shows something */
+    const k=p=>{const a=p.gewijzigd||p.toegevoegd;return a?String(a[0]||"")+"|"+String(a[3]||0).padStart(9,"0"):""};let best=-1,bk="";
+    P.forEach((p,i)=>{const x=k(p);if(x>bk){bk=x;best=i}});
+    if(best>=0)liveFollowGo({id:idOf(best)});else liveToast(`<span class="lv-dot" aria-hidden="true"></span>${_t("lv_fwait")}`)}}
 function liveFollowPause(){if(!LIVE.follow||LIVE.fpause||!LIVE.active)return;LIVE.fpause=true;clearTimeout(LIVE.ft);LIVE.fq=[];liveBar()}
 function liveApplyPending(){const d=LIVE.pending,t=$("liveToast");if(t)t.hidden=true;clearTimeout(LIVE.toastT);if(!d)return;LIVE.pending=null; /* the note goes, also when the news was already shown */
   if(SW)swClose();const dl=document.querySelector("dialog[open]");if(dl)dl.close();
