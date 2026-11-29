@@ -952,7 +952,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.110",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.111",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -1393,12 +1393,12 @@ function slSheet(i,child,code,base,act){
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div>
     <header><p class="rel">${rel}${code?_t("genKw",{g:code.length,k:num}):""}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
     <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${certBlock(i,hasChild?child:null)}</section>
-    <footer>${vhBtn(i)}${dsBtn(i)}${act?`<button type="button" class="btn" data-a="act">${act.label}</button>`:""}${i!==base?`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`:""}<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button></footer></div>`;
+    <footer>${vhBtn(i)}${dsBtn(i)}${stBtn(i)}${act?`<button type="button" class="btn" data-a="act">${act.label}</button>`:""}${i!==base?`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`:""}<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button></footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
   const rb=dlg.querySelector('[data-a="root"]');if(rb)rb.onclick=()=>go(()=>{setRoot(i);if(state.root===i)startSave(i);scrollTo(0,0)});
   const ab=dlg.querySelector('[data-a="act"]');if(ab)ab.onclick=()=>go(act.fn);
-  vhBtnWire(dlg,i,go);dsBtnWire(dlg,i,go);mediaAdd(dlg,p);if(!dlg.open)dlg.showModal();
+  vhBtnWire(dlg,i,go);dsBtnWire(dlg,i,go);stBtnWire(dlg,i,go);mediaAdd(dlg,p);if(!dlg.open)dlg.showModal();
 }
 /* "Read the story": first button on every person card outside Story; opens Story at that person (vhOpen). Only for people Story shows from the
    current start person (vhRoute(i,true)), so it never changes the start person: ancestors on a trail, and their brothers and sisters only with an
@@ -1967,6 +1967,15 @@ function famState(){const r=state.root;if(!state.fam||state.fam.root!==r){
   state.fam={root:r,up,sib,down,z:innerWidth<700?.66:1,focus:r}}
   return state.fam}
 /* open the branches that show i (an ancestor, a brother or sister of one, or of the start person); false = Family can't show i */
+/* can Family (Ancestors) show i from start person r? (an ancestor, a brother or sister of one, or of r) */
+function famReach(r,i){if(i===r||pathTo(r,i))return true;if(famSibs(r).includes(i))return true;
+  for(const a of ancestorStats(r).gen.keys())if(a!==i&&famSibs(a).includes(i))return true;return false}
+/* someone the current start person's tree can't show, but one of the tree's start people can: that start person, else -1 */
+function startFor(i){if(famReach(state.root,i))return -1;for(const s of META.starts){const r=s.persoon;if(P[r]&&r!==state.root&&famReach(r,i))return r}return -1}
+/* go to that start person's Family tree with i's branch open (not remembered as the reader's own start person) */
+function showInStart(i,s){if(s<0)return false;state.hist.push(state.root);state.root=s;state.view="familie";famOpenFor(i);famState().focus=i;render();return true}
+function stBtn(i){const s=startFor(i);return s<0?"":`<button type="button" class="btn" data-variant="outline" data-a="instart">${_t("st_show",{name:slEsc(firstName(P[s]))})}</button>`}
+function stBtnWire(dlg,i,go){const b=dlg.querySelector('[data-a="instart"]');if(b)b.onclick=()=>go(()=>showInStart(i,startFor(i)))}
 function famOpenFor(i){const F=famState(),r=state.root;let pth=pathTo(r,i);
   if(!pth){const a=[...ancestorStats(r).gen.keys()].find(a=>a!==i&&famSibs(a).includes(i)); /* also with one known parent */
     if(a==null){if(!famSibs(r).includes(i))return false;F.sib.add(r);return true}
@@ -1986,7 +1995,7 @@ function famSheet(i,info){
   const btns=[vhBtn(i)];
   if(info.line&&hasPar)btns.push(`<button type="button" class="btn" data-a="up">${F.up.has(i)?_t("hideParents"):_t("showParents")}</button>`);
   if((info.line||i===r)&&ns)btns.push(`<button type="button" class="btn" data-variant="outline" data-a="sib">${F.sib.has(i)?(ns===1?_t("hideSib1"):_t("hideSibs")):(ns===1?_t("showSib1"):_t("showSibs",{n:ns}))}</button>`);
-  btns.push(dsBtn(i));
+  btns.push(dsBtn(i),stBtn(i));
   if(i!==r)btns.push(`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`);
   btns.push(`<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button>`);
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div><header><p class="rel">${rel}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
@@ -1997,7 +2006,7 @@ function famSheet(i,info){
   if(b("up"))b("up").onclick=()=>{famAnchor(i,F.up.has(i)?null:"up");go(()=>{F.up.has(i)?F.up.delete(i):F.up.add(i);F.focus=i;render()})};
   if(b("sib"))b("sib").onclick=()=>{famAnchor(i,null);go(()=>{F.sib.has(i)?F.sib.delete(i):F.sib.add(i);F.focus=i;render()})};
   if(b("root"))b("root").onclick=()=>go(()=>{setRootHard(i)});
-  vhBtnWire(dlg,i,go);dsBtnWire(dlg,i,go);mediaAdd(dlg,p);if(!dlg.open)dlg.showModal();
+  vhBtnWire(dlg,i,go);dsBtnWire(dlg,i,go);stBtnWire(dlg,i,go);mediaAdd(dlg,p);if(!dlg.open)dlg.showModal();
 }
 /* Familie: bij uit-/inklappen blijft de aangeklikte kaart op dezelfde plek op het scherm staan */
 function famAnchor(i,dir){const F=famState(),sc=document.querySelector(".famsc");F.anchor=null;if(!sc)return;
@@ -2867,14 +2876,14 @@ Object.assign(I18N.nl,{lv_live:"Live",lv_now:"Er wordt nu onderzoek gedaan",lv_a
  lv_and:" en ",lv_pend:"Er is nieuws in de stamboom.",lv_show:"Laten zien",lv_lost:"{name} staat niet meer in de stamboom; je bent terug bij {start}.",
  lv_found:"Net gevonden, bij het onderzoek van nu.",lv_wip:"Nieuw in de stamboom sinds {d}.",lv_later:"Foto's en een verhaal volgen later.",
  lv_focus:"Wordt nu onderzocht",lv_tag_new:"✦ net gevonden",lv_tag_wip:"✦ nieuw",
- lv_follow:"Volg live",lv_fwait:"Volgt live: zodra er iets verandert, ga ik erheen.",lv_following:"Volgt live",lv_fpaused:"Volgen gepauzeerd",lv_fagain:"Volg weer",lv_follow_t:"Ga vanzelf naar wie er nieuw is of nu onderzocht wordt",
+ lv_follow:"Volg live",lv_fswitch:"{name} is geen familie van {was}; je volgt het onderzoek nu in de stamboom van {start}.",st_show:"Toon in de stamboom van {name}",lv_fwait:"Volgt live: zodra er iets verandert, ga ik erheen.",lv_following:"Volgt live",lv_fpaused:"Volgen gepauzeerd",lv_fagain:"Volg weer",lv_follow_t:"Ga vanzelf naar wie er nieuw is of nu onderzocht wordt",
  lv_fmiss:"{name} staat niet in deze weergave.",lv_fshow:"Toon in Familie",lv_fcard:"Bekijk {name}"});
 Object.assign(I18N.en,{lv_live:"Live",lv_now:"Research is going on right now",lv_at:"now at {name}",lv_new1:"New in the family tree: {names}",
  lv_newN:"New in the family tree: {names} and {n} others",lv_newN1:"New in the family tree: {names} and 1 other",lv_chg1:"1 person updated",lv_chgN:"{n} people updated",
  lv_and:" and ",lv_pend:"There is news in the family tree.",lv_show:"Show",lv_lost:"{name} is no longer in the family tree; you are back at {start}.",
  lv_found:"Just found, in the research going on now.",lv_wip:"New in the family tree since {d}.",lv_later:"Photos and a story will follow later.",
  lv_focus:"Being researched now",lv_tag_new:"✦ just found",lv_tag_wip:"✦ new",
- lv_follow:"Follow live",lv_fwait:"Following live: as soon as something changes, I'll go there.",lv_following:"Following live",lv_fpaused:"Following paused",lv_fagain:"Follow again",lv_follow_t:"Go by itself to whoever is new or being researched now",
+ lv_follow:"Follow live",lv_fswitch:"{name} is not related to {was}; you are now following the research in {start}'s tree.",st_show:"Show in {name}'s tree",lv_fwait:"Following live: as soon as something changes, I'll go there.",lv_following:"Following live",lv_fpaused:"Following paused",lv_fagain:"Follow again",lv_follow_t:"Go by itself to whoever is new or being researched now",
  lv_fmiss:"{name} is not in this view.",lv_fshow:"Show in Family",lv_fcard:"View {name}"});
 const LIVE={on:false,url:"",every:20,n:null,v:null,active:false,nieuw:new Set(),focus:-1,pending:null,pop:new Set(),chg:new Set(),timer:0,busy:false,fails:0,toastT:0,
   follow:false,fpause:false,fq:[],ft:0,ffid:null};
@@ -3052,6 +3061,10 @@ function liveFollowGo(it){const i=ixOf(it.id);if(i<0)return;
   const show=e=>{const fx=()=>{if(!it.pop)return;e.classList.remove("lv-pop");void e.getBoundingClientRect();e.classList.add("lv-pop");liveFx([e])};
     if(liveInView(e))fx();else{liveReveal(e);setTimeout(fx,650)}};
   let e=find();if(e){show(e);return}
+  /* not in this start person's tree, but in another start person's: go there (the research leads) */
+  {const s=startFor(i);if(s>=0&&(state.view==="familie"||state.view==="nazaten"||state.view==="waaier"||state.view==="kosmos")){
+    const was=P[state.root];showInStart(i,s);liveToast(`<span class="lv-dot" aria-hidden="true"></span><span>${_t("lv_fswitch",{name:`<b>${slEsc(P[i].n)}</b>`,start:slEsc(firstName(P[s])),was:slEsc(firstName(was))})}</span>`);
+    requestAnimationFrame(()=>{const e2=find();if(e2)show(e2)});return}}
   /* Family: open the branch they hang on, keep the view where it is, then glide there */
   if(state.view==="familie"&&famOpenFor(i)){const sc=document.querySelector(".famsc"),x=sc&&sc.scrollLeft,y=sc&&sc.scrollTop,F=famState();F.anchor=null;
     liveQuiet();render();requestAnimationFrame(()=>{const s2=document.querySelector(".famsc");if(s2&&sc){s2.scrollLeft=x;s2.scrollTop=y} /* after render's own centring, before paint */
