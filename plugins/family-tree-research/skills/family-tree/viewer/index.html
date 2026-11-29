@@ -547,7 +547,34 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .rootdlg h2{font:700 20px Fraunces,Georgia,serif;margin:0 0 4px}.rootdlg p{margin:0 0 12px;color:var(--muted-foreground);font-size:13.5px}
 .rp-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .rp-list button,.rp-search{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
-.rp-list button:hover,.rp-search:hover{border-color:var(--gold)}/* ===== LIJST (List) */
+.rp-list button:hover,.rp-search:hover{border-color:var(--gold)}/* ===== KAART (Map: where they lived) */
+.kt{max-width:1180px;margin:0 auto}
+.kt-h{padding:6px 4px 14px}.kt-h h2{font:700 clamp(26px,4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0 0 6px;color:var(--ink)}.kt-h p{margin:0;color:#7a6a58;font-size:15px;max-width:760px}
+.kt-none{padding:30px 6px;color:#7a6a58}
+.kt-map{position:relative;height:min(640px,max(320px,62vh));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f3ead6;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.kt-map.drag{cursor:grabbing}.kt-svg{position:absolute;left:0;top:0;display:block}
+.kt-d{stroke-width:1.6;cursor:pointer}.kt-d.vg{stroke-width:2;stroke-dasharray:2.4 2}.kt-d:hover{stroke:#2a1e17;stroke-width:2.4}
+.kt-pl{font:italic 12px 'Iowan Old Style',Palatino,Georgia,serif;fill:#5b4630;paint-order:stroke;stroke:#f3ead6;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.kt-yr{position:absolute;left:18px;top:12px;pointer-events:none;text-shadow:0 0 6px #f3ead6,0 0 14px #f3ead6}
+.kt-yr b{display:block;font:700 clamp(44px,9vw,96px)/1 Fraunces,Georgia,serif;color:#3b2f27;letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.kt-yr b.g{font-size:clamp(24px,4.5vw,42px);letter-spacing:0}.kt-yr span{display:block;margin-top:4px;font:500 15px Inter,system-ui,sans-serif;color:#4a3d33}
+.kt-ctl{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:#fffdf8;padding:14px 16px 12px}
+.kt-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:12px}
+.kt-sw{display:inline-flex;align-items:center;gap:10px;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}.kt-sw input{position:absolute;opacity:0;pointer-events:none}
+.kt-tr{width:42px;height:24px;border-radius:12px;background:#d9cfc2;position:relative;transition:background .2s}.kt-tr::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.kt-sw input:checked+.kt-tr{background:var(--walnut2)}.kt-sw input:checked+.kt-tr::after{transform:translateX(18px)}.kt-sw input:focus-visible+.kt-tr{outline:2px solid var(--gold);outline-offset:2px}
+.kt-play{min-width:44px;font-size:14px}.kt-spd{display:inline-flex;align-items:center;gap:8px;font:500 15px Inter,system-ui,sans-serif}.kt-spd .select{height:36px}
+.kt-r{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0;cursor:pointer;--f:50%}
+.kt-r::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--walnut2) var(--f),#e6ddd0 var(--f))}
+.kt-r::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--walnut2) var(--f),#e6ddd0 var(--f))}
+.kt-r::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--walnut2);border:3px solid #fffdf8;box-shadow:0 1px 4px rgba(0,0,0,.3);margin-top:-7px}
+.kt-r::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--walnut2);border:3px solid #fffdf8;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.kt-r:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.kt-ticks{position:relative;height:20px;margin:4px 11px 0;font:500 12px Inter,system-ui,sans-serif;color:#7a6a58;font-variant-numeric:tabular-nums}.kt-ticks span{position:absolute;transform:translateX(-50%);top:0}
+.kt-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font:500 14px Inter,system-ui,sans-serif;color:#3b2f27}.kt-leg span{display:inline-flex;align-items:center;gap:7px}
+.kt-leg i{width:12px;height:12px;border-radius:50%;flex:none}.kt-leg i.ring{border:2px dashed #7a6a58;width:10px;height:10px}.kt-leg em{font-style:normal;color:#8a7a68}
+@media(max-width:640px){.kt-map{height:min(520px,max(300px,52vh))}.kt-h p{font-size:14px}.kt-ctl{padding:12px}.kt-ticks span:nth-child(even){display:none}.kt-leg{font-size:13px}}
+/* ===== LIJST (List) */
 .ls{max-width:980px;margin:0 auto;padding:4px 0 30px}
 .ls-bar{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding:14px 12px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
 .ls-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -829,6 +856,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
       <button type="button" role="tab" data-v="nazaten" data-t="v_nazaten"></button>
       <button type="button" role="tab" data-v="waaier" data-t="v_waaier"></button>
       <button type="button" role="tab" data-v="kosmos" data-t="v_kosmos"></button>
+      <button type="button" role="tab" data-v="kaart" data-t="v_kaart"></button>
     </nav></div>
     <div id="vhPickWrap" hidden></div>
     <div id="starts" role="group" hidden></div>
@@ -911,7 +939,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.99",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.100",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -3405,6 +3433,170 @@ function drawNazaten(){
   requestAnimationFrame(place0);setTimeout(place0,60); /* a timer too: a hidden window gets no animation frames */
   return out}
 
+/* ===== KAART ("Where they lived", view `kaart`, a tree tab after Cosmos): the start person's direct ancestors as dots on the paper map
+   (the same Natural Earth base as the Story maps: mapBase/mapFlat), each where they lived in the chosen year (`woon` periods; before the first
+   one = the first, between two = the last one begun; no `woon`: birth place, else death place), coloured by grandparent line (LINE_COL;
+   the start person and parents dark). Precision regio/land = a dashed ring. Year mode: everyone alive that year. Per generation: one
+   generation at a time, each at their place around age 30. Drag/wheel/pinch zoom with a CSS preview, the base is redrawn when the gesture
+   settles. All numbers in KT. */
+Object.assign(I18N.nl,{v_kaart:"Kaart",kt_title:"Waar ze woonden",kt_sub:"Hoe de woonplaatsen van de voorouders van {name} over de generaties verschoven: kies een jaar op de tijdlijn of stap per generatie.",
+ kt_n:"{n} voorouders in beeld",kt_n1:"1 voorouder in beeld",kt_n0:"niemand in beeld",kt_gen:"Per generatie",kt_play:"Afspelen",kt_pause:"Pauze",kt_speed:"Snelheid",
+ kt_slow:"langzaam",kt_norm:"normaal",kt_fast:"snel",kt_me:"{name} en ouders",kt_vague:"alleen streek bekend",kt_year:"Jaar",kt_genT:"Generatie",kt_home:"Alles in beeld",
+ kt_none:"Voor deze kaart zijn coördinaten van de woonplaatsen nodig. Die komen in de viewer als de viewerdata met --coords wordt gemaakt (geocode_places.py).",
+ kt_nobody:"Van de voorouders van {name} is nog geen woonplaats met coördinaten bekend.",kt_around:"rond {y}"});
+Object.assign(I18N.en,{v_kaart:"Map",kt_title:"Where they lived",kt_sub:"How the homes of {name}'s ancestors moved over the generations: pick a year on the timeline or step by generation.",
+ kt_n:"{n} ancestors on the map",kt_n1:"1 ancestor on the map",kt_n0:"nobody on the map",kt_gen:"By generation",kt_play:"Play",kt_pause:"Pause",kt_speed:"Speed",
+ kt_slow:"slow",kt_norm:"normal",kt_fast:"fast",kt_me:"{name} and parents",kt_vague:"only the region is known",kt_year:"Year",kt_genT:"Generation",kt_home:"Show everything",
+ kt_none:"This map needs coordinates for the places people lived. They come into the viewer when the viewer data is made with --coords (geocode_places.py).",
+ kt_nobody:"None of {name}'s ancestors has a home with coordinates yet.",kt_around:"around {y}"});
+const KT={
+  /* play: [years per step, ms per step]; by generation: ms per generation */
+  SPEED:{slow:[1,140],norm:[2,110],fast:[5,90]},GEN_MS:{slow:2200,norm:1400,fast:800},
+  R:6.5,JIT:7.5,EDGE:36,TOP:90,FIT_CUT:.03,
+  FINE_KM:1200,           /* the detailed coast (where data.json has the cells) up to this map width, else only the coarse world */          /* dot radius; spread of dots in the same place (px, grows with the square root of the count) */
+  FIT_PAD:1.3,MIN_KM:40,ZMIN_KM:15,ZMAX_KM:20000,ZOOM:1.4,
+  AGE:30,                 /* by generation: where someone lived at this age */
+  LABELS:7,               /* names of the busiest places */
+  DARK:"#2a2622",TICKS:8};
+function ktState(){if(!state.kt||state.kt.root!==state.root){let o={};try{o=JSON.parse(localStorage.getItem("ftrMap")||"{}")}catch(e){}
+  state.kt={root:state.root,gen:!!o.gen,speed:KT.SPEED[o.speed]?o.speed:"norm",y:null,g:null,view:null,play:false}}return state.kt}
+function ktSave(){const S=state.kt;try{localStorage.setItem("ftrMap",JSON.stringify({gen:S.gen,speed:S.speed}))}catch(e){}}
+/* the life span used on the map: birth to death (vhSpan), else the years of the home periods */
+function ktSpan(p){const s=vhSpan(p);if(s)return s;const w=(p.woon||[]).filter(x=>x&&x[1]!=null);if(!w.length)return null;
+  return [Math.min(...w.map(x=>x[1])),Math.max(...w.map(x=>x[2]!=null?x[2]:x[1]))]}
+/* where p lived in year y: {c (mapCo), pl} or null */
+function ktWhere(p,y,pre){const sp=pre?pre.sp:ktSpan(p);if(!sp||y<sp[0]||y>sp[1])return null;
+  const w=pre?pre.w:(p.woon||[]).filter(x=>x&&x[1]!=null&&mapCo(x[0]));
+  if(w.length){let h=w.find(x=>x[1]<=y&&y<=(x[2]!=null?x[2]:x[1]));
+    if(!h){const before=w.filter(x=>x[1]<=y);h=before.length?before.reduce((a,b)=>b[1]>=a[1]?b:a):w.reduce((a,b)=>b[1]<a[1]?b:a)}
+    return pre?pre.c.get(h[0]):{c:mapCo(h[0]),pl:h[0]}}
+  if(pre)return pre.alt;for(const pl of [p.bplac,p.dplac])if(mapCo(pl))return {c:mapCo(pl),pl};return null}
+/* the lookups ktWhere needs, done once per person (a big tree asks them hundreds of times per second while playing) */
+function ktPre(p,sp){const w=(p.woon||[]).filter(x=>x&&x[1]!=null&&mapCo(x[0])),c=new Map(w.map(x=>[x[0],{c:mapCo(x[0]),pl:x[0]}]));
+  const a=[p.bplac,p.dplac].find(pl=>mapCo(pl));return {sp,w,c,alt:a?{c:mapCo(a),pl:a}:null}}
+/* the ancestors the map can show: generation, line colour, span */
+function ktPeople(){const r=state.root,st=ancestorStats(r),out=[];
+  for(const [i,g] of st.gen){const p=P[i],sp=ktSpan(p);if(!sp)continue;
+    let col=KT.DARK;if(g>=2){const pth=pathTo(r,i),k=pth?codeOf(pth).slice(0,2):"";col=LINE_COL[k]||KT.DARK}
+    const pre=ktPre(p,sp);if(!ktWhere(p,Math.max(sp[0],Math.min(sp[1],(p.by||sp[0])+KT.AGE)),pre))continue;out.push({i,g,col,sp,pre})}
+  return out}
+/* the base for the Map view: the detailed cells wherever data.json has them (up to FINE_KM wide), the coarse world only in the gaps
+   (masked out where a detailed cell lies, so the two coasts never show twice) */
+function ktBase(prj,W,H){const g=mapGeo(),o={fill:MAP.pap,sea:"url(#kth)",borders:1,rivers:prj.km<1200?1:0,sw:.9};
+  if(prj.km>KT.FINE_KM)return mapBase(prj,W,H,Object.assign({coarse:1},o));
+  const c=g.cel,bb=prj.bb,keys=[];for(let x=Math.floor(bb[0]/c);x<=Math.floor(bb[2]/c);x++)for(let y=Math.floor(bb[1]/c);y<=Math.floor(bb[3]/c);y++){const k=x+","+y;if(k in g.cells)keys.push([k,x,y])}
+  if(!keys.length)return mapBase(prj,W,H,Object.assign({coarse:1},o));
+  const rect=([,x,y])=>{const [a,b]=prj(x*c,(y+1)*c),[e,f]=prj((x+1)*c,y*c);return `x="${(a-.5).toFixed(1)}" y="${(b-.5).toFixed(1)}" width="${(e-a+1).toFixed(1)}" height="${(f-b+1).toFixed(1)}"`};
+  const fine=keys.map(([k])=>mapCell(k)).filter(Boolean),all=k=>fine.flatMap(q=>q[k]),ink=MAP.ink,sw=o.sw;
+  let s=`<mask id="ktm"><rect width="${W}" height="${H}" fill="#fff"/>${keys.map(q=>`<rect ${rect(q)} fill="#000"/>`).join("")}</mask>`;
+  s+=`<g mask="url(#ktm)">${mapBase(prj,W,H,Object.assign({coarse:1},o))}</g>`;
+  s+=keys.map(q=>`<rect ${rect(q)} fill="${MAP.pap}"/><rect ${rect(q)} fill="url(#kth)"/>`).join("");
+  s+=`<path d="${mapD(prj,all("l"),1)}" fill="${o.fill}"/><path d="${mapD(prj,all("lk"),0)}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  if(o.rivers)s+=mapRivers(prj,all("r"),false);
+  s+=`<path d="${mapD(prj,all("m"),1)}" fill="url(#kth)"/><path d="${mapD(prj,all("mk"),0)}" fill="none" stroke="${ink}" stroke-width="${sw*.6}"/>`;
+  s+=`<path d="${mapD(prj,all("g"),0)}" fill="none" stroke="${MAP.bord}" stroke-width=".9" stroke-dasharray="3 2.5"/>`;
+  return s}
+function drawKaart(){const S=ktState(),r=state.root,w=document.createElement("div");w.className="kt";
+  const head=`<header class="kt-h"><h2>${_t("kt_title")}</h2><p>${slEsc(_t("kt_sub",{name:P[r].n}))}</p></header>`;
+  if(!mapHas()){w.innerHTML=head+`<p class="kt-none">${_t("kt_none")}</p>`;return w}
+  const ppl=ktPeople();if(!ppl.length){w.innerHTML=head+`<p class="kt-none">${slEsc(_t("kt_nobody",{name:P[r].n}))}</p>`;return w}
+  const y0=Math.min(...ppl.map(q=>q.sp[0])),y1=Math.max(...ppl.map(q=>q.sp[1])),maxG=Math.max(...ppl.map(q=>q.g)),minG=Math.min(...ppl.map(q=>q.g));
+  const at=(q,y)=>ktWhere(P[q.i],y,q.pre);
+  const nAt=y=>ppl.reduce((n,q)=>n+(q.g&&at(q,y)?1:0),0);
+  if(S.y==null||S.y<y0||S.y>y1){let best=y0,bn=-1;for(let y=y0;y<=y1;y+=Math.max(1,Math.round((y1-y0)/200))){const n=nAt(y);if(n>bn){bn=n;best=y}}S.y=best}
+  if(S.g==null||S.g<minG||S.g>maxG)S.g=Math.min(maxG,Math.max(minG,2));
+  const ln=lineNames(r),lab={vv:_t("l_vv"),vm:_t("l_vm"),mv:_t("l_mv"),mm:_t("l_mm")},used=new Set(ppl.map(q=>q.col));
+  const leg=Object.keys(LINE_COL).filter(k=>ln[k]&&used.has(LINE_COL[k])).map(k=>`<span><i style="background:${LINE_COL[k]}"></i>${slEsc(ln[k])} <em>(${lab[k]})</em></span>`).join("")
+    +`<span><i style="background:${KT.DARK}"></i>${slEsc(_t("kt_me",{name:firstName(P[r])}))}</span><span><i class="ring"></i>${_t("kt_vague")}</span>`;
+  const spd=["slow","norm","fast"].map(k=>`<option value="${k}"${S.speed===k?" selected":""}>${_t("kt_"+k)}</option>`).join("");
+  w.innerHTML=head+`<div class="kt-map"><svg class="kt-svg" xmlns="${NS}"><defs>${mapHatch("kth")}</defs><g class="kt-base"></g><g class="kt-dots"></g><g class="kt-lab"></g></svg>
+      <div class="kt-yr"><b></b><span></span></div>
+      <div class="famctl"><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="in" aria-label="${_t("zoomIn")}">+</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="out" aria-label="${_t("zoomOut")}">−</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="home" aria-label="${_t("kt_home")}" title="${_t("kt_home")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button></div></div>
+    <div class="kt-ctl"><div class="kt-row"><label class="kt-sw"><input type="checkbox" class="kt-gen"${S.gen?" checked":""}><span class="kt-tr" aria-hidden="true"></span>${_t("kt_gen")}</label>
+      <button type="button" class="btn kt-play" data-variant="outline" aria-label="${_t("kt_play")}"></button>
+      <label class="kt-spd">${_t("kt_speed")} <select class="select">${spd}</select></label></div>
+      <input type="range" class="kt-r" aria-label="${_t("kt_year")}"><div class="kt-ticks" aria-hidden="true"></div><div class="kt-leg">${leg}</div></div>`;
+  const box=w.querySelector(".kt-map"),svg=w.querySelector(".kt-svg"),gBase=svg.querySelector(".kt-base"),gLab=svg.querySelector(".kt-lab"),gDots=svg.querySelector(".kt-dots");
+  const yrB=w.querySelector(".kt-yr b"),yrS=w.querySelector(".kt-yr span"),rng=w.querySelector(".kt-r"),ticks=w.querySelector(".kt-ticks"),play=w.querySelector(".kt-play");
+  /* ---- view: centre + width in km; fitted to every place the ancestors lived */
+  /* first view: the middle 94% of the ancestors' places (a single far-away birthplace doesn't shrink everyone else; zoom out for it),
+     with room for the year in the top left (TOP px) and for clusters at the edges */
+  const fit=()=>{const cs=[];for(const q of ppl){const p=P[q.i];for(const x of (p.woon||[]).concat([[p.bplac],[p.dplac]])){const c=x&&mapCo(x[0]);if(c)cs.push(c)}}
+    const W=box.clientWidth||600,H=box.clientHeight||400,qt=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))];
+    const las=cs.map(c=>c.lat).sort((a,b)=>a-b),los=cs.map(c=>c.lon).sort((a,b)=>a-b),cut=cs.length>=30?KT.FIT_CUT:0;
+    const la0=qt(las,cut),la1=qt(las,1-cut),lo0=qt(los,cut),lo1=qt(los,1-cut),Hu=Math.max(120,H-KT.TOP),Wu=Math.max(120,W-2*KT.EDGE);
+    const lat=(la0+la1)/2,lon=(lo0+lo1)/2,k=Math.cos(lat*Math.PI/180);
+    let km=Math.max(KT.MIN_KM,(lo1-lo0)*111.32*k*KT.FIT_PAD,(la1-la0)*111.32*KT.FIT_PAD*Wu/Hu)*W/Wu;km=Math.min(KT.ZMAX_KM,km);
+    const s=W/(km/111.32);return {lon,lat:lat+(KT.TOP/2)/s,km}};
+  let prj=null,W=0,H=0;
+  const inv=(x,y)=>{const v=S.view,k=Math.cos(v.lat*Math.PI/180),s=W/(v.km/111.32);return [v.lon+(x-W/2)/(k*s),v.lat-(y-H/2)/s]};
+  function drawBase(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;if(!S.view)S.view=fit();const v=S.view;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("width",W);svg.setAttribute("height",H);
+    prj=mapFlat(v.lon,v.lat,v.km,W,H);gBase.innerHTML=ktBase(prj,W,H);drawDots()}
+  /* ---- the dots of the chosen year or generation */
+  function drawDots(){if(!prj)return;const here=new Map();let n=0,gy=[];
+    for(const q of ppl){let y;if(S.gen){if(q.g!==S.g)continue;y=Math.max(q.sp[0],Math.min(q.sp[1],(P[q.i].by||q.sp[0])+KT.AGE));gy.push(y)}else y=S.y;
+      const wh=at(q,y);if(!wh)continue;if(q.g)n++;const key=wh.c.n;(here.get(key)||here.set(key,{c:wh.c,qs:[]}).get(key)).qs.push(q)}
+    let dots="",labs=[];
+    for(const {c,qs} of here.values()){const [x,y]=prj(c.lon,c.lat);if(x<-40||y<-40||x>W+40||y>H+40)continue;
+      qs.sort((a,b)=>a.g-b.g||a.i-b.i);labs.push({x,y,n:qs.length,name:mapName(c.n)});
+      qs.forEach((q,k)=>{const a=k*2.39996,rr=k?KT.JIT*Math.sqrt(k):0,dx=x+Math.cos(a)*rr,dy=y+Math.sin(a)*rr,p=P[q.i],vague=c.prec!=="plaats";
+        dots+=`<circle class="kt-d${vague?" vg":""}" data-i="${q.i}" data-pid="${slEsc(String(p.id))}" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${KT.R}" fill="${vague?MAP.pap:q.col}" stroke="${vague?q.col:"#fffaf1"}"><title>${slEsc(p.n)} (${slEsc(yrs(p))}) · ${slEsc(mapName(c.n))}</title></circle>`})}
+    gDots.innerHTML=dots;
+    /* names of the busiest places, right of the cluster; skipped when they would touch one already placed */
+    const taken=[];let ls="";for(const L of labs.sort((a,b)=>b.n-a.n).slice(0,KT.LABELS)){const r0=KT.JIT*Math.sqrt(L.n)+KT.R,lx=L.x+r0+4,ly=L.y+4,wd=L.name.length*6.6;
+      if(lx+wd>W-60||taken.some(t=>lx<t[2]&&lx+wd>t[0]&&Math.abs(ly-t[1])<16))continue;taken.push([lx,ly,lx+wd]);
+      ls+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="kt-pl">${slEsc(L.name)}</text>`}
+    gLab.innerHTML=ls;liveDecor();
+    if(S.gen){const m=gy.length?gy.sort((a,b)=>a-b)[gy.length>>1]:null;yrB.textContent=genName(S.g);yrS.textContent=[m?_t("kt_around",{y:m}):"",n===1?_t("kt_n1"):n?_t("kt_n",{n}):_t("kt_n0")].filter(Boolean).join(" · ");yrB.classList.add("g")}
+    else{yrB.textContent=S.y;yrS.textContent=n===1?_t("kt_n1"):n?_t("kt_n",{n}):_t("kt_n0");yrB.classList.remove("g")}}
+  /* ---- the slider: years or generations */
+  function setRange(){if(S.gen){rng.min=minG;rng.max=maxG;rng.step=1;rng.value=S.g;rng.setAttribute("aria-label",_t("kt_genT"));
+      ticks.innerHTML=Array.from({length:maxG-minG+1},(_,k)=>`<span style="left:${(maxG>minG?k/(maxG-minG):0)*100}%">${minG+k}</span>`).join("")}
+    else{rng.min=y0;rng.max=y1;rng.step=1;rng.value=S.y;rng.setAttribute("aria-label",_t("kt_year"));
+      const st=[10,25,50,100,200].find(s=>(y1-y0)/s<=KT.TICKS)||500,t=[];for(let y=Math.ceil(y0/st)*st;y<=y1;y+=st)t.push(y);
+      ticks.innerHTML=t.map(y=>`<span style="left:${(y-y0)/Math.max(1,y1-y0)*100}%">${y}</span>`).join("")}
+    rng.style.setProperty("--f",((+rng.value-+rng.min)/Math.max(1,+rng.max-+rng.min)*100)+"%")}
+  rng.addEventListener("input",()=>{stop();if(S.gen)S.g=+rng.value;else S.y=+rng.value;rng.style.setProperty("--f",((+rng.value-+rng.min)/Math.max(1,+rng.max-+rng.min)*100)+"%");drawDots()});
+  w.querySelector(".kt-gen").onchange=e=>{stop();S.gen=e.target.checked;ktSave();setRange();drawDots()};
+  w.querySelector(".kt-spd select").onchange=e=>{S.speed=e.target.value;ktSave();if(S.play){stop();go()}};
+  /* ---- play */
+  let timer=null;const icon=()=>{play.innerHTML=S.play?"❚❚":"▶";play.setAttribute("aria-label",_t(S.play?"kt_pause":"kt_play"))};
+  function stop(){S.play=false;clearTimeout(timer);icon()}
+  function go(){S.play=true;icon();const tick=()=>{if(!box.isConnected){S.play=false;return}
+      if(S.gen){if(S.g>=maxG)return stop();S.g++}else{const [st]=KT.SPEED[S.speed];if(S.y>=y1)return stop();S.y=Math.min(y1,S.y+st)}
+      rng.value=S.gen?S.g:S.y;rng.style.setProperty("--f",((+rng.value-+rng.min)/Math.max(1,+rng.max-+rng.min)*100)+"%");drawDots();
+      timer=setTimeout(tick,S.gen?KT.GEN_MS[S.speed]:KT.SPEED[S.speed][1])};
+    if(S.gen?S.g>=maxG:S.y>=y1){if(S.gen)S.g=minG;else S.y=y0;rng.value=S.gen?S.g:S.y;drawDots()}
+    timer=setTimeout(tick,S.gen?KT.GEN_MS[S.speed]:KT.SPEED[S.speed][1])}
+  play.onclick=()=>S.play?stop():go();S.play=false;icon();
+  /* ---- zoom and drag: a CSS transform while the gesture runs (T + sc·p), then a new centre and width and a redraw */
+  let T={x:0,y:0,s:1},settleT=null;
+  const preview=()=>{svg.style.transformOrigin="0 0";svg.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.s})`};
+  const settle=()=>{clearTimeout(settleT);if(T.x===0&&T.y===0&&T.s===1)return;const q=inv((W/2-T.x)/T.s,(H/2-T.y)/T.s);
+    S.view={lon:q[0],lat:q[1],km:Math.max(KT.ZMIN_KM,Math.min(KT.ZMAX_KM,S.view.km/T.s))};T={x:0,y:0,s:1};svg.style.transform="";drawBase()};
+  const zoomAt=(f,ax,ay)=>{const km=S.view.km/(T.s*f);if(km<KT.ZMIN_KM||km>KT.ZMAX_KM)return;T={x:ax-(ax-T.x)*f,y:ay-(ay-T.y)*f,s:T.s*f};preview()};
+  box.addEventListener("wheel",e=>{e.preventDefault();const b=box.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
+    zoomAt(Math.exp(-dy*(e.ctrlKey?.012:.0025)),e.clientX-b.left,e.clientY-b.top);clearTimeout(settleT);settleT=setTimeout(settle,160)},{passive:false});
+  const pts=new Map();let drag=null,pinch=null,moved=false;
+  box.addEventListener("pointerdown",e=>{if(e.target.closest(".famctl"))return;pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+    if(pts.size===1)drag={x:e.clientX,y:e.clientY,tx:T.x,ty:T.y};
+    if(pts.size===2){const [a,c]=[...pts.values()];pinch={d:Math.hypot(a[0]-c[0],a[1]-c[1]),s:T.s,tx:T.x,ty:T.y,mx:(a[0]+c[0])/2,my:(a[1]+c[1])/2};drag=null}});
+  box.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);const b=box.getBoundingClientRect();
+    if(pinch&&pts.size===2){const [a,c]=[...pts.values()],f=Math.hypot(a[0]-c[0],a[1]-c[1])/pinch.d,ax=pinch.mx-b.left,ay=pinch.my-b.top;
+      T={x:ax-(ax-pinch.tx)*f,y:ay-(ay-pinch.ty)*f,s:pinch.s*f};moved=true;preview();return}
+    if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;try{box.setPointerCapture(e.pointerId)}catch(_){}box.classList.add("drag")}
+      T.x=drag.tx+dx;T.y=drag.ty+dy;preview()}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;box.classList.remove("drag");if(moved)settle()}};
+  box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
+  box.addEventListener("click",e=>{if(moved){moved=false;return}const d=e.target.closest(".kt-d");if(d){stop();personSheet(+d.dataset.i)}});
+  w.querySelector(".famctl").onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;
+    if(a==="home"){S.view=fit();T={x:0,y:0,s:1};svg.style.transform="";drawBase();return}zoomAt(a==="in"?KT.ZOOM:1/KT.ZOOM,W/2,H/2);settle()};
+  /* draw once the box has a size; again when it changes */
+  setRange();const ro=new ResizeObserver(()=>{if(!box.isConnected){ro.disconnect();stop();return}if(box.clientWidth!==W||box.clientHeight!==H)drawBase()});ro.observe(box);
+  requestAnimationFrame(drawBase);setTimeout(()=>{if(!prj)drawBase()},60);
+  return w}
+
 /* ===== LIJST (List): everyone in the tree, to search and sort by name, when they were added or last changed.
    data.json `toegevoegd` / `gewijzigd` = [when, kind, text, order]: kind r = research round (order = round*100000+step),
    v = own story, m = photo or document (text = its title), g = the program that made the GEDCOM. Nothing = in the original tree. */
@@ -3474,7 +3666,7 @@ function drawLijst(){const s=lsState(),w=document.createElement("div");w.classNa
   fill();return w}
 
 /* ================= shell ================= */
-const VIEWS=["familie","nazaten","verhaal","waaier","kosmos","lijst"];
+const VIEWS=["familie","nazaten","verhaal","waaier","kosmos","kaart","lijst"];
 /* views that were removed (Line, Timeline): old links, history and saved choices open Family */
 const VIEW_GONE={stamlijn:"familie",tijdlijn:"familie"};
 /* ===== LIJN: "In the tree" in Story's route bar shows the Story trail (state.vh.path) in every tree view; the rest dims (ln-dim).
@@ -3542,6 +3734,7 @@ function render(){
   else{
   if(v==="lijst"){stage.appendChild(drawLijst());$("legend").style.display="none"}
   if(v==="nazaten"){stage.appendChild(drawNazaten());$("legend").style.display="none"}
+  if(v==="kaart"){stage.appendChild(drawKaart());$("legend").style.display="none"}
   if(v==="familie"){stage.appendChild(drawFamilie());legend(colorLegend("lijn").concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]))}
   if(v==="verhaal"){stage.appendChild(drawVerhaal());$("legend").style.display="none"}
   if(v==="waaier"){stage.appendChild(drawFan());legend(colorLegend(state.color).concat([[_t("lg_dup"),"#c0392b","ring"],[_t("lg_missing"),"#f6f1ea"]],adoptSet(state.root).size?[[_t("lg_adopt"),ADOPT_COL]]:[]));$("hint").textContent=_t("hint_waaier")}
