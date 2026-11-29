@@ -24,7 +24,8 @@ plugins/family-tree-research/
     scripts/geocode_places.py        GEDCOM (+stories) → coordinates per place (Nominatim, cached; manual fixes stay)
     scripts/delpher.py               Delpher newspapers via SRU: search / text / locate (crop with ruler) / cut (needs Pillow)
     scripts/tour.py                  the Tour: candidates (what's remarkable, from data.json) / voice (ElevenLabs or the Mac's `say`,
-                                     one file per stop and language in media/tour/, text hash in the tour file) / voices / sample
+                                     one file per stop and language in media/tour/, text hash in the tour file; made equally loud with ffmpeg
+                                     loudnorm to -16 LUFS when ffmpeg is there) / voices / sample / loudness
     scripts/scans.py                 local scans at true size: strips (page halves + strips) / crop; sends a `read` event (needs Pillow)
     scripts/live.py                  the Workshop (Claude Code only): serve (local page + SSE, watches data.json) / note / progress;
                                      emit() is loaded by path by archives.py, delpher.py and gedcom_tool.py (check, rebuild)

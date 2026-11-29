@@ -5,6 +5,7 @@
   voice       tour.json → one audio file per stop and language (ElevenLabs, or the Mac's own voice for free)
   voices      list the ElevenLabs voices this key can use (name, id, accent, language)
   sample      one short test clip, to hear a voice before making a whole tour
+  loudness    make voice files made earlier equally loud (ffmpeg), without a new voice
 
 Examples:
   python3 -I tour.py candidates data/data.json --start @I1@ > tour-candidates.md
@@ -15,7 +16,7 @@ Examples:
 
 The ElevenLabs key comes from the environment: STAMBOOM_ELEVENLABS_API_KEY, FTR_ELEVENLABS_API_KEY or ELEVENLABS_API_KEY
 (in that order). It needs the permissions Text to Speech and Voices (read). Format and costs: references/tour.md.
-Dutch aliases: kandidaten, stem, stemmen, proef.
+Voices differ in loudness by up to 20 dB; with ffmpeg installed every file is brought to -16 LUFS. Dutch aliases: kandidaten, stem, stemmen, proef, luidheid.
 """
 import argparse, hashlib, json, math, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
 
@@ -71,6 +72,44 @@ def eleven(text, voice, model, lang, prev="", nxt=""):
     if nxt: body["next_text"] = nxt[:600]
     if lang and model != "eleven_multilingual_v2": body["language_code"] = lang  # v2 reads the language from the text
     return api(f"/text-to-speech/{voice}?output_format={FORMAT}", body, accept="audio/mpeg")
+
+
+LOUD = -16.0   # LUFS: every stop and every voice equally loud (voices differ by 20 dB as they come); podcast level
+PEAK = -1.5    # dBTP
+
+
+def normalize(path):
+    """Two-pass EBU R128 loudness normalisation with ffmpeg (optional, like Pillow elsewhere). True = done."""
+    ff = shutil.which("ffmpeg")
+    if not ff: return False
+    flt = f"loudnorm=I={LOUD}:TP={PEAK}:LRA=11"
+    r = subprocess.run([ff, "-hide_banner", "-nostats", "-i", path, "-af", flt + ":print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr)
+    if not m: return False
+    j = json.loads(m.group(0))
+    lin = (f"{flt}:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
+           f":measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
+    ext = os.path.splitext(path)[1].lower()
+    codec = ["-c:a", "libmp3lame", "-b:a", f"{KBPS}k"] if ext == ".mp3" else ["-c:a", "aac", "-b:a", f"{KBPS}k"]
+    tmp = path + ".norm" + ext
+    r = subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-y", "-i", path, "-af", lin, "-ar", "44100"] + codec + [tmp],
+                       capture_output=True, text=True)
+    if r.returncode or not os.path.isfile(tmp): return False
+    os.replace(tmp, path)
+    return True
+
+
+NORM_WARNED = []
+
+
+def norm_or_warn(path):
+    if normalize(path): return True
+    if not NORM_WARNED:
+        NORM_WARNED.append(1)
+        print("  note: ffmpeg not found, so the voices are not made equally loud (some voices come out much softer). "
+              "Install ffmpeg (Mac: brew install ffmpeg) and run again with --force to fix that.", file=sys.stderr)
+    return False
 
 
 def mac_voice(lang, want=None):
@@ -175,12 +214,14 @@ def cmd_voice(a):
             rel = f"{OUT_SUB}/{l}-{safe}-{h[:6]}.mp3"
             data = eleven(txt, v, model, l, prev, nxt)
             with open(os.path.join(root, rel), "wb") as fh: fh.write(data)
-            sec = round(len(data) * 8 / (KBPS * 1000), 2)
+            norm_or_warn(os.path.join(root, rel))
+            sec = round(os.path.getsize(os.path.join(root, rel)) * 8 / (KBPS * 1000), 2)
             entry = {"file": rel, "text": h, "sec": sec, "provider": prov, "voice": v, "model": model}
         else:
             v = mac_voice(l, a.voice)
             rel = f"{OUT_SUB}/{l}-{safe}-{h[:6]}.m4a"
             sec = mac_say(txt, v, os.path.join(root, rel))
+            norm_or_warn(os.path.join(root, rel))
             entry = {"file": rel, "text": h, "sec": round(sec, 2) if sec else None, "provider": prov, "voice": v}
         old = (audio.get(sid) or {}).get(l) or {}
         if old.get("file") and old["file"] != rel and os.path.isfile(os.path.join(root, old["file"])):
@@ -205,12 +246,19 @@ def cmd_voices(a):
 
 def cmd_sample(a):
     if a.provider == "mac":
-        sec = mac_say(a.text, mac_voice(a.lang, a.voice), a.out)
+        sec = mac_say(a.text, mac_voice(a.lang, a.voice), a.out); norm_or_warn(a.out)
         print(f"{a.out}: {sec or '?'} s (Mac voice, free)"); return
     if not a.voice: sys.exit("Give --voice <id> (see: tour.py voices).")
     data = eleven(a.text, a.voice, a.model, a.lang)
     with open(a.out, "wb") as fh: fh.write(data)
+    norm_or_warn(a.out)
     print(f"{a.out}: {len(data) * 8 / (KBPS * 1000):.1f} s, {len(a.text)} characters (about {len(a.text)} credits)")
+
+
+def cmd_loudness(a):
+    if not shutil.which("ffmpeg"): sys.exit("This needs ffmpeg (Mac: brew install ffmpeg).")
+    for f in a.files:
+        print(f"  {f}: {'equally loud now' if normalize(f) else 'could not be read'}")
 
 
 # ---------------------------------------------------------------- candidates
@@ -316,7 +364,7 @@ def cmd_candidates(a):
 
 
 def main():
-    alias = {"kandidaten": "candidates", "stem": "voice", "stemmen": "voices", "proef": "sample"}
+    alias = {"kandidaten": "candidates", "stem": "voice", "stemmen": "voices", "proef": "sample", "luidheid": "loudness"}
     if len(sys.argv) > 1 and sys.argv[1] in alias: sys.argv[1] = alias[sys.argv[1]]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -333,13 +381,15 @@ def main():
     v.add_argument("--dry", action="store_true", help="only show what it would make and the characters")
     v.add_argument("--max-chars", type=int, default=MAX_CHARS)
     v.add_argument("--media-root", help="folder that gets media/tour/ (default: next to the tour file; use the folder of data.json)")
+    n = sub.add_parser("loudness", help="make existing voice files equally loud (ffmpeg); no new voice, no credits")
+    n.add_argument("files", nargs="+")
     sub.add_parser("voices", help="list ElevenLabs voices")
     s = sub.add_parser("sample", help="one test clip")
     s.add_argument("text"); s.add_argument("--out", required=True)
     s.add_argument("--voice", "--stem", dest="voice"); s.add_argument("--model", default=MODEL)
     s.add_argument("--lang", "--taal", dest="lang", default="nl"); s.add_argument("--provider", choices=["elevenlabs", "mac"], default="elevenlabs")
     a = ap.parse_args()
-    {"candidates": cmd_candidates, "voice": cmd_voice, "voices": cmd_voices, "sample": cmd_sample}[a.cmd](a)
+    {"candidates": cmd_candidates, "voice": cmd_voice, "voices": cmd_voices, "sample": cmd_sample, "loudness": cmd_loudness}[a.cmd](a)
 
 
 if __name__ == "__main__":

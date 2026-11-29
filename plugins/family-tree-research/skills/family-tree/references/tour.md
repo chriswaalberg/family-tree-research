@@ -79,6 +79,8 @@ python3 -I scripts/tour.py voice data/tour.json --provider mac --media-root view
 4. **Choosing a voice**: `tour.py voices` lists the voices the key has; the shared Voice Library has native Dutch narrators (filter Dutch, "Narrative & Story"); each has a free preview. Let the user listen to a few previews first (a page with numbered players), then make a paid sample of the welcome stop with two or three of them (`tour.py sample "…" --voice <id> --out sample-1.mp3`, about 150 credits each) and let them pick. A library voice that the API refuses must first be added to "My Voices" on elevenlabs.io.
 5. The voice id goes in the tour file (`"voice": {"provider": "elevenlabs", "id": "<id>"}`, or `"id": {"nl": …, "en": …}`), so later runs use the same voice.
 
+**Equally loud.** Voices come out of ElevenLabs up to 20 dB apart (a soft voice can be three times quieter than the next stop). With ffmpeg installed (Mac: `brew install ffmpeg`), `voice` and `sample` bring every file to −16 LUFS by themselves; without it they say so. Files made before: `tour.py loudness media/tour/*.mp3` (no new voice, no credits).
+
 **The Mac's own voice** (`--provider mac`): free and offline, Dutch "Xander", English "Daniel"; it sounds like a computer. Good for trying a tour out, or for users without an account.
 
 ## 4. Into the viewer
