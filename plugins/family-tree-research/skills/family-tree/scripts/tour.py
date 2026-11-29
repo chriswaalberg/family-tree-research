@@ -151,25 +151,56 @@ def save_tour(path, raw):
     os.replace(tmp, path)
 
 
-def stop_texts(raw):
-    """[(stop id, lang, text)] in tour order (stops of no tour last), each (stop, lang) once."""
+def mvd():
+    """make_viewer_data.py, loaded by path: one place for filling in {rel} and {start}."""
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("make_viewer_data", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_viewer_data.py"))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    return m
+
+
+def load_data(a):
+    f = a.data or os.path.join(os.path.dirname(os.path.abspath(a.tour)), "data.json")
+    if not os.path.isfile(f): return None
+    with open(f, encoding="utf-8") as fh: return json.load(fh)
+
+
+def stop_texts(raw, data, M):
+    """[(stop id, lang, text as spoken, variant?)] in tour order (stops of no tour last), each distinct spoken text once.
+    A text with {rel} or {start} is filled in per tour (variant = True): one voice per distinct filled-in sentence."""
     stops = get(raw, "stops", "haltes", default={}) or {}
-    order = [s for t in get(raw, "tours", "rondleidingen", "tochten", default=[]) or [] for s in get(t, "stops", "haltes", default=[]) or []]
-    order += [s for s in stops if s not in order and not str(s).startswith("_")]
+    tours = get(raw, "tours", "rondleidingen", "tochten", default=[]) or []
+    P = (data or {}).get("personen") or []
+    idx = {p["id"]: i for i, p in enumerate(P)}
+    starts = (data or {}).get("startpersonen") or []
+    lang0 = get(raw, "lang", "taal", default=(data or {}).get("taal", "nl"))
+    plan = [(get(t, "start", "startpersoon"), sid) for t in tours for sid in get(t, "stops", "haltes", default=[]) or []]
+    plan += [(None, sid) for sid in stops if sid not in {x[1] for x in plan} and not str(sid).startswith("_")]
     out, seen = [], set()
-    for sid in order:
+    for who, sid in plan:
         st = stops.get(sid)
-        if not isinstance(st, dict) or sid in seen: continue
-        seen.add(sid)
+        if not isinstance(st, dict): continue
         t = get(st, "text", "tekst", default="")
-        t = {get(raw, "lang", "taal", default="nl"): t} if isinstance(t, str) else (t or {})
+        t = {lang0: t} if isinstance(t, str) else (t or {})
         for l, txt in t.items():
-            if str(txt).strip(): out.append((sid, l, str(txt).strip()))
+            txt = str(txt).strip()
+            if not txt: continue
+            var = bool(M.TOUR_PH.search(txt))
+            if var:
+                if data is None: sys.exit(f"Stop \"{sid}\" has {{rel}}/{{start}}: give --data data.json (the built viewer data) so they can be filled in.")
+                si = idx.get(str(who or "").strip().strip("@"))
+                if si is None: continue  # a stop with placeholders outside a tour: nothing to fill in
+                pid = str(get(st, "person", "persoon", default="") or "").strip().strip("@")
+                txt = M.tour_fill(txt, l, si, idx.get(pid), P, starts, idx)
+            key = (sid, l, text_hash(txt))
+            if key in seen: continue
+            seen.add(key); out.append((sid, l, txt, var))
     return out
 
 
 def cmd_voice(a):
     raw = load_tour(a.tour)
+    M = mvd()
     cfg = get(raw, "voice", "stem", default={}) or {}
     prov = a.provider or get(cfg, "provider", default=None) or "elevenlabs"
     if prov not in ("elevenlabs", "mac"): sys.exit("--provider is elevenlabs or mac")
@@ -181,36 +212,37 @@ def cmd_voice(a):
         return vid
     root = a.media_root or os.path.dirname(os.path.abspath(a.tour))
     audio = raw.setdefault("audio", raw.pop("geluid", {}) if "geluid" in raw else {})
-    items = stop_texts(raw)
+    items = stop_texts(raw, load_data(a), M)
     if a.lang != "all": items = [x for x in items if x[1] == a.lang]
     if a.only: items = [x for x in items if x[0] in set(a.only.split(","))]
     todo = []
-    for k, (sid, l, txt) in enumerate(items):
-        cur = (audio.get(sid) or {}).get(l) or {}
+    for k, (sid, l, txt, var) in enumerate(items):
+        cur = M.tour_audio((audio.get(sid) or {}).get(l), text_hash(txt)) or {}
         f = cur.get("file")
-        fresh = cur.get("text") == text_hash(txt) and f and os.path.isfile(os.path.join(root, f)) and cur.get("provider", prov) == prov
+        fresh = f and os.path.isfile(os.path.join(root, f)) and cur.get("provider", prov) == prov
         if fresh and not a.force: continue
-        todo.append((k, sid, l, txt))
+        todo.append((k, sid, l, txt, var))
     n = sum(len(x[3]) for x in todo)
     est = f"about {n} credits, or about ${n * 0.08 / 1000:.2f} pay-as-you-go" if prov == "elevenlabs" else "free"
-    print(f"{len(todo)} of {len(items)} stop text(s) need a voice: {n} characters ({est}).")
+    nv = sum(1 for x in todo if x[4])
+    print(f"{len(todo)} of {len(items)} spoken text(s) need a voice{f' ({nv} filled in per tour)' if nv else ''}: {n} characters ({est}).")
     if a.dry or not todo:
-        for _, sid, l, txt in todo: print(f"  {l} {sid}: {len(txt)} chars")
+        for _, sid, l, txt, var in todo: print(f"  {l} {sid}: {len(txt)} chars" + (f"  \"{txt[:70]}…\"" if var else ""))
         return
     if prov == "elevenlabs" and n > a.max_chars:
         sys.exit(f"That is more than --max-chars {a.max_chars}. Run again with a higher --max-chars if this is what you want.")
-    if prov == "elevenlabs" and not any(voice_for(l) for _, _, l, _ in todo):
+    if prov == "elevenlabs" and not any(voice_for(x[2]) for x in todo):
         sys.exit("Which voice? Give --voice <id> (see: tour.py voices), or put \"voice\": {\"id\": \"…\"} in the tour file.")
     os.makedirs(os.path.join(root, OUT_SUB), exist_ok=True)
     done = 0
-    for k, sid, l, txt in todo:
+    for k, sid, l, txt, var in todo:
         h = text_hash(txt)
         safe = re.sub(r"[^A-Za-z0-9_-]+", "-", sid).strip("-") or "stop"
         if prov == "elevenlabs":
             v = voice_for(l)
             if not v: print(f"  {l} {sid}: no voice for '{l}', skipped", file=sys.stderr); continue
-            prev = next((t for (s2, l2, t) in reversed(items[:k]) if l2 == l), "")
-            nxt = next((t for (s2, l2, t) in items[k + 1:] if l2 == l), "")
+            prev = next((x[2] for x in reversed(items[:k]) if x[1] == l), "")
+            nxt = next((x[2] for x in items[k + 1:] if x[1] == l), "")
             rel = f"{OUT_SUB}/{l}-{safe}-{h[:6]}.mp3"
             data = eleven(txt, v, model, l, prev, nxt)
             with open(os.path.join(root, rel), "wb") as fh: fh.write(data)
@@ -223,13 +255,32 @@ def cmd_voice(a):
             sec = mac_say(txt, v, os.path.join(root, rel))
             norm_or_warn(os.path.join(root, rel))
             entry = {"file": rel, "text": h, "sec": round(sec, 2) if sec else None, "provider": prov, "voice": v}
-        old = (audio.get(sid) or {}).get(l) or {}
-        if old.get("file") and old["file"] != rel and os.path.isfile(os.path.join(root, old["file"])):
-            os.remove(os.path.join(root, old["file"]))  # the voice of the old text
-        audio.setdefault(sid, {})[l] = {k2: v2 for k2, v2 in entry.items() if v2 is not None}
+        entry = {k2: v2 for k2, v2 in entry.items() if v2 is not None}
+        slot = audio.setdefault(sid, {})
+        if var:
+            if "file" in (slot.get(l) or {}): slot[l] = {}  # was one text for every tour, now one per filled-in sentence
+            old = (slot.setdefault(l, {}).get(h) or {}).get("file")
+            slot[l][h] = entry
+        else:
+            old = (slot.get(l) or {}).get("file")
+            for e in ([] if "file" in (slot.get(l) or {}) else (slot.get(l) or {}).values()):  # variants of a text that lost its placeholders
+                if isinstance(e, dict) and e.get("file") and os.path.isfile(os.path.join(root, e["file"])): os.remove(os.path.join(root, e["file"]))
+            slot[l] = entry
+        if old and old != rel and os.path.isfile(os.path.join(root, old)): os.remove(os.path.join(root, old))  # the voice of the old text
         save_tour(a.tour, raw)  # after every file: an interrupted run keeps what it made
         done += 1
         print(f"  {l} {sid}: {rel} ({entry.get('sec') or '?'} s)")
+    # variants no tour says any more (a tour or a text changed): their files go
+    if not a.only and a.lang == "all":
+        want = {(x[0], x[1], text_hash(x[2])) for x in items}
+        for sid, per in audio.items():
+            for l, e in (per or {}).items():
+                if not isinstance(e, dict) or "file" in e: continue
+                for h in [h for h in e if (sid, l, h) not in want]:
+                    f = (e[h] or {}).get("file")
+                    if f and os.path.isfile(os.path.join(root, f)): os.remove(os.path.join(root, f))
+                    del e[h]
+        save_tour(a.tour, raw)
     if prov == "elevenlabs" and not cfg:
         raw["voice"] = {"provider": "elevenlabs", "id": a.voice, "model": model}; save_tour(a.tour, raw)
     print(f"Made {done} voice file(s) in {os.path.join(root, OUT_SUB)}. Build the viewer data again (--tour) to use them.")
@@ -380,6 +431,7 @@ def main():
     v.add_argument("--force", action="store_true", help="make them again even when the text did not change")
     v.add_argument("--dry", action="store_true", help="only show what it would make and the characters")
     v.add_argument("--max-chars", type=int, default=MAX_CHARS)
+    v.add_argument("--data", help="the built data.json, to fill in {rel} and {start} (default: data.json next to the tour file)")
     v.add_argument("--media-root", help="folder that gets media/tour/ (default: next to the tour file; use the folder of data.json)")
     n = sub.add_parser("loudness", help="make existing voice files equally loud (ffmpeg); no new voice, no credits")
     n.add_argument("files", nargs="+")

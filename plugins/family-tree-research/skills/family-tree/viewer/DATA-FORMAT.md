@@ -291,6 +291,7 @@ Made by `make_viewer_data.py --tour tour.json` (source format and how to write o
 
 - `tochten`: one tour per start person (`start` = GEDCOM id without @); `stops` = stop ids in order. The viewer offers the tour whose `start` is the current start person.
 - Per stop: `weergave` (`waaier`, `kosmos`, `familie`, `nazaten`, `kaart`, `verhaal`, `lijst`, `netwerk`, `geen` = stay), `persoon` (GEDCOM id), `lijn` (Family: draw the line to `persoon`), `kleur` (`lijn`, `land`, `zekerheid`, `lijnzek`), `generaties`, `jaar`/`tot`/`snelheid`/`per_generatie` (Map), `tekst` per language, `geluid` per language (a path like media, baked in by `standalone_viewer.py --media`), `duur` (seconds of that audio, for the "about n minutes" estimate).
+- A tour may carry its own `tekst`, `geluid` and `duur` per stop id (`"tekst": {"story-pieter": {"nl": "De vader van Thomas, Pieter, …"}}`): the stop's text with `{start}`/`{rel}` filled in for this tour's start person (`make_viewer_data.py` does that). The viewer uses these over the stop's own.
 - The viewer picks the text in its language, else the other one, and plays the audio of the same language; without audio a stop lasts as long as its text takes to read.
 
 ## Live (`version.json`)

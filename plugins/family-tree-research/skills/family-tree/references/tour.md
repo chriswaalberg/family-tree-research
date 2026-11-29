@@ -53,6 +53,19 @@ Per stop (Dutch keys in brackets):
 
 A stop of a living person is left out when the viewer hides living people (`--hide-living`).
 
+**One stop, several tours: `{start}` and `{rel}`.** Tours of people who share ancestors (brothers and sisters, a parent and child) can share most stops. Words that depend on whose tour it is go in placeholders, filled in per tour when the viewer data is built:
+
+| placeholder | filled in as (Dutch / English) |
+|---|---|
+| `{start}` | the start person's label ("Cas"), else their nickname, else first name |
+| `{rel}` | the stop's `person` relative to the start person: "de overgrootvader van Cas" / "Cas's great-grandfather"; the start person themselves: their name |
+| `{rel:@I12@}` | the same for another person |
+| `{Start}`, `{Rel}` | with a capital, for the start of a sentence |
+
+`{rel}` covers direct ancestors (vader, grootvader, overgrootvader, betovergrootvader, oudvader, … as in the viewer); for anyone else it says "familie van Cas" / "a relative of Cas" and the build warns. Write the sentence so it reads well filled in: "Dit is Jan Waalberg, {rel}, geboren in 1890." Every distinct filled-in sentence is voiced once, as a whole sentence (no words glued together), so a stop with `{rel}` costs a voice per relation that differs: Cas and Eva share theirs, their father hears another. A stop without placeholders is voiced once for every tour that uses it. `tour.py voice` needs the built data.json for this (`--data`, default: next to the tour file), so build first, then voice, then build again.
+
+A good shape for a family: one block of stops per grandparent side, shared by every tour that has that side, with `{rel}` where a relation word helps; a welcome and goodbye stop with `{start}` (one stop for all tours); per tour only what is really theirs.
+
 **How to tell it**
 
 - **The arc**: welcome (the tree in one sentence, Fan) → where they come from (Map, with the years playing) → the four grandparent lines (Fan or Cosmos in colour) → three to five people with the best stories (Family with the line, then Story) → a surprise or two (pedigree collapse, the farthest move, the oldest, a name that comes back seven generations) → an open question (a link that isn't certain yet: the Fan in line-certainty colours) → goodbye, inviting them to look around. 8 to 12 stops, about 4 to 6 minutes.
@@ -66,7 +79,7 @@ A stop of a living person is left out when the viewer hides living people (`--hi
 `tour.py voice` makes one audio file per stop and language in `media/tour/` (next to the tour file, or `--media-root viewer` so it sits next to the published `viewer/media/`) and notes in the tour file which text each file was made for. Change a stop's text and only that stop needs a new voice; `make_viewer_data.py` drops a voice that no longer matches its text and says so.
 
 ```
-python3 -I scripts/tour.py voice data/tour.json --dry                                 # what it would make: characters and cost
+python3 -I scripts/tour.py voice data/tour.json --dry                                 # what it would make: characters and cost (filled-in sentences shown)
 python3 -I scripts/tour.py voice data/tour.json --provider elevenlabs --voice <id> --media-root viewer
 python3 -I scripts/tour.py voice data/tour.json --provider mac --media-root viewer    # free
 ```

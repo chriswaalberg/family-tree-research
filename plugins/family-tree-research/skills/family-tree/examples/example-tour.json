@@ -1,10 +1,10 @@
 {
- "_note": "Fictional example tours for testing the Tour. Not real people. Format: references/tour.md.",
+ "_note": "Fictional example tours for testing the Tour. Not real people. Format: references/tour.md. {start} and {rel} are filled in per tour.",
  "tours": [
   {"start": "@I1@", "title": {"en": "Femke's family", "nl": "De familie van Femke"},
-   "stops": ["welcome-femke", "four-lines", "map-moves", "line-pieter", "story-pieter", "anna-sweden", "goodbye-femke"]},
+   "stops": ["welcome-femke", "four-lines", "map-moves", "line-pieter", "story-pieter", "anna-sweden", "goodbye"]},
   {"start": "@I2@", "title": {"en": "Thomas's family", "nl": "De familie van Thomas"},
-   "stops": ["welcome-thomas", "map-moves", "story-pieter", "anna-sweden", "descendants-pieter", "goodbye-thomas"]}
+   "stops": ["welcome-thomas", "map-moves", "story-pieter", "anna-sweden", "descendants-pieter", "goodbye"]}
  ],
  "stops": {
   "welcome-femke": {"view": "fan", "person": "@I1@", "color": "line",
@@ -17,25 +17,23 @@
    "text": {"en": "Watch where they lived as the years go by. From Gothenburg and Den Helder, the family slowly drew together in the middle of the Netherlands.",
             "nl": "Kijk waar ze woonden, terwijl de jaren voorbijgaan. Vanuit Göteborg en Den Helder trok de familie langzaam naar het midden van Nederland."}},
   "line-pieter": {"view": "family", "person": "@I4@", "line": true,
-   "text": {"en": "Follow the line from Femke to her grandfather Pieter. Of all her ancestors, he left the most behind for us to tell.",
-            "nl": "Volg de lijn van Femke naar haar opa Pieter. Van al haar voorouders liet hij het meeste na om te vertellen."}},
+   "text": {"en": "Follow the line from {start} to Pieter, {rel}. Of all the ancestors, he left the most behind for us to tell.",
+            "nl": "Volg de lijn van {start} naar Pieter, {rel}. Van alle voorouders liet hij het meeste na om te vertellen."}},
   "story-pieter": {"view": "story", "person": "@I4@",
-   "text": {"en": "Pieter grew up in Den Helder, the navy town at the tip of North Holland. On Saturdays he watched the ships come in.",
-            "nl": "Pieter groeide op in Den Helder, de marinestad op de kop van Noord-Holland. Op zaterdag keek hij hoe de schepen binnenkwamen."}},
+   "text": {"en": "{Rel}, Pieter, grew up in Den Helder, the navy town at the tip of North Holland. On Saturdays he watched the ships come in.",
+            "nl": "{Rel}, Pieter, groeide op in Den Helder, de marinestad op de kop van Noord-Holland. Op zaterdag keek hij hoe de schepen binnenkwamen."}},
   "anna-sweden": {"view": "family", "person": "@I5@",
-   "text": {"en": "And this is Anna Lindqvist, born in Gothenburg in 1925. She lived through the Second World War as a teenager, in neutral Sweden.",
-            "nl": "En dit is Anna Lindqvist, geboren in Göteborg in 1925. Ze maakte de Tweede Wereldoorlog mee als tiener, in het neutrale Zweden."}},
+   "text": {"en": "And this is Anna Lindqvist, {rel}, born in Gothenburg in 1925. She lived through the Second World War as a teenager, in neutral Sweden.",
+            "nl": "En dit is Anna Lindqvist, {rel}, geboren in Göteborg in 1925. Ze maakte de Tweede Wereldoorlog mee als tiener, in het neutrale Zweden."}},
   "descendants-pieter": {"view": "descendants", "person": "@I4@",
    "text": {"en": "Everything starts with Pieter: here are all his descendants that we know of.",
             "nl": "Alles begint bij Pieter: hier zie je al zijn nazaten die we kennen."}},
-  "goodbye-femke": {"view": "fan", "person": "@I1@",
-   "text": {"en": "That was a short walk through Femke's family. Tap anyone in the tree to read more about them.",
-            "nl": "Dat was een korte wandeling door de familie van Femke. Tik op iemand in de boom om meer over die persoon te lezen."}},
+  "goodbye": {"view": "fan",
+   "text": {"en": "That was a short walk through {start}'s family. Tap anyone in the tree to read more about them.",
+            "nl": "Dat was een korte wandeling door de familie van {start}. Tik op iemand in de boom om meer over die persoon te lezen."}},
   "welcome-thomas": {"view": "fan", "person": "@I2@", "color": "line",
    "text": {"en": "This is Thomas's family tree. It is small, but it reaches from Sweden to the North Sea coast.",
             "nl": "Dit is de stamboom van Thomas. Hij is klein, maar reikt van Zweden tot aan de Noordzeekust."}},
-  "goodbye-thomas": {"view": "fan", "person": "@I2@",
-   "text": {"en": "That was Thomas's family. Tap anyone in the tree to read more.",
-            "nl": "Dat was de familie van Thomas. Tik op iemand in de boom om meer te lezen."}}
+  "_note2": "goodbye: one stop for both tours, {start} fills in the name"
  }
 }

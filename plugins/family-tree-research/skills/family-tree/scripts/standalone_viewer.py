@@ -47,8 +47,9 @@ def main():
             embed(p.get("verhaal_beelden"))
         for pl in (data.get("tijdgeest") or {}).get("plaatsen", []):
             embed(pl.get("beelden"))
-        for st in ((data.get("rondleiding") or {}).get("stops") or {}).values():  # the tour's voice files (media/tour/…)
-            g = st.get("geluid") or {}
+        rd = data.get("rondleiding") or {}
+        for g in [st.get("geluid") or {} for st in (rd.get("stops") or {}).values()] + \
+                 [g for t in rd.get("tochten") or [] for g in (t.get("geluid") or {}).values()]:  # the tour's voice files, also per tour
             for l in list(g):
                 one = [g[l]]; embed(one); g[l] = one[0]
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
