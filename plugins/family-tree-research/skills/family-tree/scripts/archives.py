@@ -268,6 +268,9 @@ def oa_scan_urls(r):
         u = u.replace("proxy.archieven.nl/thumb/", "proxy.archieven.nl/download/")
         u = re.sub(r"/thumb/\d+x\d+/", "/thumb/640x480/", u)
         out.append(u)
+    # Erfgoed Leiden (elo) passes a IIIF image service (info.json); SchiedamGEN (sch) a plain scan link.
+    out += re.findall(r'https?://[^"\s]+/iiif/[^"\s]+/info\.json', json.dumps(r))
+    out += re.findall(r'https?://sgen\.schiedam\.nl/scans/[^"\s]+\.jpg', json.dumps(r))
     return list(dict.fromkeys(out))
 
 
