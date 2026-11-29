@@ -276,6 +276,20 @@ svg text{font-family:Inter,sans-serif}
 .fammap{position:absolute;left:10px;bottom:10px;z-index:3;background:rgba(255,253,249,.94);border:1px solid var(--border);border-radius:10px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .fammap canvas{display:block;cursor:pointer;touch-action:none}
 @media(max-width:700px){.fam{height:calc(100svh - 205px);margin:-8px;border-radius:12px}.famctl{right:8px;top:8px}}
+/* ---- Nazaten (Descendants) ---- */
+.ds{display:flex;flex-direction:column;gap:12px}
+.dsbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.ds-of{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:600 15px Fraunces,Georgia,serif;color:var(--ink);padding:4px 2px;border-bottom:1.5px dotted #b9ab98}
+.ds-of span{font-weight:400;color:var(--muted-foreground)}.ds-of svg{width:14px;height:14px}
+.ds-count{font-size:12.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.ds-why{display:block;font-weight:400;color:var(--muted-foreground);font-size:12px;margin-top:1px}
+.ds .fam.dsfam{margin:0;height:calc(100vh - 300px)}
+.fc.dsc .sp{font-size:10.5px;color:#8a7c6c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.fc.dsc.young{background:#f4efe8;border-top-width:1px;opacity:.78}.fc.dsc.young .g{font-size:11.5px}
+.fc.dsc.on{--st:#2a2622;border-color:#8d8174}
+.fbt.ds-t.open{min-width:18px;height:18px;padding:0;background:#fffdf9;color:#6b5f55;border:1px solid #cfc5b8;box-shadow:none;font-size:12px}
+.dsg{position:absolute;font:600 10px/1.4 Inter,system-ui,sans-serif;color:#8d8174;white-space:nowrap;letter-spacing:.01em}
+@media(max-width:700px){.ds .fam.dsfam{height:calc(100svh - 270px)}}
 #starts{display:flex;gap:6px;flex-wrap:wrap}#starts[hidden]{display:none}
 .empty{padding:56px 24px;text-align:center;color:var(--muted-foreground);max-width:520px;margin:0 auto}
 .empty .et{font-family:Fraunces,serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:8px}
@@ -829,6 +843,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
     <div class="tabs" id="tabs"><nav role="tablist" aria-orientation="horizontal" data-t-aria="tabs">
       <button type="button" role="tab" data-v="familie" data-t="v_familie"></button>
       <button type="button" role="tab" data-v="stamlijn" data-t="v_stamlijn"></button>
+      <button type="button" role="tab" data-v="nazaten" data-t="v_nazaten"></button>
       <button type="button" role="tab" data-v="tijdlijn" data-t="v_tijdlijn"></button>
       <button type="button" role="tab" data-v="waaier" data-t="v_waaier"></button>
       <button type="button" role="tab" data-v="kosmos" data-t="v_kosmos"></button>
@@ -914,7 +929,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.96",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.97",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -1428,8 +1443,8 @@ function slOpen(i){const pth=pathTo(state.root,i);if(!pth||pth.length<2)return f
    still opens that view; #kaartbudget / #cardbudget still opens the card budget. */
 const NAV={restoring:false,pop:false};
 function navUrl(){return location.pathname+location.search}
-function navSnap(){return {nav:1,view:state.view,root:idOf(state.root),vh:state.vh&&state.vh.root===state.root?state.vh.path.map(idOf):null,lastTree:state.lastTree||null,line:!!state.line}}
-function navSame(a,b){return !!a&&!!b&&a.view===b.view&&a.root===b.root&&!!a.line===!!b.line&&JSON.stringify(a.vh||null)===JSON.stringify(b.vh||null)&&!!a.sw===!!b.sw&&!!a.sheet===!!b.sheet}
+function navSnap(){return {nav:1,view:state.view,root:idOf(state.root),vh:state.vh&&state.vh.root===state.root?state.vh.path.map(idOf):null,lastTree:state.lastTree||null,line:!!state.line,ds:state.view==="nazaten"&&state.ds?state.ds.sv:null}}
+function navSame(a,b){return !!a&&!!b&&a.view===b.view&&a.root===b.root&&!!a.line===!!b.line&&JSON.stringify(a.vh||null)===JSON.stringify(b.vh||null)&&!!a.sw===!!b.sw&&!!a.sheet===!!b.sheet&&(a.ds||null)===(b.ds||null)}
 function navPush(extra){if(NAV.restoring||NAV.pop)return;const s=Object.assign(navSnap(),extra||{}),cur=history.state;
   if(!cur||!cur.nav){history.replaceState(s,"",/^#(kaartbudget|cardbudget)$/.test(location.hash)?location.href:navUrl());return}
   if(!navSame(cur,s))history.pushState(s,"",navUrl())}
@@ -1438,7 +1453,7 @@ function navUnwind(key){if(!NAV.pop&&history.state&&history.state[key])history.b
 function navPop(e){const s=e.state;if(!s||!s.nav||!P||!P.length)return;NAV.pop=true;
   try{if(!s.sw&&typeof SW!=="undefined"&&SW)swClose();
     const dl=$("slsheet");if(!s.sheet&&dl&&dl.open)dl.close();
-    const now=navSnap();if(now.view!==s.view||now.root!==s.root||!!now.line!==!!s.line||JSON.stringify(now.vh||null)!==JSON.stringify(s.vh||null)){
+    const now=navSnap();if(s.view==="nazaten"&&(now.ds||null)!==(s.ds||null)){const S=dsState();S.sv=s.ds||null;S.for=null}if(now.view!==s.view||(now.ds||null)!==(s.ds||null)||now.root!==s.root||!!now.line!==!!s.line||JSON.stringify(now.vh||null)!==JSON.stringify(s.vh||null)){
       /* history keeps people by id (older entries: by place); someone no longer in the tree: stay where you are */
       const rt=ixOf(s.root);if(rt<0)return;const vp=s.vh?s.vh.map(ixOf):null;
       state.line=!!s.line;state.view=s.view;state.root=rt;if(s.lastTree)state.lastTree=s.lastTree;if(vp&&vp.every(i=>i>=0))state.vh={root:rt,path:vp};if(state.line)lineFit(false);else lineRestore();render()}
@@ -1472,12 +1487,12 @@ function slSheet(i,child,code,base,act){
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div>
     <header><p class="rel">${rel}${code?_t("genKw",{g:code.length,k:num}):""}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
     <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${certBlock(i,hasChild?child:null)}</section>
-    <footer>${vhBtn(i)}${act?`<button type="button" class="btn" data-a="act">${act.label}</button>`:""}${i!==base?`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`:""}<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button></footer></div>`;
+    <footer>${vhBtn(i)}${dsBtn(i)}${act?`<button type="button" class="btn" data-a="act">${act.label}</button>`:""}${i!==base?`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`:""}<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button></footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
   const rb=dlg.querySelector('[data-a="root"]');if(rb)rb.onclick=()=>go(()=>{setRoot(i);if(state.root===i)startSave(i);scrollTo(0,0)});
   const ab=dlg.querySelector('[data-a="act"]');if(ab)ab.onclick=()=>go(act.fn);
-  vhBtnWire(dlg,i,go);mediaAdd(dlg,p);if(!dlg.open)dlg.showModal();
+  vhBtnWire(dlg,i,go);dsBtnWire(dlg,i,go);mediaAdd(dlg,p);if(!dlg.open)dlg.showModal();
 }
 /* "Read the story": first button on every person card outside Story; opens Story at that person (vhOpen). Only for people Story shows from the
    current start person (vhRoute(i,true)), so it never changes the start person: ancestors on a trail, and their brothers and sisters only with an
@@ -1998,7 +2013,7 @@ function initSearch(){
   const dlg=$("searchDlg"),inp=$("sq"),menu=$("sres");let items=[],cur=-1;
   const open=()=>{if(!SEARCH_IDX)SEARCH_IDX=P.map((p,i)=>({i,t:NORM([p.n,...(p.aka||[]),p.by,p.dy,p.bplac,p.dplac].filter(Boolean).join(" "))}));inp.value="";run();dlg.showModal();setTimeout(()=>inp.focus(),20)};
   const mark=k=>{items.forEach((e,j)=>e.dataset.selected=j===k?"true":"false");cur=k;if(items[k])items[k].scrollIntoView({block:"nearest"})};
-  const pick=i=>{const r=SEARCH_ROOT;SEARCH_ROOT=false;dlg.close();r?setRootHard(i):state.view==="verhaal"?vhOpen(i,true):setRoot(i)}; /* Story: open the trail to them, like Interesting people */
+  const pick=i=>{const r=SEARCH_ROOT,ds=SEARCH_DS;SEARCH_ROOT=false;SEARCH_DS=false;dlg.close();ds?dsOpen(i):r?setRootHard(i):state.view==="verhaal"?vhOpen(i,true):setRoot(i)}; /* Story: open the trail to them, like Interesting people */
   function run(){
     const toks=NORM(inp.value).split(/\s+/).filter(Boolean);
     if(!toks.length){menu.innerHTML="";items=[];cur=-1;menu.dataset.empty=_t("searchEmpty");return}
@@ -2012,7 +2027,7 @@ function initSearch(){
     menu.innerHTML=grp(_t("searchAnc",{name:slEsc(short(P[state.root]))}),anc,i=>it(i,_t("genShort",{n:st.gen.get(i)})))+grp(anc.length?_t("searchOthers"):_t("searchPeople"),rest,i=>it(i,""));
     items=[...menu.querySelectorAll("[role=menuitem]")];mark(items.length?0:-1);
   }
-  $("searchBtn").onclick=()=>{SEARCH_ROOT=false;open()};SEARCH_OPEN=open;dlg.addEventListener("close",()=>{SEARCH_ROOT=false});
+  $("searchBtn").onclick=()=>{SEARCH_ROOT=false;SEARCH_DS=false;open()};SEARCH_OPEN=open;dlg.addEventListener("close",()=>{SEARCH_ROOT=false;SEARCH_DS=false});
   inp.oninput=run;
   inp.onkeydown=e=>{if(e.key==="ArrowDown"){e.preventDefault();mark(Math.min(items.length-1,cur+1))}else if(e.key==="ArrowUp"){e.preventDefault();mark(Math.max(0,cur-1))}else if(e.key==="Enter"&&items[cur]){e.preventDefault();pick(+items[cur].dataset.i)}};
   menu.onclick=e=>{const m=e.target.closest("[role=menuitem]");if(m)pick(+m.dataset.i)};
@@ -2168,6 +2183,7 @@ function famSheet(i,info){
   const btns=[vhBtn(i)];
   if(info.line&&hasPar)btns.push(`<button type="button" class="btn" data-a="up">${F.up.has(i)?_t("hideParents"):_t("showParents")}</button>`);
   if((info.line||i===r)&&ns)btns.push(`<button type="button" class="btn" data-variant="outline" data-a="sib">${F.sib.has(i)?(ns===1?_t("hideSib1"):_t("hideSibs")):(ns===1?_t("showSib1"):_t("showSibs",{n:ns}))}</button>`);
+  btns.push(dsBtn(i));
   if(i!==r)btns.push(`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`);
   btns.push(`<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button>`);
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div><header><p class="rel">${rel}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
@@ -2178,7 +2194,7 @@ function famSheet(i,info){
   if(b("up"))b("up").onclick=()=>{famAnchor(i,F.up.has(i)?null:"up");go(()=>{F.up.has(i)?F.up.delete(i):F.up.add(i);F.focus=i;render()})};
   if(b("sib"))b("sib").onclick=()=>{famAnchor(i,null);go(()=>{F.sib.has(i)?F.sib.delete(i):F.sib.add(i);F.focus=i;render()})};
   if(b("root"))b("root").onclick=()=>go(()=>{setRootHard(i)});
-  vhBtnWire(dlg,i,go);mediaAdd(dlg,p);if(!dlg.open)dlg.showModal();
+  vhBtnWire(dlg,i,go);dsBtnWire(dlg,i,go);mediaAdd(dlg,p);if(!dlg.open)dlg.showModal();
 }
 /* Familie: bij uit-/inklappen blijft de aangeklikte kaart op dezelfde plek op het scherm staan */
 function famAnchor(i,dir){const F=famState(),sc=document.querySelector(".famsc");F.anchor=null;if(!sc)return;
@@ -3382,6 +3398,162 @@ function applyTexts(){const up=updatedText();$("made").innerHTML=_t("madeWith",{
 function emptyState(view){const d=document.createElement("div");d.className="empty";
   d.innerHTML=`<div class="et">${_t("emptyTitle")}</div><p>${_t("emptyBody",{name:slEsc(short(P[state.root])),view:_t("v_"+view).toLowerCase()})}</p>`;return d}
 
+/* ===== NAZATEN (Descendants): a tree that fans out downwards from a chosen founder (stamvader).
+   state.ds = {sv: GEDCOM id of the founder or null (= dsAuto: the oldest ancestor in the start person's male line), all: also through
+   daughters (off by default = only who carries the founder's name: sons' children, a daughter herself but not her children, unless a child
+   carries the name; spelling variants by dsKey), tog: Map id → open/closed set by the reader, allOpen, pos: scroll + zoom kept across renders}.
+   Open by default: DS.OPEN generations under the founder plus the whole line to the start person. Layout: a tidy tree (Reingold–Tilford idea:
+   each subtree keeps a left and right contour per row, the next one moves as close as those allow; a parent stands centred over its children).
+   Children are grouped per marriage (a label "⚭ Name" over a group when there is more than one). Died under DS.YOUNG = smaller and grey. */
+const DS={OPEN:3,YOUNG:16,CW:118,CH:70,CWY:92,CHY:50,GAP:12,GGAP:26,ROWGAP:58,ZMIN:.25,ZMAX:1.8};
+Object.assign(I18N.nl,{v_nazaten:"Nazaten",ds_of:"Nazaten van",ds_name:"Met de naam {name}",ds_all:"Alle nazaten",ds_open:"Alles open",ds_close:"Inklappen",
+ ds_n:"{n} mensen · {g} generaties",ds_n1:"{n} mensen · 1 generatie",ds_more:"{n} nazaten tonen",ds_more1:"1 nazaat tonen",ds_less:"Tak inklappen",ds_btn:"Nazaten van {name}",
+ ds_pickT:"Nazaten van wie?",ds_pickS:"Kies een stamvader: de boom waaiert vanaf hem of haar naar beneden uit.",ds_auto:"oudste in de mannelijke lijn van {name}",
+ ds_other:"Iemand anders zoeken",ds_none:"{name} heeft geen kinderen in de stamboom.",ds_home:"Naar de stamvader",ds_root:"Naar {name}",ds_kids:"{n} kinderen",ds_kids1:"1 kind",
+ ds_modeT:"Wie tonen",ds_nameT:"Alleen wie de achternaam draagt: de takken gaan via de zonen; een dochter staat er zelf in, haar kinderen niet."});
+Object.assign(I18N.en,{v_nazaten:"Descendants",ds_of:"Descendants of",ds_name:"Named {name}",ds_all:"All descendants",ds_open:"Open all",ds_close:"Collapse",
+ ds_n:"{n} people · {g} generations",ds_n1:"{n} people · 1 generation",ds_more:"Show {n} descendants",ds_more1:"Show 1 descendant",ds_less:"Collapse branch",ds_btn:"Descendants of {name}",
+ ds_pickT:"Descendants of whom?",ds_pickS:"Pick a founder: the tree fans out downwards from them.",ds_auto:"oldest in {name}'s male line",
+ ds_other:"Find someone else",ds_none:"{name} has no children in the tree.",ds_home:"Go to the founder",ds_root:"Go to {name}",ds_kids:"{n} children",ds_kids1:"1 child",
+ ds_modeT:"Who to show",ds_nameT:"Only who carries the surname: branches go through the sons; a daughter is shown herself, her children are not."});
+/* a surname as genealogists compare it: no prefixes (van, de, …), no accents, spelling variants share a skeleton (Bakker = Backer = Becker, Smit = Smits) */
+function dsKey(s){s=String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim()
+  .replace(/^(('t|t|van|de|der|den|ter|ten|het|von|du|la|le|vd)\s+)+/,"");
+  s=s.replace(/ij/g,"y").replace(/ph/g,"f").replace(/ck/g,"k").replace(/c(?=[aou])/g,"k").replace(/th/g,"t").replace(/dt\b/g,"t").replace(/z/g,"s")
+    .replace(/[aeiouy' ]/g,"").replace(/h/g,"").replace(/(.)\1+/g,"$1");
+  return s.replace(/[ns]+$/,"")||s}
+function dsState(){if(!state.ds){let all=false;try{all=localStorage.getItem("ftrDescAll")==="1"}catch(_){}state.ds={sv:null,all,tog:new Map(),allOpen:false,pos:null,for:null}}return state.ds}
+/* the oldest ancestor in someone's male line (themselves when the father is unknown) */
+function dsAuto(r){let i=r;const seen=new Set();while(P[i].f>=0&&!seen.has(i)){seen.add(i);i=P[i].f}return i}
+function dsSv(){const S=dsState(),i=S.sv!=null?ixOf(S.sv):-1;return i>=0?i:dsAuto(state.root)}
+/* open the Descendants view from person i (a person sheet's button, the picker, search) */
+function dsOpen(i){const S=dsState();S.sv=i===dsAuto(state.root)?null:idOf(i);S.tog=new Map();S.allOpen=false;S.pos=null;state.view="nazaten";render();scrollTo(0,0)}
+function dsBtn(i){const kids=(P[i].ch||[]).length;if(!kids||state.view==="nazaten"&&dsSv()===i)return"";return `<button type="button" class="btn" data-variant="outline" data-a="ds">${_t("ds_btn",{name:slEsc(firstName(P[i]))})}</button>`}
+function dsBtnWire(dlg,i,go){const b=dlg.querySelector('[data-a="ds"]');if(b)b.onclick=()=>go(()=>dsOpen(i))}
+/* children shown under i: everyone through sons (or a parent of unknown sex); through a daughter only a child with the founder's name; the line to the start person always */
+function dsKidsOf(i,K,all,anc){const p=P[i];
+  return (p.ch||[]).filter(c=>P[c]&&(P[c].f===i||P[c].m===i)&&(all||p.x!=="F"||anc.has(c)||(K&&dsKey(P[c].s)===K)))
+    .sort((a,b)=>(P[a].by||9999)-(P[b].by||9999))}
+function dsYoung(p){return p.by&&p.dy&&p.dy-p.by<DS.YOUNG}
+/* founder picker: the tops of the male lines of the start person and their ancestors up to great-grandparents, then search */
+let SEARCH_DS=false;
+function dsPick(){let d=$("dsDlg");if(!d){d=document.createElement("dialog");d.id="dsDlg";d.className="rootdlg";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)d.close()})}
+  const r=state.root,cur=dsSv(),tops=[];const add=(a,why)=>{const t=dsAuto(a);if(!tops.some(x=>x.i===t))tops.push({i:t,why})};
+  add(r,_t("ds_auto",{name:firstName(P[r])}));
+  let gen=[r];for(let g=0;g<3;g++){const nx=[];for(const a of gen)for(const q of parentsOf(a)){nx.push(q);add(q,_t("ds_auto",{name:firstName(P[q])}))}gen=nx}
+  d.innerHTML=`<h2>${_t("ds_pickT")}</h2><p>${_t("ds_pickS")}</p><div class="rp-list">${tops.filter(t=>(P[t.i].ch||[]).length).slice(0,9).map(t=>`<button type="button" data-p="${t.i}" class="${t.i===cur?"on":""}"><span><b>${slEsc(P[t.i].n)}</b><small class="ds-why">${slEsc(t.why)}</small></span><span>${slEsc(yrs(P[t.i]))}</span></button>`).join("")}</div><button type="button" class="rp-search">⌕ ${_t("ds_other")}</button>`;
+  d.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{d.close();dsOpen(+b.dataset.p)});
+  d.querySelector(".rp-search").onclick=()=>{d.close();SEARCH_DS=true;if(SEARCH_OPEN)SEARCH_OPEN()};
+  d.showModal()}
+function drawNazaten(){
+  const S=dsState(),sv=dsSv(),svId=idOf(sv),r=state.root;
+  if(S.for!==svId){S.for=svId;S.tog=new Map();S.allOpen=false;S.pos=null}
+  const anc=new Set(ancestorStats(r).gen.keys());anc.add(r);
+  const svp=P[sv];let K=dsKey(svp.s);
+  if(svp.x==="F"){const c=(svp.ch||[]).find(c=>P[c]&&P[c].s);K=c!=null?dsKey(P[c].s):K}
+  const all=S.all,{CW,CH,CWY,CHY,GAP,GGAP,ROWGAP}=DS,ROWH=CH+ROWGAP;
+  /* how many descendants hang under i in this mode (for the "▼ n" button of a closed branch) */
+  const cnt=new Map();const count=(i,stack)=>{if(cnt.has(i))return cnt.get(i);let n=0;stack.add(i);
+    for(const c of kidsOf(i))if(!stack.has(c))n+=1+count(c,stack);stack.delete(i);cnt.set(i,n);return n};
+  const kcache=new Map(),kidsOf=i=>{if(!kcache.has(i))kcache.set(i,dsKidsOf(i,K,all||i===sv&&svp.x==="F",anc));return kcache.get(i)};
+  const isOpen=(i,d)=>{const id=idOf(i);if(S.tog.has(id))return S.tog.get(id);return S.allOpen||d<DS.OPEN||anc.has(i)&&kidsOf(i).some(c=>anc.has(c))};
+  /* ---------- tree ---------- */
+  let nNodes=0,maxD=0;
+  function build(i,d,stack){const p=P[i],y=dsYoung(p),n={i,d,w:y?CWY:CW,h:y?CHY:CH,young:y,kids:[],hidden:0,nk:0};
+    nNodes++;maxD=Math.max(maxD,d);
+    const ks=kidsOf(i).filter(c=>!stack.has(c));n.nk=ks.length;
+    if(ks.length&&d<80&&isOpen(i,d)){stack.add(i);
+      const sp=p.sp||[],grp=c=>{const o=P[c].f===i?P[c].m:P[c].f;const k=sp.indexOf(o);return k<0?(o>=0?sp.length+o:1e9):k};
+      ks.slice().sort((a,b)=>grp(a)-grp(b)||(P[a].by||9999)-(P[b].by||9999)).forEach(c=>{const k=build(c,d+1,stack);k.grp=grp(c);k.other=P[c].f===i?P[c].m:P[c].f;n.kids.push(k)});
+      stack.delete(i)}
+    else if(ks.length)n.hidden=count(i,new Set(stack));
+    return n}
+  const root=build(sv,0,new Set());
+  /* on the line = the founder down to the start person (only when the start person descends from the founder) */
+  const onLine=new Set();(function mark(n){let hit=n.i===r;for(const k of n.kids)if(mark(k))hit=true;if(hit&&anc.has(n.i))onLine.add(n.i);return hit&&anc.has(n.i)})(root);
+  /* ---------- layout: contours per row ---------- */
+  (function lay(n){if(!n.kids.length){n.l=[-n.w/2];n.r=[n.w/2];return}
+    n.kids.forEach(lay);let L=null,R=null;const xs=[];
+    n.kids.forEach((c,k)=>{if(!R){xs.push(0);L=c.l.slice();R=c.r.slice();return}
+      const sep=GAP+(c.grp!==n.kids[k-1].grp?GGAP:0);let s=-Infinity;
+      for(let q=0;q<Math.min(R.length,c.l.length);q++)s=Math.max(s,R[q]-c.l[q]+sep);
+      xs.push(s);for(let q=0;q<c.l.length;q++){if(q>=L.length){L[q]=c.l[q]+s;R[q]=c.r[q]+s}else R[q]=c.r[q]+s}});
+    const mid=(xs[0]+xs[xs.length-1])/2;n.kids.forEach((c,k)=>c.dx=xs[k]-mid);
+    n.l=[-n.w/2].concat(L.map(v=>v-mid));n.r=[n.w/2].concat(R.map(v=>v-mid))})(root);
+  const nodes=[];(function place(n,x){n.x=x;n.y=n.d*ROWH;nodes.push(n);for(const k of n.kids)place(k,x+k.dx)})(root,0);
+  const minX=Math.min(...nodes.map(n=>n.x-n.w/2)),maxX=Math.max(...nodes.map(n=>n.x+n.w/2));
+  const OX=20-minX,PW=maxX-minX+40,PH=(maxD+1)*ROWH+20;
+  /* ---------- DOM ---------- */
+  const out=document.createElement("div");out.className="ds";
+  const nm=svp.n,shown=nNodes;
+  out.innerHTML=`<div class="dsbar"><button type="button" class="ds-of" aria-haspopup="dialog"><span>${_t("ds_of")}</span> <b>${slEsc(nm)}</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="ls-seg" role="group" aria-label="${slEsc(_t("ds_modeT"))}"><button type="button" data-all="0" aria-pressed="${!all}" title="${slEsc(_t("ds_nameT"))}">${slEsc(_t("ds_name",{name:(svp.s||"").trim()||firstName(svp)}))}</button><button type="button" data-all="1" aria-pressed="${all}">${_t("ds_all")}</button></div>
+    <button type="button" class="btn" data-variant="outline" data-size="sm" data-a="open">${S.allOpen?_t("ds_close"):_t("ds_open")}</button>
+    <span class="ds-count">${_t(maxD===0?"ds_n1":"ds_n",{n:shown.toLocaleString(LANG),g:maxD+1})}</span></div>`;
+  out.querySelector(".ds-of").onclick=dsPick;
+  out.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{S.all=b.dataset.all==="1";try{localStorage.setItem("ftrDescAll",S.all?"1":"")}catch(_){}render()});
+  out.querySelector('[data-a="open"]').onclick=()=>{S.allOpen=!S.allOpen;S.tog=new Map();render()};
+  if(!kidsOf(sv).length){const e=document.createElement("div");e.className="empty";e.innerHTML=`<p>${_t("ds_none",{name:slEsc(nm)})}</p>`;out.appendChild(e);return out}
+  const wrap=document.createElement("div");wrap.className="fam dsfam";out.appendChild(wrap);
+  const sc=document.createElement("div");sc.className="famsc";wrap.appendChild(sc);
+  if(!S.pos)S.pos={z:innerWidth<700?.7:1,l:null,t:null};
+  const PADX=Math.round(Math.max(200,innerWidth*.4)),PADY=Math.round(Math.max(160,innerHeight*.3));let Z=S.pos.z;
+  const sizer=document.createElement("div");sizer.style.cssText=`width:${PW*Z+2*PADX}px;height:${PH*Z+2*PADY}px;position:relative`;sc.appendChild(sizer);
+  const inn=document.createElement("div");inn.className="famin";inn.style.cssText=`left:${PADX}px;top:${PADY}px;width:${PW}px;height:${PH}px;transform:scale(${Z})`;sizer.appendChild(inn);
+  const svg=el("svg",{width:PW,height:PH},inn),svgL=el("svg",{width:PW,height:PH},inn);
+  const X=n=>OX+n.x,path=(g,d,s,w)=>el("path",{d,fill:"none",stroke:s,"stroke-width":w,"stroke-linejoin":"round"},g);
+  for(const n of nodes){if(!n.kids.length)continue;
+    const x=X(n),yb=n.y+n.h,ybar=n.d*ROWH+CH+ROWGAP/2,xs=n.kids.map(X),lo=Math.min(x,...xs),hi=Math.max(x,...xs);
+    path(svg,`M${x},${yb}V${ybar}M${lo},${ybar}H${hi}`,"#a69b8f",1.5);
+    for(const k of n.kids)path(svg,`M${X(k)},${ybar}V${k.y}`,"#bdb2a5",1.4);
+    const lk=n.kids.find(k=>onLine.has(k.i));
+    if(lk&&onLine.has(n.i))path(svgL,`M${x},${yb}V${ybar}H${X(lk)}V${lk.y}`,"#2a2622",2.6);
+    /* marriage groups: a small label over each group when there is more than one */
+    const gs=[...new Set(n.kids.map(k=>k.grp))];
+    if(gs.length>1)for(const g of gs){const ks=n.kids.filter(k=>k.grp===g),o=ks[0].other,l=document.createElement("div");l.className="dsg";
+      l.textContent=o>=0?"⚭ "+firstName(P[o]):"⚭ ?";l.style.cssText=`left:${X(ks[0])-ks[0].w/2}px;top:${ybar+5}px`;inn.appendChild(l)}}
+  for(const n of nodes){const p=P[n.i],d=document.createElement("div"),parts=short(p).split(" "),g=parts[0],s=p.s||parts.slice(1).join(" ");
+    d.className="fc dsc"+(n.i===r?" root":"")+(n.young?" young":"")+(onLine.has(n.i)&&n.i!==r?" on":"");d.dataset.i=n.i;liveTag(d,n.i);
+    d.style.cssText=`left:${X(n)-n.w/2}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
+    const sp=(p.sp||[]).filter(q=>P[q]),spl=n.young||!sp.length?"":`<div class="sp">⚭ ${slEsc(short(P[sp[0]]))}${sp.length>1?` +${sp.length-1}`:""}</div>`;
+    d.innerHTML=`<div class="g">${slEsc(g)}</div>${n.young?"":`<div class="s">${s&&s!==g?slEsc(s):""}</div>`}<div class="y">${yrs(p)}</div>${spl}`;
+    d.onclick=()=>personSheet(n.i);inn.appendChild(d);
+    if(n.nk){const b=document.createElement("button");b.type="button";b.className="fbt ds-t"+(n.hidden?"":" open");
+      b.innerHTML=n.hidden?`▼ ${n.hidden.toLocaleString(LANG)}`:"−";b.title=n.hidden?(n.hidden===1?_t("ds_more1"):_t("ds_more",{n:n.hidden})):_t("ds_less");b.setAttribute("aria-label",b.title);
+      b.style.cssText=`left:${X(n)}px;top:${n.y+n.h+4}px;transform:translateX(-50%)`;
+      b.onclick=ev=>{ev.stopPropagation();const q=b.getBoundingClientRect(),o=sc.getBoundingClientRect();S.anchor={id:idOf(n.i),x:q.left-o.left,y:q.top-o.top};S.tog.set(idOf(n.i),!!n.hidden);render()};
+      inn.appendChild(b)}}
+  /* ---------- controls: zoom, founder, start person ---------- */
+  const ctl=document.createElement("div");ctl.className="famctl";
+  const rn=nodes.find(n=>n.i===r);
+  ctl.innerHTML=`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="in" aria-label="${_t("zoomIn")}">+</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="out" aria-label="${_t("zoomOut")}">−</button><button type="button" class="btn" data-variant="outline" data-size="icon" data-z="home" aria-label="${_t("ds_home")}" title="${_t("ds_home")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6"/><path d="M5 21v-6h14v6"/><path d="M12 9v6"/><circle cx="12" cy="4" r="1.5"/></svg></button>${rn&&rn!==root?`<button type="button" class="btn" data-variant="outline" data-size="icon" data-z="me" aria-label="${slEsc(_t("ds_root",{name:firstName(P[r])}))}" title="${slEsc(_t("ds_root",{name:firstName(P[r])}))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></button>`:""}`;
+  wrap.appendChild(ctl);
+  const save=()=>{S.pos={z:Z,l:sc.scrollLeft,t:sc.scrollTop}};
+  const zoomTo=(nz,ax,ay)=>{nz=Math.max(DS.ZMIN,Math.min(DS.ZMAX,nz));if(ax==null){ax=sc.clientWidth/2;ay=sc.clientHeight/2}
+    const cxp=(sc.scrollLeft+ax-PADX)/Z,cyp=(sc.scrollTop+ay-PADY)/Z;Z=nz;
+    sizer.style.width=PW*Z+2*PADX+"px";sizer.style.height=PH*Z+2*PADY+"px";inn.style.transform=`scale(${Z})`;sc.scrollLeft=PADX+cxp*Z-ax;sc.scrollTop=PADY+cyp*Z-ay;save()};
+  const center=(n,smooth,top)=>{sc.scrollTo({left:PADX+X(n)*Z-sc.clientWidth/2,top:PADY+(n.y+n.h/2)*Z-sc.clientHeight*(top?.18:.5),behavior:smooth?"smooth":"auto"})};
+  ctl.onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;const a=b.dataset.z;if(a==="in")zoomTo(Z*1.2);else if(a==="out")zoomTo(Z/1.2);else if(a==="me")center(rn,true);else center(root,true,true)};
+  sc.addEventListener("wheel",e=>{e.preventDefault();const b=sc.getBoundingClientRect();let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-120,Math.min(120,dy));
+    zoomTo(Z*Math.exp(-dy*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
+  let dr=null,sup=false;sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||e.target.closest(".fbt"))return;e.preventDefault();dr={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop,id:e.pointerId,moved:false}});
+  sc.addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.moved){if(Math.hypot(dx,dy)<5)return;dr.moved=true;try{sc.setPointerCapture(dr.id)}catch(_){}sc.classList.add("drag")}sc.scrollLeft=dr.l-dx;sc.scrollTop=dr.t-dy});
+  const enddr=()=>{if(dr){if(dr.moved){sup=true;setTimeout(()=>sup=false,0)}dr=null;sc.classList.remove("drag")}};sc.addEventListener("pointerup",enddr);sc.addEventListener("pointercancel",enddr);
+  sc.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false}},true);
+  const tps=new Map();let pinch=null;
+  sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;tps.set(e.pointerId,[e.clientX,e.clientY]);if(tps.size===2){const [a,b2]=[...tps.values()];pinch={d:Math.hypot(a[0]-b2[0],a[1]-b2[1]),z:Z}}});
+  sc.addEventListener("pointermove",e=>{if(!tps.has(e.pointerId))return;tps.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&tps.size===2){const [a,b2]=[...tps.values()];const q=sc.getBoundingClientRect();zoomTo(pinch.z*Math.hypot(a[0]-b2[0],a[1]-b2[1])/pinch.d,(a[0]+b2[0])/2-q.left,(a[1]+b2[1])/2-q.top)}});
+  const endt=e=>{tps.delete(e.pointerId);if(tps.size<2)pinch=null};sc.addEventListener("pointerup",endt);sc.addEventListener("pointercancel",endt);
+  sc.addEventListener("scroll",save,{passive:true});
+  /* first view: the founder at the top; after a branch opens or closes its button stays where it was; otherwise the place from before */
+  let placed=false;const place0=()=>{if(placed||!sc.isConnected)return;placed=true;const A=S.anchor;S.anchor=null;
+    if(A){const b=[...inn.querySelectorAll(".ds-t")].find(e=>{const c=e.previousElementSibling;return c&&c.dataset.pid===A.id});
+      if(b){if(S.pos.l!=null){sc.scrollLeft=S.pos.l;sc.scrollTop=S.pos.t}const q=b.getBoundingClientRect(),o=sc.getBoundingClientRect();sc.scrollLeft+=q.left-o.left-A.x;sc.scrollTop+=q.top-o.top-A.y;save();return}}
+    if(S.pos.l!=null){sc.scrollLeft=S.pos.l;sc.scrollTop=S.pos.t;return}
+    center(root,false,true);save()};
+  requestAnimationFrame(place0);setTimeout(place0,60); /* a timer too: a hidden window gets no animation frames */
+  return out}
+
 /* ===== LIJST (List): everyone in the tree, to search and sort by name, when they were added or last changed.
    data.json `toegevoegd` / `gewijzigd` = [when, kind, text, order]: kind r = research round (order = round*100000+step),
    v = own story, m = photo or document (text = its title), g = the program that made the GEDCOM. Nothing = in the original tree. */
@@ -3448,7 +3620,7 @@ function drawLijst(){const s=lsState(),w=document.createElement("div");w.classNa
   fill();return w}
 
 /* ================= shell ================= */
-const VIEWS=["familie","stamlijn","verhaal","tijdlijn","waaier","kosmos","lijst"];
+const VIEWS=["familie","stamlijn","nazaten","verhaal","tijdlijn","waaier","kosmos","lijst"];
 /* ===== LIJN: "In the tree" in Story's route bar shows the Story trail (state.vh.path) in every tree view; the rest dims (ln-dim).
    state.line is only the on/off switch: the line itself is always the current Story trail, so it follows Story and ends when the start person changes. */
 function lineInfo(){const v=state.vh;if(!state.line||!v||v.root!==state.root||v.path.length<2)return null;
@@ -3510,9 +3682,10 @@ function render(){
   const stage=$("stage");stage.innerHTML="";{const sh=$("slsheet");if(sh)sh.remove()}
   $("legend").style.display="";$("hint").textContent="";
   const noAnc=!parentsOf(state.root).length;
-  if(noAnc&&v!=="familie"&&v!=="lijst"){stage.appendChild(emptyState(v));$("legend").style.display="none"}
+  if(noAnc&&v!=="familie"&&v!=="lijst"&&v!=="nazaten"){stage.appendChild(emptyState(v));$("legend").style.display="none"}
   else{
   if(v==="lijst"){stage.appendChild(drawLijst());$("legend").style.display="none"}
+  if(v==="nazaten"){stage.appendChild(drawNazaten());$("legend").style.display="none"}
   if(v==="stamlijn"){stage.appendChild(drawStamlijn());legend(colorLegend("lijn").concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]))}
   if(v==="familie"){stage.appendChild(drawFamilie());legend(colorLegend("lijn").concat(hasAdopt()?[[_t("lg_adopt_line"),ADOPT_COL]]:[]))}
   if(v==="verhaal"){stage.appendChild(drawVerhaal());$("legend").style.display="none"}
