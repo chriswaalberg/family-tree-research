@@ -265,6 +265,8 @@ svg text{font-family:Inter,sans-serif}
 .ds-of{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:600 15px Fraunces,Georgia,serif;color:var(--ink);padding:4px 2px;border-bottom:1.5px dotted #b9ab98}
 .ds-of span{font-weight:400;color:var(--muted-foreground)}.ds-of svg{width:14px;height:14px}
 .ds-count{font-size:12.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.tsw{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:560px){.tsw{margin-left:0}.tsw .dirseg+.dirseg .tsl{display:none}.tsw .dirseg+.dirseg button{padding:0 11px}}
 .ds-why{display:block;font-weight:400;color:var(--muted-foreground);font-size:12px;margin-top:1px}
 .ds .fam.dsfam{margin:0;height:calc(100vh - 300px)}
 .fc.dsc .sp{font-size:10.5px;color:#8a7c6c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -872,7 +874,7 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
   </div>
 </header></div>
 <div class="legwrap" id="setbar"><div class="setctl"><div id="genWrap" class="ctlgrp"><span class="ctllab" data-t="gens"></span><div id="gens" class="gsl" role="slider" tabindex="0" aria-valuemin="3" aria-valuemax="12" aria-valuenow="7"><div class="gsl-track"><div class="gsl-fill"></div></div><div class="gsl-ticks"></div><div class="gsl-thumb"><span>7</span></div></div></div>
-  <div id="colorWrap" class="ctlgrp"><span class="ctllab" data-t="color"></span><select id="color" class="select" data-t-aria="color"></select></div><div id="famModeWrap" class="ctlgrp"><div class="ls-seg dirseg" role="group" data-t-aria="fm_mode"><button type="button" data-fm="familie"><span aria-hidden="true">↑</span> <span data-t="fm_up"></span></button><button type="button" data-fm="nazaten"><span aria-hidden="true">↓</span> <span data-t="fm_down"></span></button></div></div><div id="dirWrap" class="ctlgrp"><span class="ctllab" data-t="dir"></span><div class="ls-seg dirseg" role="group" data-t-aria="dir"><button type="button" data-dir="v"><span aria-hidden="true">↕</span> <span data-t="dir_v"></span></button><button type="button" data-dir="h"><span aria-hidden="true">↔</span> <span data-t="dir_h"></span></button></div></div><label id="sibsWrap" class="ctlgrp sibs"><input type="checkbox" id="ksSibs" class="input"><span data-t="ks_sibs"></span></label></div><div id="legend"></div><div id="lcTop" hidden></div></div>
+  <div id="colorWrap" class="ctlgrp"><span class="ctllab" data-t="color"></span><select id="color" class="select" data-t-aria="color"></select></div><label id="sibsWrap" class="ctlgrp sibs"><input type="checkbox" id="ksSibs" class="input"><span data-t="ks_sibs"></span></label></div><div id="legend"></div><div id="lcTop" hidden></div></div>
 <main>
   <div class="linebar" id="lineBar" hidden></div>
   <div class="stage" id="stage"><div id="loading">…</div></div>
@@ -947,7 +949,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.105",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.106",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -1944,6 +1946,12 @@ const FAM={CW:108,CH:64,GAP:14,ROWGAP:58,
 function treeDir(v){if(!state.dir){let o={};try{o=JSON.parse(localStorage.getItem("ftrDir")||"{}")}catch(e){}state.dir={familie:o.familie==="h"?"h":"v",nazaten:o.nazaten==="h"?"h":"v"}}return state.dir[v]||"v"}
 function treeDirSet(v,d){treeDir(v);state.dir[v]=d;try{localStorage.setItem("ftrDir",JSON.stringify(state.dir))}catch(e){}}
 function famHz(){return treeDir("familie")==="h"}
+/* the switches at the right of the Family bar, the same in both modes: ↑ Ancestors / ↓ Descendants, then the direction */
+function treeSwitchHtml(v){const seg=(attr,lab,items)=>`<div class="ls-seg dirseg" role="group" aria-label="${_t(lab)}">${items.map(([k,ic,t])=>`<button type="button" ${attr}="${k}" title="${_t(t)}" aria-pressed="${(attr==="data-fm"?v:treeDir(v))===k}"><span aria-hidden="true">${ic}</span> <span class="tsl">${_t(t)}</span></button>`).join("")}</div>`;
+  return `<div class="tsw">${seg("data-fm","fm_mode",[["familie","↑","fm_up"],["nazaten","↓","fm_down"]])}${seg("data-dir","dir",[["v","↕","dir_v"],["h","↔","dir_h"]])}</div>`}
+function treeSwitchWire(el){el.querySelector(".tsw").addEventListener("click",e=>{const b=e.target.closest("[data-fm],[data-dir]");if(!b)return;
+  if(b.dataset.fm){if(b.dataset.fm===state.view)return;state.view=b.dataset.fm;lineFit(state.view==="familie");render();return}
+  const v=state.view;if(b.dataset.dir===treeDir(v))return;treeDirSet(v,b.dataset.dir);if(v==="familie")famState().anchor=null;if(v==="nazaten"&&state.ds)state.ds.pos=null;render()})}
 /* the "show/hide brothers and sisters" button on a card corner: vertical = bottom left/right, horizontal = top/bottom right */
 function famSibPos(R,side,hz){if(hz)return side==="m"?`left:${R.x+R.w-30}px;top:${R.y+R.h-11}px`:`left:${R.x+R.w-30}px;top:${R.y-11}px`;
   return side==="m"?`left:${R.x+R.w-14}px;top:${R.y+R.h-16}px`:`left:${R.x-12}px;top:${R.y+R.h-16}px`}
@@ -2102,7 +2110,7 @@ function drawFamilie(){
   const rect=c=>HZ?{x:vpos(c.g),y:upos(c),w:VZ,h:UZ}:{x:upos(c),y:vpos(c.g),w:UZ,h:VZ};
   const UEXT=W*US+40,VEXT=(HZ?vpos(gTop):vpos(-gBot))+VZ+60;
   const z=F.z,PW=HZ?VEXT:UEXT,PH=HZ?UEXT:VEXT,PADX=Math.round(Math.max(320,innerWidth*.6)),PADY=Math.round(Math.max(260,innerHeight*.5));
-  const wrap=document.createElement("div");wrap.className="fam";
+  const wrap=document.createElement("div");wrap.className="fam dsfam";
   const sc=document.createElement("div");sc.className="famsc";wrap.appendChild(sc);
   const sizer=document.createElement("div");sizer.style.cssText=`width:${PW*z+2*PADX}px;height:${PH*z+2*PADY}px;position:relative`;sc.appendChild(sizer);
   const inn=document.createElement("div");inn.className="famin";inn.style.cssText=`left:${PADX}px;top:${PADY}px;width:${PW}px;height:${PH}px;transform:scale(${z})`;sizer.appendChild(inn);
@@ -2203,7 +2211,14 @@ function drawFamilie(){
       return}
     center(f,false);drawMap();
     if(F.focus!==r){const e=inn.querySelector(`.fc[data-i="${F.focus}"]`);if(e)e.animate([{boxShadow:"0 0 0 4px #c0392b"},{boxShadow:"0 0 0 0 transparent"}],{duration:1400,delay:200})}});
-  return wrap;
+  /* the same frame and bar as Descendants: Open all, the count, then the switches (↑/↓, direction) */
+  const out=document.createElement("div");out.className="ds";const nShown=cards.filter(c=>c.i>=0).length,nG=gTop+gBot+1;
+  out.innerHTML=`<div class="dsbar"><button type="button" class="btn" data-variant="outline" data-size="sm" data-a="open">${F.allOpen?_t("ds_close"):_t("ds_open")}</button>
+    <span class="ds-count">${_t(nG===1?"ds_n1":"ds_n",{n:nShown.toLocaleString(LANG),g:nG})}</span>${treeSwitchHtml("familie")}</div>`;
+  out.querySelector('[data-a="open"]').onclick=()=>{if(F.allOpen){const z=F.z;state.fam=null;famState().z=z}
+    else{F.allOpen=true;for(const i of ancestorStats(r).gen.keys())if(parentsOf(i).length)F.up.add(i);F.focus=r}render()};
+  treeSwitchWire(out);out.appendChild(wrap);
+  return out;
 }
 
 /* ===== LANDKAART (maps in Story and Cards): ink on paper, drawn from Natural Earth (D.landkaart) and D.coordinaten =====
@@ -3398,7 +3413,7 @@ function drawNazaten(){
   out.innerHTML=`<div class="dsbar"><button type="button" class="ds-of" aria-haspopup="dialog"><span>${_t("ds_of")}</span> <b>${slEsc(nm)}</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="ls-seg" role="group" aria-label="${slEsc(_t("ds_modeT"))}"><button type="button" data-all="0" aria-pressed="${!all}" title="${slEsc(_t("ds_nameT"))}">${slEsc(_t("ds_name",{name:(svp.s||"").trim()||firstName(svp)}))}</button><button type="button" data-all="1" aria-pressed="${all}">${_t("ds_all")}</button></div>
     <button type="button" class="btn" data-variant="outline" data-size="sm" data-a="open">${S.allOpen?_t("ds_close"):_t("ds_open")}</button>
-    <span class="ds-count">${_t(maxD===0?"ds_n1":"ds_n",{n:shown.toLocaleString(LANG),g:maxD+1})}</span></div>`;
+    <span class="ds-count">${_t(maxD===0?"ds_n1":"ds_n",{n:shown.toLocaleString(LANG),g:maxD+1})}</span>${treeSwitchHtml("nazaten")}</div>`;treeSwitchWire(out);
   out.querySelector(".ds-of").onclick=dsPick;
   out.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{S.all=b.dataset.all==="1";try{localStorage.setItem("ftrDescAll",S.all?"1":"")}catch(_){}render()});
   out.querySelector('[data-a="open"]').onclick=()=>{S.allOpen=!S.allOpen;S.tog=new Map();render()};
@@ -3747,7 +3762,7 @@ function render(){
   const v=state.view;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v||b.dataset.v==="familie"&&v==="nazaten"?"true":"false"));$("storyBtn").setAttribute("aria-pressed",v==="verhaal"?"true":"false");$("treeBtn").setAttribute("aria-pressed",v!=="verhaal"&&v!=="lijst"&&v!=="kaart"?"true":"false");$("listBtn").setAttribute("aria-pressed",v==="lijst"?"true":"false");$("mapBtn").setAttribute("aria-pressed",v==="kaart"?"true":"false");$("tabs").hidden=v==="verhaal"||v==="lijst"||v==="kaart";{const pw=$("vhPickWrap"),ph=v==="verhaal"?vhPickHtml():"";pw.innerHTML=ph;pw.hidden=!ph;const sel=pw.querySelector("select");if(sel)sel.onchange=()=>{const x=sel.value;sel.value="";sel.blur();if(x!=="")vhOpen(+x,true)}}if(v!=="verhaal"&&v!=="lijst"&&v!=="kaart")state.lastTree=v;if(v==="familie"||v==="nazaten")state.famLast=v;
   document.querySelectorAll("#starts [data-p]").forEach(b=>b.dataset.variant=+b.dataset.p===state.root?"primary":"outline");
-  const hasP=parentsOf(state.root).length>0,ctl=(v==="waaier"||v==="kosmos")&&hasP;$("genWrap").style.display=ctl?"":"none";$("colorWrap").style.display=ctl?"":"none";$("sibsWrap").style.display=v==="kosmos"&&hasP?"":"none";{const fw=$("famModeWrap"),on0=v==="familie"||v==="nazaten";fw.style.display=on0?"":"none";if(on0)fw.querySelectorAll("[data-fm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fm===v?"true":"false"))}{const dw=$("dirWrap"),on=v==="familie"||v==="nazaten";dw.style.display=on?"":"none";if(on)dw.querySelectorAll("[data-dir]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dir===treeDir(v)?"true":"false"))}$("ksSibs").checked=!!state.ksSibs;$("sibsWrap").title=_t("ks_sibs_t");if(typeof GSL_SHOW==="function")GSL_SHOW();
+  const hasP=parentsOf(state.root).length>0,ctl=(v==="waaier"||v==="kosmos")&&hasP;$("genWrap").style.display=ctl?"":"none";$("colorWrap").style.display=ctl?"":"none";$("sibsWrap").style.display=v==="kosmos"&&hasP?"":"none";$("ksSibs").checked=!!state.ksSibs;$("sibsWrap").title=_t("ks_sibs_t");if(typeof GSL_SHOW==="function")GSL_SHOW();
   const opts=[["lijn",_t("c_lijn")],["land",_t("c_land")],["zekerheid",v==="waaier"?_t("c_zek_v"):_t("c_zek_d")],["lijnzek",_t("c_zek_l",{name:firstName(P[state.root])})]];
   $("color").innerHTML=opts.map(([k,l])=>`<option value="${k}"${k===state.color?" selected":""}>${l}</option>`).join("");
   $("back").disabled=!state.hist.length;
@@ -3773,7 +3788,7 @@ function render(){
   if(v==="kosmos"){stage.appendChild(drawCosmos());legend(colorLegend(state.color).concat(state.ksSibs?[[_t("lg_inlaw"),"#8d7f6e","ring"]]:[[_t("lg_missing"),"#cdbfae","ring"]],adoptSet(state.root).size?[[_t("lg_adopt_k"),ADOPT_COL,"ring"]]:[]));$("hint").textContent=_t(state.ksSibs?"hint_kosmos":"hint_kosmos_anc")}
   {const t=$("lcTop"),on=(v==="waaier"||v==="kosmos")&&state.color==="lijnzek";t.innerHTML=on?lcTopHtml(state.root,5):"";t.hidden=!t.innerHTML;lcTopWire(t)}
   }
-  $("setbar").hidden=$("legend").style.display==="none"&&$("genWrap").style.display==="none"&&$("dirWrap").style.display==="none";
+  $("setbar").hidden=$("legend").style.display==="none"&&$("genWrap").style.display==="none";
   lineBar();liveDecor();
   navPush();
 }
@@ -3815,8 +3830,6 @@ fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.
   document.querySelectorAll("#tabs button,#storyBtn,#listBtn,#mapBtn").forEach(b=>b.onclick=()=>{state.view=b.dataset.v==="familie"&&state.famLast==="nazaten"?"nazaten":b.dataset.v; /* the Family tab keeps its ↑/↓ choice */lineFit(b.dataset.v==="familie");render()});
   $("swBtn").onclick=()=>swOpen(state.root);
   /* Family is one tab: ↑ Ancestors (view familie) or ↓ Descendants (view nazaten) */
-  $("famModeWrap").addEventListener("click",e=>{const b=e.target.closest("[data-fm]");if(!b||b.dataset.fm===state.view)return;state.view=b.dataset.fm;lineFit(state.view==="familie");render()});
-  $("dirWrap").addEventListener("click",e=>{const b=e.target.closest("[data-dir]");if(!b||b.dataset.dir===treeDir(state.view))return;treeDirSet(state.view,b.dataset.dir);if(state.view==="familie")famState().anchor=null;if(state.view==="nazaten"&&state.ds)state.ds.pos=null;render()});
   $("treeBtn").onclick=()=>{state.view=state.lastTree||"familie";lineFit(state.view==="familie");render()};
   addEventListener("popstate",navPop);
   addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(/^(kaartbudget|cardbudget)$/.test(h)){swBudgetShow();return}const k=vhHashPerson(h);if(k>=0){vhOpen(k);return}if(VIEWS.includes(h)&&h!==state.view){state.view=h;render()}});
