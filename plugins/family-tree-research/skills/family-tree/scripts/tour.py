@@ -182,8 +182,10 @@ def stop_texts(raw, data, M):
         if not isinstance(st, dict): continue
         t = get(st, "text", "tekst", default="")
         t = {lang0: t} if isinstance(t, str) else (t or {})
+        u = get(st, "spoken", "uitspraak", "speech", default=None)  # what the voice says, when it differs from the caption
+        u = ({l: u for l in t} if isinstance(u, str) else (u or {})) if u else {}
         for l, txt in t.items():
-            txt = str(txt).strip()
+            txt = str(u.get(l) or txt).strip()
             if not txt: continue
             var = bool(M.TOUR_PH.search(txt))
             if var:

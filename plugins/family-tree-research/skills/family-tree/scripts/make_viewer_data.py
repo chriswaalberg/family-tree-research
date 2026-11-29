@@ -1061,8 +1061,12 @@ def load_tour(path, people, starts, lang, hide_living, roots):
         t = {lang: t} if isinstance(t, str) else {k: str(x) for k, x in (t or {}).items() if k in ("en", "nl") and str(x).strip()}
         if not t: warn.append(f"{w}: no text"); continue
         o["tekst"] = t
-        if not any(TOUR_PH.search(x) for x in t.values()):
-            for l, txt in t.items(): voice_of(o, sid, l, txt, w)
+        # what the voice says, when it must differ from the caption ("zeventien tweeënvijftig" for 1752, "Sjon" for John)
+        u = tour_get(st, "spoken", "uitspraak", "speech", default=None)
+        u = ({l: u for l in t} if isinstance(u, str) else {k: str(x) for k, x in (u or {}).items() if k in t and str(x).strip()}) if u else {}
+        o["_uit"] = {l: u.get(l, t[l]) for l in t}
+        if not any(TOUR_PH.search(x) for x in list(t.values()) + list(o["_uit"].values())):
+            for l in t: voice_of(o, sid, l, o["_uit"][l], w)
         stops[sid] = o
     tours = []
     start_ids = {people[s["persoon"]]["id"] for s in starts}
@@ -1080,12 +1084,12 @@ def load_tour(path, people, starts, lang, hide_living, roots):
         si = idx[who]
         for sid in ids:
             st = stops[sid]
-            if not any(TOUR_PH.search(x) for x in st["tekst"].values()): continue
+            if not any(TOUR_PH.search(x) for x in list(st["tekst"].values()) + list(st["_uit"].values())): continue
             pj = idx.get(st["persoon"]) if st.get("persoon") else None
             ov, tw2 = {}, []
             for l, txt in st["tekst"].items():
                 ov.setdefault("tekst", {})[l] = tour_fill(txt, l, si, pj, people, starts, idx, tw2)
-                voice_of(ov, sid, l, ov["tekst"][l], f"tour {k + 1}, stop \"{sid}\"")
+                voice_of(ov, sid, l, tour_fill(st["_uit"][l], l, si, pj, people, starts, idx, tw2), f"tour {k + 1}, stop \"{sid}\"")
             for x in dict.fromkeys(tw2): warn.append(f"tour {k + 1}, stop \"{sid}\": {x}")
             for key in ("tekst", "geluid", "duur"):
                 if ov.get(key): o.setdefault(key, {})[sid] = ov[key]
@@ -1094,6 +1098,7 @@ def load_tour(path, people, starts, lang, hide_living, roots):
         tours.append(o)
     if not tours: return None, warn
     used = {sid for t in tours for sid in t["stops"]}
+    for st in stops.values(): st.pop("_uit", None)
     return {"stops": {k: v for k, v in stops.items() if k in used}, "tochten": tours}, warn
 
 

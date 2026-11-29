@@ -44,12 +44,13 @@ Per stop (Dutch keys in brackets):
 | key | what |
 |---|---|
 | `view` (`weergave`) | `fan` (`waaier`), `cosmos` (`kosmos`), `family` (`familie`), `descendants` (`nazaten`), `map` (`kaart`), `story` (`verhaal`), `list` (`lijst`), `network` (`netwerk`) or `none` (`geen`: stay in the view of the stop before) |
-| `person` (`persoon`) | GEDCOM id. Fan, Cosmos, Family, Descendants, Map and List mark that person with a pulsing ring and bring them into sight above the bar; Family opens the branch to them; Story opens their chapter; Descendants starts at them |
+| `person` (`persoon`) | GEDCOM id. Fan, Cosmos, Family, Descendants, Map and List mark that person with a pulsing ring and bring them into sight above the bar (a slice of a few pixels deep in the Fan gets a beacon around it); Family opens the branch to them; Story opens their chapter; Descendants starts at them; Map zooms out until their place is in the picture, however far, and without a `year` starts at their birth year |
 | `line` (`lijn`) | Family only: draw the line from the start person to `person` dark, the rest dimmed |
 | `color` (`kleur`) | Fan/Cosmos colours: `line` (grandparent line), `country`, `certainty`, `line-certainty` |
 | `generations` (`generaties`) | Fan/Cosmos depth |
 | `year` (`jaar`), `to` (`tot`), `speed` (`snelheid`) | Map: start at `year`; with `to` the year slider plays to that year (`slow` by default, or `normal`/`fast`). With `by_generation` (`per_generatie`): `year`/`to` are generations |
-| `text` (`tekst`) | What the narrator says, and the caption. A string (the tree's language) or `{"en": …, "nl": …}` |
+| `text` (`tekst`) | The caption, and what the narrator says. A string (the tree's language) or `{"en": …, "nl": …}` |
+| `spoken` (`uitspraak`) | Optional: what the narrator says when it must differ from the caption. Voices read digits badly ("1752" can come out as nonsense) and say foreign names the Dutch way, so write years in words and names as they sound ("In zeventien tweeënvijftig trouwde Sjon…") while `text` keeps "In 1752 trouwde John…". `{start}`/`{rel}` work here too. Only the spoken text counts for the voice: fixing a typo in the caption needs no new voice |
 
 A stop of a living person is left out when the viewer hides living people (`--hide-living`).
 
@@ -57,7 +58,7 @@ A stop of a living person is left out when the viewer hides living people (`--hi
 
 | placeholder | filled in as (Dutch / English) |
 |---|---|
-| `{start}` | the start person's label ("Cas"), else their nickname, else first name |
+| `{start}` | the start person's label ("Cas"), else their nickname, else first name (the offer "May I show you around …" uses the same name) |
 | `{rel}` | the stop's `person` relative to the start person: "de overgrootvader van Cas" / "Cas's great-grandfather"; the start person themselves: their name |
 | `{rel:@I12@}` | the same for another person |
 | `{Start}`, `{Rel}` | with a capital, for the start of a sentence |
@@ -72,7 +73,7 @@ A good shape for a family: one block of stops per grandparent side, shared by ev
 - **Short stops**: 25 to 50 words each (10 to 20 seconds spoken). One thought per stop; the picture does half the work, so say what the eye should look at ("the green slice on the left", "watch the dots move north").
 - **Warm and plain**, like the stories: names, ages, places and years, no jargon (not "Ahnentafel", not "patronymic" without explaining it). Speak to the reader as a guest, not as a descendant ("Femke's grandfather", not "your grandfather"): the viewer is shared.
 - **Only what the tree supports.** Every fact comes from the tree, a story or a source; a guess is told as a guess ("probably"). Write numbers as they are spoken ("in 1925", "eighty-six years").
-- **Written to be heard**: no brackets, abbreviations or lists; short sentences; names the voice can say (write "Göteborg" the way the language says it: "Gothenburg" in English).
+- **Written to be heard**: no brackets, abbreviations or lists; short sentences; names the voice can say (write "Göteborg" the way the language says it: "Gothenburg" in English). Years and names the voice gets wrong go in `spoken`, so the caption stays readable.
 
 ## 3. The voice
 

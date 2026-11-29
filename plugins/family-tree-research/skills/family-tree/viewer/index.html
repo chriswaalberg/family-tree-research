@@ -920,8 +920,12 @@ div.tr-hl,button.tr-hl{overflow:visible;animation:trHl 1.6s ease-out infinite;po
 @keyframes trHl{0%{box-shadow:0 0 0 3px #2a1e17,0 0 0 3px rgba(42,30,23,.45)}100%{box-shadow:0 0 0 3px #2a1e17,0 0 0 18px rgba(42,30,23,0)}}
 path.tr-hl,circle.tr-hl{stroke:#2a1e17;stroke-width:6;stroke-linejoin:round}
 g.tr-hl>rect{stroke:#2a1e17;stroke-width:2.4}
+circle.kt-d.tr-hl{stroke:#2a1e17;stroke-width:3.5;r:9px;animation:trDot 1.4s ease-in-out infinite}@keyframes trDot{50%{stroke-width:7}}
+.tr-beacon{pointer-events:none;fill:none;stroke:#2a1e17;transform-box:fill-box;transform-origin:center;animation:trBeacon 1.6s ease-out infinite}
+.tr-beacon.halo{stroke:#fffaf1}
+@keyframes trBeacon{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.5);opacity:0}}
 .tr-shim{pointer-events:none;stroke:#fffaf1;stroke-width:2.6;stroke-dasharray:7 5;stroke-linejoin:round;animation:lvAnts .9s linear infinite}
-@media (prefers-reduced-motion:reduce){.tr-hl,.tr-shim,.tr-bar.in,.tr-cap.fade{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tr-hl,.tr-shim,.tr-beacon,.tr-bar.in,.tr-cap.fade{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1020,7 +1024,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.117",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.118",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -3690,7 +3694,10 @@ function drawKaart(){const S=ktState(),r=state.root,w=document.createElement("di
   const fit=()=>{const cs=[];for(const q of ppl){const p=P[q.i];for(const x of (p.woon||[]).concat([[p.bplac],[p.dplac]])){const c=x&&mapCo(x[0]);if(c)cs.push(c)}}
     const W=box.clientWidth||600,H=box.clientHeight||400,qt=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))];
     const las=cs.map(c=>c.lat).sort((a,b)=>a-b),los=cs.map(c=>c.lon).sort((a,b)=>a-b),cut=cs.length>=30?KT.FIT_CUT:0;
-    const la0=qt(las,cut),la1=qt(las,1-cut),lo0=qt(los,cut),lo1=qt(los,1-cut),Hu=Math.max(120,H-KT.TOP),Wu=Math.max(120,W-2*KT.EDGE);
+    let la0=qt(las,cut),la1=qt(las,1-cut),lo0=qt(los,cut),lo1=qt(los,1-cut);const Hu=Math.max(120,H-KT.TOP),Wu=Math.max(120,W-2*KT.EDGE);
+    /* the Tour's person (S.focus) always in the picture, however far away */
+    {const fq=S.focus&&ppl.find(q=>String(P[q.i].id)===S.focus),wh=fq&&(at(fq,S.gen?Math.max(fq.sp[0],Math.min(fq.sp[1],(P[fq.i].by||fq.sp[0])+KT.AGE)):S.y)),c=wh?wh.c:fq&&mapCo(P[fq.i].bplac);
+     if(c){la0=Math.min(la0,c.lat);la1=Math.max(la1,c.lat);lo0=Math.min(lo0,c.lon);lo1=Math.max(lo1,c.lon)}}
     const lat=(la0+la1)/2,lon=(lo0+lo1)/2,k=Math.cos(lat*Math.PI/180);
     let km=Math.max(KT.MIN_KM,(lo1-lo0)*111.32*k*KT.FIT_PAD,(la1-la0)*111.32*KT.FIT_PAD*Wu/Hu)*W/Wu;km=Math.min(KT.ZMAX_KM,km);
     const s=W/(km/111.32);return {lon,lat:lat+(KT.TOP/2)/s,km}};
@@ -3707,7 +3714,7 @@ function drawKaart(){const S=ktState(),r=state.root,w=document.createElement("di
     for(const {c,qs} of here.values()){const [x,y]=prj(c.lon,c.lat);if(x<-40||y<-40||x>W+40||y>H+40)continue;
       qs.sort((a,b)=>a.g-b.g||a.i-b.i);labs.push({x,y,n:qs.length,name:mapName(c.n)});
       qs.forEach((q,k)=>{const a=k*2.39996,rr=k?KT.JIT*Math.sqrt(k):0,dx=x+Math.cos(a)*rr,dy=y+Math.sin(a)*rr,p=P[q.i],vague=c.prec!=="plaats";dp.push([dx,dy]);
-        dots+=`<circle class="kt-d${vague?" vg":""}" data-i="${q.i}" data-pid="${slEsc(String(p.id))}" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${KT.R}" fill="${vague?MAP.pap:q.col}" stroke="${vague?q.col:"#fffaf1"}"><title>${slEsc(p.n)} (${slEsc(yrs(p))}) · ${slEsc(mapName(c.n))}</title></circle>`})}
+        dots+=`<circle class="kt-d${vague?" vg":""}${S.focus===String(p.id)?" tr-hl":""}" data-i="${q.i}" data-pid="${slEsc(String(p.id))}" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${KT.R}" fill="${vague?MAP.pap:q.col}" stroke="${vague?q.col:"#fffaf1"}"><title>${slEsc(p.n)} (${slEsc(yrs(p))}) · ${slEsc(mapName(c.n))}</title></circle>`})}
     gDots.innerHTML=dots;
     /* names of the busiest places: right of the cluster, else left, below, above; never over dots of another place or another name,
        never under the year in the top left or the zoom buttons */
@@ -4147,7 +4154,7 @@ function nwWire(S){const cv=S.cv,pts=new Map();let mode=null,last=null,down=null
    has ended (the audio's `ended` event), without voice after a time from the text length. A tap anywhere outside the bar pauses it;
    Continue puts the stop's view back if the reader wandered off. The first visit per start person offers the tour in the same bar
    (localStorage ftrTourSeen). All numbers in TOUR_CFG. */
-const TOUR_CFG={GAP:1100,SCROLL_MS:450,MAP_SPEED:"slow",CPS:14,MIN_S:4,LEAD:350,SEEN:"ftrTourSeen",MUTE:"ftrTourMute"};
+const TOUR_CFG={GAP:1100,SCROLL_MS:450,MAP_SPEED:"slow",BEACON_PX:24,LATER_MS:80,CPS:14,MIN_S:4,LEAD:350,SEEN:"ftrTourSeen",MUTE:"ftrTourMute"};
 Object.assign(I18N.nl,{tr_btn:"Rondleiding",tr_btn_t:"Laat je rondleiden door de stamboom, met stem",tr_offer:"Mag ik je rondleiden door de familie van {name}?",
  tr_min:"Een verteller neemt je mee, ongeveer {n} minuten. Zet je geluid aan.",tr_min1:"Een verteller neemt je mee, ongeveer een minuut. Zet je geluid aan.",tr_start:"Start",tr_self:"Zelf kijken",
  tr_pause:"Pauze",tr_play:"Verder",tr_prev:"Vorige",tr_next:"Volgende",tr_mute:"Geluid uit",tr_unmute:"Geluid aan",tr_close:"Rondleiding stoppen",
@@ -4169,6 +4176,8 @@ function trStops(t){const S=trData().stops||{},o=k=>(t[k]||{});return t.stops.fi
 function trLang(o){o=o||{};return o[LANG]!=null?LANG:Object.keys(o)[0]}
 function trText(s){const l=trLang(s.tekst);return {l,txt:(s.tekst||{})[l]||""}}
 function trDur(s){const {l,txt}=trText(s),d=(s.duur||{})[l];return d&&(s.geluid||{})[l]?d:Math.max(TOUR_CFG.MIN_S,txt.length/TOUR_CFG.CPS)}
+/* what the narrator calls the start person, like {start} in make_viewer_data: the label, else the nickname in quotes, else the first name */
+function trName(r){const st=(META.starts||[]).find(x=>x.persoon===r);if(st&&st.label)return st.label;const g=P[r].g||P[r].n||"",m=g.match(/['"‘“]([^'"’”]+)['"’”]/);return m?m[1]:firstName(P[r])}
 function trSeen(r){try{return (JSON.parse(localStorage.getItem(TOUR_CFG.SEEN)||"[]")).includes(idOf(r))}catch(e){return true}}
 function trSeenSet(r){try{const a=JSON.parse(localStorage.getItem(TOUR_CFG.SEEN)||"[]");if(!a.includes(idOf(r))){a.push(idOf(r));localStorage.setItem(TOUR_CFG.SEEN,JSON.stringify(a))}}catch(e){}}
 function trBarEl(){let b=$("tourBar");if(!b){b=document.createElement("div");b.id="tourBar";b.className="tr-bar";b.hidden=true;b.setAttribute("role","region");b.setAttribute("aria-label",_t("tr_btn"));document.body.appendChild(b)}return b}
@@ -4180,7 +4189,7 @@ function trOffer(){const b=trBarEl(),t=trFor(state.root);
   if(b.dataset.m==="offer"&&b.dataset.r===idOf(state.root))return;
   const min=Math.round(trStops(t).reduce((a,s)=>a+trDur(s)+TOUR_CFG.GAP/1000,0)/60);
   b.dataset.m="offer";b.dataset.r=idOf(state.root);b.className="tr-bar in";
-  b.innerHTML=`<div class="tr-offer"><div class="tr-q">${slEsc(_t("tr_offer",{name:firstName(P[state.root])}))}<small>${slEsc(min<=1?_t("tr_min1"):_t("tr_min",{n:min}))}</small></div>
+  b.innerHTML=`<div class="tr-offer"><div class="tr-q">${slEsc(_t("tr_offer",{name:trName(state.root)}))}<small>${slEsc(min<=1?_t("tr_min1"):_t("tr_min",{n:min}))}</small></div>
     <div class="tr-acts"><button type="button" class="tr-b txt" data-a="self">${_t("tr_self")}</button><button type="button" class="tr-b main txt" data-a="go">${TR_ICON.play}${_t("tr_start")}</button></div></div>`;
   b.hidden=false;document.body.classList.add("tr-on");trPad();
   b.querySelector('[data-a="self"]').onclick=()=>{trSeenSet(state.root);b.hidden=true;b.dataset.m="";document.body.classList.remove("tr-on")};
@@ -4206,8 +4215,8 @@ function trStart(k){const t=trFor(state.root);if(!t)return;trSeenSet(state.root)
   b.querySelector('[data-a="x"]').onclick=trClose;
   $("tourBtn").setAttribute("aria-pressed","true");
   trGo(k||0)}
-function trClose(){if(!TOUR)return;TOUR.on=false;clearTimeout(TOUR.timer);TOUR.audio.pause();TOUR.audio.removeAttribute("src");
-  document.querySelectorAll(".tr-hl").forEach(e=>e.classList.remove("tr-hl"));document.querySelectorAll(".tr-shim").forEach(e=>e.remove());
+function trClose(){if(!TOUR)return;TOUR.on=false;if(state.kt)state.kt.focus=null;clearTimeout(TOUR.timer);TOUR.audio.pause();TOUR.audio.removeAttribute("src");
+  document.querySelectorAll(".tr-hl").forEach(e=>e.classList.remove("tr-hl"));document.querySelectorAll(".tr-shim,.tr-beacon").forEach(e=>e.remove());
   const b=$("tourBar");if(b){b.hidden=true;b.dataset.m=""}document.body.classList.remove("tr-on");$("tourBtn").setAttribute("aria-pressed","false");navPush()}
 function trGo(k){const T=TOUR;if(!T||!T.on)return;const st=trStops(T.t);if(k<0)k=0;if(k>=st.length)return trEnd();
   clearTimeout(T.timer);T.audio.pause();T.k=k;T.s=st[k];T.paused=false;T.ended=false;
@@ -4236,25 +4245,34 @@ function trApply(s){const i=s.persoon!=null?ixOf(s.persoon):-1,r=ixOf(TOUR.start
   if(r>=0&&state.root!==r){state.root=r;state.vh=null}
   if(SW)swClose();{const dl=$("slsheet");if(dl&&dl.open)dl.close()}
   if(s.kleur)state.color=s.kleur;if(s.generaties)state.gens=Math.max(3,Math.min(genMax(),s.generaties));
-  const v=s.weergave||"geen",was=state.line;state.line=false;if(was)lineRestore();
+  const v=s.weergave||"geen",was=state.line;state.line=false;if(was)lineRestore();if(state.kt&&v!=="kaart")state.kt.focus=null;
   if(v==="verhaal"&&i>=0){vhOpen(i,true);return}
   if(v==="nazaten"){dsOpen(i>=0?i:dsAuto(state.root));return trMark(i)}
   if(v==="familie"){state.view="familie";
     if(i>=0&&s.lijn){const rt=vhRoute(i);if(rt&&rt.path[0]===state.root&&rt.path.length>1){state.vh={root:state.root,path:rt.path};state.line=true;lineFit(true)}}
     else if(i>=0&&famOpenFor(i))famState().focus=i;
     render();scrollTo(0,0);return trMark(i)}
-  if(v==="kaart"){const S=ktState();S.gen=!!s.per_generatie;S.view=null;if(s.jaar!=null){if(S.gen)S.g=s.jaar;else S.y=s.jaar}S.until=s.tot!=null?s.tot:null;if(S.until!=null)S.speed=KT.SPEED[s.snelheid]?s.snelheid:TOUR_CFG.MAP_SPEED;state.view="kaart";render();scrollTo(0,0);
+  if(v==="kaart"){const S=ktState();S.gen=!!s.per_generatie;S.view=null;S.focus=i>=0?idOf(i):null;
+    if(s.jaar!=null){if(S.gen)S.g=s.jaar;else S.y=s.jaar}
+    else if(i>=0&&!S.gen){const p=P[i],sp=ktSpan(p);if(sp)S.y=Math.max(sp[0],Math.min(sp[1],p.by||sp[0]))} /* no year given: where they were born */S.until=s.tot!=null?s.tot:null;if(S.until!=null)S.speed=KT.SPEED[s.snelheid]?s.snelheid:TOUR_CFG.MAP_SPEED;state.view="kaart";render();scrollTo(0,0);
     {const m=document.querySelector("#stage .kt-map");if(m){const sm=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";scrollBy({top:m.getBoundingClientRect().top-8,behavior:sm})}}
     if(S.until!=null){const pb=document.querySelector("#stage .kt-play");if(pb&&!S.play)pb.click()}return trMark(i)}
   if(v!=="geen"&&VIEWS.includes(v)){state.view=v;render();scrollTo(0,0)}
   else document.querySelectorAll(".tr-hl").forEach(e=>e.classList.remove("tr-hl"));
   trMark(i)}
-function trMark(i){document.querySelectorAll(".tr-hl").forEach(e=>e.classList.remove("tr-hl"));document.querySelectorAll(".tr-shim").forEach(e=>e.remove());if(i<0)return;const id=idOf(i);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!TOUR||!TOUR.on)return;const els=[...document.querySelectorAll(`#stage [data-pid="${CSS.escape(id)}"]`)];
+function trMark(i){document.querySelectorAll(".tr-hl").forEach(e=>e.classList.remove("tr-hl"));document.querySelectorAll(".tr-shim,.tr-beacon").forEach(e=>e.remove());if(i<0)return;const id=idOf(i);
+  trLater(()=>{if(!TOUR||!TOUR.on)return;const els=[...document.querySelectorAll(`#stage [data-pid="${CSS.escape(id)}"]`)];
     els.forEach(e=>{e.classList.add("tr-hl");if(e instanceof SVGElement&&e.tagName!=="g"&&e.parentNode){e.parentNode.appendChild(e);
       /* white marching dashes on top: the ink rim alone vanishes on a dark slice */
-      const o=e.cloneNode(false);["data-pid","id","class","stroke","stroke-width","stroke-dasharray","fill-opacity","style"].forEach(k=>o.removeAttribute(k));o.setAttribute("class","tr-shim");o.setAttribute("fill","none");e.after(o)}});
-    const e=els[0];if(e)trReveal(e)}))}
+      const o=e.cloneNode(false);["data-pid","id","class","stroke","stroke-width","stroke-dasharray","fill-opacity","style"].forEach(k=>o.removeAttribute(k));o.setAttribute("class","tr-shim");o.setAttribute("fill","none");e.after(o);trBeacon(e)}});
+    const e=els[0];if(e)trReveal(e)})}
+/* after the view is laid out: two frames, or a timer (a hidden or busy window gets frames late or never) */
+function trLater(f){let done=false;const g=()=>{if(!done){done=true;f()}};requestAnimationFrame(()=>requestAnimationFrame(g));setTimeout(g,TOUR_CFG.LATER_MS)}
+/* a slice of a few pixels (the Fan's outer rings) gets a pulsing beacon around it, TOUR_CFG.BEACON_PX across at least */
+function trBeacon(e){let b,m;try{b=e.getBBox();m=e.getScreenCTM()}catch(_){return}if(!b||!m)return;const sc=Math.hypot(m.a,m.b)||1;
+  if(Math.max(b.width,b.height)*sc>=TOUR_CFG.BEACON_PX)return;
+  const NS="http://www.w3.org/2000/svg",cx=b.x+b.width/2,cy=b.y+b.height/2,r=TOUR_CFG.BEACON_PX/sc;
+  [["tr-beacon halo",r],["tr-beacon",r]].forEach(([c,rr])=>{const k=document.createElementNS(NS,"circle");k.setAttribute("class",c);k.setAttribute("cx",cx);k.setAttribute("cy",cy);k.setAttribute("r",rr);k.style.strokeWidth=(c.includes("halo")?6:2.6)/sc;e.parentNode.appendChild(k)})}
 /* in sight above the bar: first inside the view's own scroll area, then the page so the person stands in the middle of the free space */
 function trReveal(e){if(!liveInView(e))liveReveal(e);
   const pg=()=>{if(!TOUR||!TOUR.on||!e.isConnected)return;const b=$("tourBar"),bt=b&&!b.hidden?b.getBoundingClientRect().top:innerHeight,r=e.getBoundingClientRect();
