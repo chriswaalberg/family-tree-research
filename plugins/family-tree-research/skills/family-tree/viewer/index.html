@@ -276,6 +276,11 @@ svg text{font-family:Inter,sans-serif}
 .fammap{position:absolute;left:10px;bottom:10px;z-index:3;background:rgba(255,253,249,.94);border:1px solid var(--border);border-radius:10px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .fammap canvas{display:block;cursor:pointer;touch-action:none}
 @media(max-width:700px){.fam{height:calc(100svh - 205px);margin:-8px;border-radius:12px}.famctl{right:8px;top:8px}}
+/* ---- kinship to the start person on the person cards (relHtml) ---- */
+.rl{margin:10px 0 2px;padding:9px 11px;border-radius:10px;background:#f6f1ea;border:1px solid #e6ddd0;line-height:1.35}
+.rl b{display:block;font:600 15px Fraunces,Georgia,serif;color:var(--ink)}
+.rl .rl-s{display:block;font-size:12.5px;color:#6b5f55;margin-top:2px}
+.rl:not(:has(b)) .rl-s{margin:0}
 /* ---- Nazaten (Descendants) ---- */
 .ds{display:flex;flex-direction:column;gap:12px}
 .dsbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
@@ -929,7 +934,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.97",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.98",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -1371,7 +1376,7 @@ function drawTijdlijn(){
     const c=n.child?certOf(n.child.i,n.i):null;const spl=pl=>pl.split(",").slice(0,2).map(x=>x.trim()).join(", ");
     pop.innerHTML=`<button class="x" aria-label="${_t("close")}">✕</button><div class="nm">${slEsc(p.n)}</div>
       <div class="ln">${p.bdate?"° "+p.bdate:n.est&&!p.living?_t("estBorn",{y:n.y}):""}${p.bplac?" · "+spl(p.bplac):""}</div>${p.ddate||p.dplac?`<div class="ln">† ${p.ddate||"?"}${p.dplac?" · "+spl(p.dplac):""}${p.by&&p.dy?" "+_t("age",{n:p.dy-p.by}):""}</div>`:""}
-      ${c?`<div class="ln"><span class="exc" style="background:${CERT[c[0]]||"#bfb6a8"}"></span>${_t("relToChild")}${certLabel(c[0])}</div>`:""}${lcHtml(n.i,true)}
+      ${c?`<div class="ln"><span class="exc" style="background:${CERT[c[0]]||"#bfb6a8"}"></span>${_t("relToChild")}${certLabel(c[0])}</div>`:""}${relHtml(n.i)}${lcHtml(n.i,true)}
       ${g>0?`<table><tr><th>${relName}</th><th>${_t("th_exp")}</th><th>${_t("th_found")}</th><th>${_t("th_dup")}</th><th>${_t("th_miss")}</th></tr><tr><td>${_t("genN",{n:g})}</td><td>${exp}</td><td>${found}</td><td>${found-un}</td><td>${exp-found}</td></tr></table>`:""}
       <div class="btns">${vhBtn(n.i,"sm")}${n.i!==base?`<button class="btn" data-variant="outline" data-size="sm" data-a="root">${_t("makeRoot")}</button>`:""}${n.i!==base?`<button class="btn" data-variant="outline" data-size="sm" data-a="kw">${_t("openLine")}</button>`:""}</div>`;
     pop.style.display="";placePop(n);
@@ -1486,7 +1491,7 @@ function slSheet(i,child,code,base,act){
   const line=(sym,d,pl)=>d||pl?`<div class="ln">${sym} ${[d,pl].filter(Boolean).map(slEsc).join(" · ")}</div>`:"";
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div>
     <header><p class="rel">${rel}${code?_t("genKw",{g:code.length,k:num}):""}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
-    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${certBlock(i,hasChild?child:null)}</section>
+    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${certBlock(i,hasChild?child:null)}</section>
     <footer>${vhBtn(i)}${dsBtn(i)}${act?`<button type="button" class="btn" data-a="act">${act.label}</button>`:""}${i!==base?`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`:""}<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button></footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
@@ -2187,7 +2192,7 @@ function famSheet(i,info){
   if(i!==r)btns.push(`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`);
   btns.push(`<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button>`);
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div><header><p class="rel">${rel}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
-    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${lcHtml(i)}${hasPar?`<div class="ct">${crow(_t("Father"),p.f,cf)}${crow(_t("Mother"),p.m,cm)}</div>`:""}</section><footer>${btns.join("")}</footer></div>`;
+    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${lcHtml(i)}${hasPar?`<div class="ct">${crow(_t("Father"),p.f,cf)}${crow(_t("Mother"),p.m,cm)}</div>`:""}</section><footer>${btns.join("")}</footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
   const b=a=>dlg.querySelector(`[data-a="${a}"]`);
@@ -3398,6 +3403,76 @@ function applyTexts(){const up=updatedText();$("made").innerHTML=_t("madeWith",{
 function emptyState(view){const d=document.createElement("div");d.className="empty";
   d.innerHTML=`<div class="et">${_t("emptyTitle")}</div><p>${_t("emptyBody",{name:slEsc(short(P[state.root])),view:_t("v_"+view).toLowerCase()})}</p>`;return d}
 
+/* ===== VERWANTSCHAP (kinship to the start person): relOf(i) finds the nearest ancestor someone shares with the start person (fewest steps up
+   from both sides), a = generations above the start person, b = above i, half = only one of a couple shared while both children's other parents
+   are known and differ. Not related by blood: through i's partner ("wife of …") or through the start person's partner. relWord turns a/b/sex/half
+   into a word (NL: father … betovergrootvader, brother, uncle, oudoom, nephew, volle neef, achterneef, achterachterneef, "verre neef" further
+   away, plus "een generatie hoger/lager"; EN: the usual cousin / removed system). relHtml = word + a sentence naming the shared ancestors and
+   which generation they are for both; on the person cards and in the Timeline popup, above "Line to …". */
+let REL_CACHE=null;
+Object.assign(I18N.nl,{rl_of:"{w} van {name}",rl_share:"Jullie delen {ca}{y}. Voor {a} zijn dat de {ga}, voor {b} de {gb}.",rl_share1:"Jullie delen {ca}{y}. Voor {a} is dat de {ga}, voor {b} de {gb}.",
+ rl_half:" (alleen via {who}, niet via dezelfde {other})",rl_mother:"moeder",rl_father:"vader",rl_parentw:"ouder",rl_and:"en",
+ rl_up:", {n} generaties hoger",rl_up1:", een generatie hoger",rl_down:", {n} generaties lager",rl_down1:", een generatie lager",
+ rl_anc:"{n} generaties boven {name}.",rl_desc:"{n} generaties onder {name}.",rl_sp:"{w} van {p}, {r} van {name}",rl_spr:"{w} van {p}, de partner van {name}",
+ rl_none:"Geen bloedverwant van {name} gevonden in de stamboom.",rl_wife:"Vrouw",rl_husband:"Man",rl_partner:"Partner"});
+Object.assign(I18N.en,{rl_of:"{w} of {name}",rl_share:"You share {ca}{y}. For {a} they are the {ga}, for {b} the {gb}.",rl_share1:"You share {ca}{y}. For {a} that is the {ga}, for {b} the {gb}.",
+ rl_half:" (only through {who}, not through the same {other})",rl_mother:"mother",rl_father:"father",rl_parentw:"parent",rl_and:"and",
+ rl_up:", {n} generations up",rl_up1:", one generation up",rl_down:", {n} generations down",rl_down1:", one generation down",
+ rl_anc:"{n} generations above {name}.",rl_desc:"{n} generations below {name}.",rl_sp:"{w} of {p}, {r} of {name}",rl_spr:"{w} of {p}, the partner of {name}",
+ rl_none:"No blood relative of {name} found in the tree.",rl_wife:"Wife",rl_husband:"Husband",rl_partner:"Partner"});
+/* generations up from x, the nearest way (a person reached twice keeps the smaller number) */
+function relUp(x){const m=new Map([[x,0]]),q=[x];for(let k=0;k<q.length;k++){const y=q[k],d=m.get(y);for(const p of parentsOf(y))if(!m.has(p)){m.set(p,d+1);q.push(p)}}return m}
+function relBlood(r,i,R){if(i===r)return null;R=R||relUp(r);const I=relUp(i);let best=null;
+  for(const [x,b] of I){const a=R.get(x);if(a==null)continue;const s=a+b;if(!best||s<best.s||s===best.s&&Math.max(a,b)<Math.max(best.a,best.b))best={s,a,b}}
+  if(!best)return null;const {a,b}=best,ca=[...I].filter(([x,bb])=>bb===b&&R.get(x)===a).map(([x])=>x);
+  ca.sort((x,y)=>(P[x].x==="F")-(P[y].x==="F"));
+  let half=null;if(a>=1&&b>=1&&ca.length===1){const c=ca[0],down=(from,steps,U)=>{/* the child of c on the nearest way from `from` up to c */let x=from;
+      for(let d=0;d<steps-1;d++){const p=parentsOf(x).find(q=>U.get(q)===d+1&&relUp(q).get(c)===steps-d-1);if(p==null)return -1;x=p}return x};
+    const kr=down(r,a,R),ki=down(i,b,I);if(kr>=0&&ki>=0&&kr!==ki){const o=k=>P[k].f===c?P[k].m:P[k].f,o1=o(kr),o2=o(ki);if(o1>=0&&o2>=0&&o1!==o2)half={c}}}
+  return {a,b,ca,half}}
+function relOf(i){const r=state.root;if(i===r||!P[i]||!P[r])return null;
+  if(!REL_CACHE||REL_CACHE.root!==r||REL_CACHE.P!==P)REL_CACHE={root:r,P,R:relUp(r),m:new Map()};const C=REL_CACHE;if(C.m.has(i))return C.m.get(i);
+  let v=relBlood(r,i,C.R);if(v)v.kind="b";
+  if(!v)for(const y of P[i].sp||[]){if(y===r){v=null;break}const w=P[y]&&relBlood(r,y,C.R);if(w){v=Object.assign(w,{kind:"sp",via:y});break}}
+  if(!v)for(const z of P[r].sp||[]){if(!P[z]||z===i)continue;const w=relBlood(z,i);if(w){v=Object.assign(w,{kind:"rsp",via:z});break}}
+  C.m.set(i,v);return v}
+/* the word for a (generations from the start person up to the shared ancestor), b (from i up), sex of i, half */
+function relWord(a,b,x,half){const M=x==="M",F=x==="F",g=(m,f,n)=>M?m:F?f:n;
+  if(LANG==="en"){const gg=n=>n<=0?"":n===1?"great-":ordEn(n)+" great-",hp=half?"half-":"",hx=w=>half&&/^half-\d/.test(w)?w.replace(/^half-/,"")+" (half)":w;
+    if(b===0)return a===1?g("father","mother","parent"):gg(a-2)+g("grandfather","grandmother","grandparent");
+    if(a===0)return b===1?g("son","daughter","child"):gg(b-2)+g("grandson","granddaughter","grandchild");
+    if(a===1&&b===1)return hp+g("brother","sister","sibling");
+    if(b===1)return hx(hp+gg(a-2)+g("uncle","aunt","uncle or aunt"));
+    if(a===1)return hx(hp+gg(b-2)+g("nephew","niece","nephew or niece"));
+    const n=Math.min(a,b)-1,rm=Math.abs(a-b);return hp+(["first","second","third","fourth","fifth","sixth","seventh","eighth","ninth"][n-1]||ordEn(n))+" cousin"+(rm?" "+(rm===1?"once":rm===2?"twice":rm+" times")+" removed":"")}
+  const hp=half?"half":"";
+  if(b===0){const t=GEN_NL[a];return t?t.toLowerCase().replace(/ouders$/,g("vader","moeder","ouder")):g("voorvader","voormoeder","voorouder")}
+  if(a===0)return b===1?g("zoon","dochter","kind"):b===2?g("kleinzoon","kleindochter","kleinkind"):b===3?g("achterkleinzoon","achterkleindochter","achterkleinkind"):b===4?g("achterachterkleinzoon","achterachterkleindochter","achterachterkleinkind"):g("nazaat","nazaat","nazaat");
+  if(a===1&&b===1)return hp+g("broer","zus","broer of zus");
+  if(b===1)return a===2?hp+g("oom","tante","oom of tante"):a===3?g("oudoom","oudtante","oudoom of oudtante"):g("verre oom","verre tante","verre oom of tante");
+  if(a===1)return b===2?hp+g("neef","nicht","neef of nicht"):b===3?g("achterneef","achternicht","achterneef of achternicht"):g("verre neef","verre nicht","verre neef of nicht");
+  const n=Math.min(a,b),base=n===2?(half?g("halfneef","halfnicht","halfneef of halfnicht"):g("volle neef","volle nicht","volle neef of nicht")):n===3?g("achterneef","achternicht","achterneef of achternicht"):n===4?g("achterachterneef","achterachternicht","achterachterneef of achterachternicht"):g("verre neef","verre nicht","verre neef of nicht");
+  return base}
+/* NL cousins of another generation: ", een generatie hoger/lager", after "van {name}" (English says "removed" in the word itself) */
+function relSuffix(a,b){if(LANG==="en"||a<2||b<2||a===b)return "";const d=b-a;return d<0?(d===-1?_t("rl_up1"):_t("rl_up",{n:-d})):(d===1?_t("rl_down1"):_t("rl_down",{n:d}))}
+/* generation word, plural or one person: "grootouders" / "grootouder", "great-grandparents" / "great-grandparent" */
+function relGen(k,one,x){const s=genName(k,{lower:true}),m=x==="M",f=x==="F";return one?s.replace(/ouders$/,m?"vader":f?"moeder":"ouder").replace(/parents$/,m?"father":f?"mother":"parent"):s}
+function relCap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+/* the shared-ancestor sentence: "You share Jan Smit and Anna Bakker (1825). For Femke they are the great-grandparents, for Willem the 2nd great-grandparents." */
+function relShare(v,from,to){const {a,b,ca}=v;if(a===0||b===0){const n=a||b;return n>=5?_t(a?"rl_anc":"rl_desc",{n,name:slEsc(firstName(P[from]))}):""}
+  const nm=ca.map(x=>slEsc(short(P[x]))).join(" "+_t("rl_and")+" "),yy=ca.map(x=>P[x].by).filter(Boolean),y=yy.length?` (${Math.min(...yy)})`:"";
+  let s=ca.length>1?_t("rl_share",{ca:nm,y,a:slEsc(firstName(P[from])),b:slEsc(firstName(P[to])),ga:relGen(a),gb:relGen(b)})
+    :_t("rl_share1",{ca:nm,y,a:slEsc(firstName(P[from])),b:slEsc(firstName(P[to])),ga:relGen(a,1,P[ca[0]].x),gb:relGen(b,1,P[ca[0]].x)});
+  if(v.half){const c=v.half.c;s=s.replace(/\.$/,"")+_t("rl_half",{who:slEsc(short(P[c])),other:_t(P[c].x==="M"?"rl_mother":P[c].x==="F"?"rl_father":"rl_parentw")})+"."}
+  return s}
+function relHtml(i){const v=relOf(i),r=state.root;if(i===r||!P[r])return "";const rn=slEsc(firstName(P[r]));
+  if(!v)return (P[r].sp||[]).includes(i)?"":`<div class="rl"><span class="rl-s">${_t("rl_none",{name:rn})}</span></div>`;
+  const w=relWord(v.a,v.b,v.kind==="b"?P[i].x:v.kind==="sp"?P[v.via].x:P[i].x,!!v.half);
+  if(v.kind==="b"&&v.a===1&&v.b===0)return ""; /* a parent: the card's heading already says "Father of …" */
+  if(v.kind==="b"){const s=relShare(v,r,i);return `<div class="rl"><b>${slEsc(relCap(_t("rl_of",{w,name:P[r].n}))+relSuffix(v.a,v.b))}</b>${s?`<span class="rl-s">${s}</span>`:""}</div>`}
+  const pw=_t(P[i].x==="F"?"rl_wife":P[i].x==="M"?"rl_husband":"rl_partner");
+  if(v.kind==="sp")return `<div class="rl"><b>${slEsc(_t("rl_sp",{w:pw,p:short(P[v.via]),r:w,name:firstName(P[r])})+relSuffix(v.a,v.b))}</b><span class="rl-s">${relShare(v,r,v.via)}</span></div>`;
+  return `<div class="rl"><b>${slEsc(relCap(_t("rl_spr",{w,p:short(P[v.via])+relSuffix(v.a,v.b),name:firstName(P[r])})))}</b><span class="rl-s">${relShare(v,v.via,i)}</span></div>`}
 /* ===== NAZATEN (Descendants): a tree that fans out downwards from a chosen founder (stamvader).
    state.ds = {sv: GEDCOM id of the founder or null (= dsAuto: the oldest ancestor in the start person's male line), all: also through
    daughters (off by default = only who carries the founder's name: sons' children, a daughter herself but not her children, unless a child
