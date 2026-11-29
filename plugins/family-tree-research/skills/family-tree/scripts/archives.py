@@ -275,7 +275,10 @@ def big(u):
     """The scan URLs are thumbnails; ask for the biggest size the image service gives."""
     m = re.match(r"(https://images\.memorix\.nl/[^/]+/thumb/)\d+x\d+(/.*)", u)
     if m:
-        return [m.group(1) + "1920x1080" + m.group(2), u]
+        # The IIIF service gives the scan at up to 5000 px wide (Amsterdam's open data does); the thumb service stops at 1920x1080.
+        iiif = re.match(r"https://images\.memorix\.nl/([^/]+)/thumb/\d+x\d+/([0-9a-f-]+)\.jpg", u)
+        first = [f"https://images.memorix.nl/{iiif.group(1)}/iiif/{iiif.group(2)}/full/5000,/0/default.jpg"] if iiif else []
+        return first + [m.group(1) + "1920x1080" + m.group(2), u]
     if u.endswith("/info.json"):           # a IIIF image service: ask for a big rendering
         b = u[:-len("info.json")]
         return [b + "full/2400,/0/default.jpg", b + "full/full/0/default.jpg", b + "full/max/0/default.jpg"]
