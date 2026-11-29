@@ -272,6 +272,9 @@ svg text{font-family:Inter,sans-serif}
 .fc.dsc .sp{font-size:10.5px;color:#8a7c6c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .fc.dsc.young{background:#f4efe8;border-top-width:1px;opacity:.78}.fc.dsc.young .g{font-size:11.5px}
 .fc.dsc.on{--st:#2a2622;border-color:#8d8174}
+/* named mode: on the line to the start person but not carrying the name */
+.fc.dsc.lnonly{background:#f6f0e6;border-style:dashed;border-top-style:solid}.fc.dsc.lnonly .g{color:#5c4c3e}
+.ds-lab{position:absolute;right:6px;top:5px;font:600 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8d8174;background:#ece2d3;border-radius:99px;padding:2px 6px}
 .fbt.ds-t.open{min-width:18px;height:18px;padding:0;background:#fffdf9;color:#6b5f55;border:1px solid #cfc5b8;box-shadow:none;font-size:12px}
 .dsg{position:absolute;font:600 10px/1.4 Inter,system-ui,sans-serif;color:#8d8174;white-space:nowrap;letter-spacing:.01em}
 @media(max-width:700px){.ds .fam.dsfam{height:calc(100svh - 270px)}}
@@ -949,7 +952,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.108",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.109",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -3329,12 +3332,12 @@ const DS={OPEN:3,YOUNG:16,CW:118,CH:70,CWY:92,CHY:50,GAP:12,GGAP:26,ROWGAP:58,ZM
   /* horizontal: gap between generation columns, gap between cards in a column */
   HGAP:56,HGAPU:10};
 Object.assign(I18N.nl,{v_nazaten:"Nazaten",ds_of:"Nazaten van",ds_name:"Met de naam {name}",ds_all:"Alle nazaten",ds_open:"Alles open",ds_close:"Inklappen",
- ds_n:"{n} mensen · {g} generaties",ds_n1:"{n} mensen · 1 generatie",ds_more:"{n} nazaten tonen",ds_more1:"1 nazaat tonen",ds_less:"Tak inklappen",ds_btn:"Nazaten van {name}",
+ ds_n:"{n} mensen · {g} generaties",ds_nl:"{a} met de naam {name} · {b} op de lijn naar {who} · {g} generaties",ds_lab:"lijn",ds_n1:"{n} mensen · 1 generatie",ds_more:"{n} nazaten tonen",ds_more1:"1 nazaat tonen",ds_less:"Tak inklappen",ds_btn:"Nazaten van {name}",
  ds_pickT:"Nazaten van wie?",ds_pickS:"Kies een stamvader: de boom waaiert vanaf hem of haar naar beneden uit.",ds_auto:"oudste {sur} in de lijn van {name}",
  ds_other:"Iemand anders zoeken",ds_none:"{name} heeft geen kinderen in de stamboom.",ds_home:"Naar de stamvader",ds_root:"Naar {name}",ds_kids:"{n} kinderen",ds_kids1:"1 kind",
  ds_modeT:"Wie tonen",ds_nameT:"Alleen wie de achternaam draagt (spellingvarianten tellen mee); de lijn naar de startpersoon staat er altijd in."});
 Object.assign(I18N.en,{v_nazaten:"Descendants",ds_of:"Descendants of",ds_name:"Named {name}",ds_all:"All descendants",ds_open:"Open all",ds_close:"Collapse",
- ds_n:"{n} people · {g} generations",ds_n1:"{n} people · 1 generation",ds_more:"Show {n} descendants",ds_more1:"Show 1 descendant",ds_less:"Collapse branch",ds_btn:"Descendants of {name}",
+ ds_n:"{n} people · {g} generations",ds_nl:"{a} named {name} · {b} on the line to {who} · {g} generations",ds_lab:"line",ds_n1:"{n} people · 1 generation",ds_more:"Show {n} descendants",ds_more1:"Show 1 descendant",ds_less:"Collapse branch",ds_btn:"Descendants of {name}",
  ds_pickT:"Descendants of whom?",ds_pickS:"Pick a founder: the tree fans out downwards from them.",ds_auto:"oldest {sur} in {name}'s line",
  ds_other:"Find someone else",ds_none:"{name} has no children in the tree.",ds_home:"Go to the founder",ds_root:"Go to {name}",ds_kids:"{n} children",ds_kids1:"1 child",
  ds_modeT:"Who to show",ds_nameT:"Only who carries the surname (spelling variants count); the line to the start person is always shown."});
@@ -3424,7 +3427,7 @@ function drawNazaten(){
   out.innerHTML=`<div class="dsbar"><button type="button" class="ds-of" aria-haspopup="dialog"><span>${_t("ds_of")}</span> <b>${slEsc(nm)}</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="ls-seg" role="group" aria-label="${slEsc(_t("ds_modeT"))}"><button type="button" data-all="0" aria-pressed="${!all}" title="${slEsc(_t("ds_nameT"))}">${slEsc(_t("ds_name",{name:(svp.s||"").trim()||firstName(svp)}))}</button><button type="button" data-all="1" aria-pressed="${all}">${_t("ds_all")}</button></div>
     <button type="button" class="btn" data-variant="outline" data-size="sm" data-a="open">${S.allOpen?_t("ds_close"):_t("ds_open")}</button>
-    <span class="ds-count">${_t(maxD===0?"ds_n1":"ds_n",{n:shown.toLocaleString(LANG),g:maxD+1})}</span>${treeSwitchHtml("nazaten")}</div>`;treeSwitchWire(out);
+    <span class="ds-count">${(()=>{const nl=all||!K?0:nodes.filter(q=>{const k=dsKey(P[q.i].s);return k&&k!==K}).length,g=maxD+1;return nl?_t("ds_nl",{a:(shown-nl).toLocaleString(LANG),b:nl.toLocaleString(LANG),name:(svp.s||"").trim(),who:firstName(P[r]),g}):_t(maxD===0?"ds_n1":"ds_n",{n:shown.toLocaleString(LANG),g})})()}</span>${treeSwitchHtml("nazaten")}</div>`;treeSwitchWire(out);
   out.querySelector(".ds-of").onclick=dsPick;
   out.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{S.all=b.dataset.all==="1";try{localStorage.setItem("ftrDescAll",S.all?"1":"")}catch(_){}render()});
   out.querySelector('[data-a="open"]').onclick=()=>{S.allOpen=!S.allOpen;S.tog=new Map();render()};
@@ -3448,10 +3451,10 @@ function drawNazaten(){
     if(gs.length>1)for(const g of gs){const ks=n.kids.filter(k=>k.grp===g),o=ks[0].other,l=document.createElement("div");l.className="dsg";
       l.textContent=o>=0?"⚭ "+firstName(P[o]):"⚭ ?";l.style.cssText=HZ?`left:${OV+ybar+6}px;top:${X(ks[0])-ks[0].h/2-16}px`:`left:${X(ks[0])-ks[0].w/2}px;top:${ybar+5}px`;inn.appendChild(l)}}
   for(const n of nodes){const p=P[n.i],d=document.createElement("div"),parts=short(p).split(" "),g=parts[0],s=p.s||parts.slice(1).join(" ");
-    d.className="fc dsc"+(n.i===r?" root":"")+(n.young?" young":"")+(onLine.has(n.i)&&n.i!==r?" on":"");d.dataset.i=n.i;liveTag(d,n.i);
+    const lnOnly=!all&&!!K&&!!dsKey(p.s)&&dsKey(p.s)!==K;d.className="fc dsc"+(n.i===r?" root":"")+(n.young?" young":"")+(onLine.has(n.i)&&n.i!==r?" on":"")+(lnOnly?" lnonly":"");d.dataset.i=n.i;liveTag(d,n.i);
     {const R=rect(n);d.style.cssText=`left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px`}
     const sp=(p.sp||[]).filter(q=>P[q]),spl=n.young||!sp.length?"":`<div class="sp">⚭ ${slEsc(short(P[sp[0]]))}${sp.length>1?` +${sp.length-1}`:""}</div>`;
-    d.innerHTML=`<div class="g">${slEsc(g)}</div>${n.young?"":`<div class="s">${s&&s!==g?slEsc(s):""}</div>`}<div class="y">${yrs(p)}</div>${spl}`;
+    d.innerHTML=`<div class="g">${slEsc(g)}</div>${n.young?"":`<div class="s">${s&&s!==g?slEsc(s):""}</div>`}<div class="y">${yrs(p)}</div>${spl}${lnOnly?`<span class="ds-lab">${_t("ds_lab")}</span>`:""}`;
     d.onclick=()=>personSheet(n.i);inn.appendChild(d);
     if(n.nk){const b=document.createElement("button");b.type="button";b.className="fbt ds-t"+(n.hidden?"":" open");
       b.innerHTML=n.hidden?`${HZ?"▶":"▼"} ${n.hidden.toLocaleString(LANG)}`:"−";b.title=n.hidden?(n.hidden===1?_t("ds_more1"):_t("ds_more",{n:n.hidden})):_t("ds_less");b.setAttribute("aria-label",b.title);
