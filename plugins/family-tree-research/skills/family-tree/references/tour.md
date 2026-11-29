@@ -6,6 +6,7 @@ The Tour is a personal genealogist that plays by itself. A voice tells the famil
 - **It plays by itself.** One tap on Start (or the headphones button at the far right of the modes), then every stop waits for its voice to end and the next begins. A tap anywhere pauses it; Continue puts that stop's view back and goes on. The bar has the caption, one segment per stop (tap to jump), back, pause, next, sound and close. Space pauses, Esc stops.
 - **The first visit offers it**: a bar at the bottom asks "May I show you around {name}'s family?" with Start and Look around myself (once per start person per browser).
 - **Without a voice file** a stop is shown for as long as its text takes to read, so a tour works before it has a voice.
+- **Per language.** A tour shows only in a viewer language every one of its stops has a text in: a Dutch-only tour is hidden when the reader switches to EN (and a running one stops). For both languages, give every stop `{"nl": …, "en": …}` and voice both.
 
 ## When to make one
 

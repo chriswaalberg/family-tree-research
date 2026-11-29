@@ -1030,7 +1030,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.120",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.121",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -4176,7 +4176,8 @@ const TR_ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.
  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
 function trData(){return D&&D.rondleiding||null}
-function trFor(r){const R=trData(),id=idOf(r);return R&&id!=null&&(R.tochten||[]).find(t=>String(t.start)===id&&t.stops&&t.stops.length)||null}
+/* the tour of this start person, only when every stop has a text in the viewer's language (a Dutch-only tour is not offered in English) */
+function trFor(r){const R=trData(),id=idOf(r);return R&&id!=null&&(R.tochten||[]).find(t=>String(t.start)===id&&t.stops&&t.stops.length&&trStops(t).every(s=>s.tekst&&s.tekst[LANG]))||null}
 /* a stop as this tour tells it: {rel}/{start} were filled in per tour by make_viewer_data (tochten[k].tekst/geluid/duur per stop id) */
 function trStops(t){const S=trData().stops||{},o=k=>(t[k]||{});return t.stops.filter(id=>S[id]).map(id=>o("tekst")[id]?Object.assign({},S[id],{tekst:o("tekst")[id],geluid:o("geluid")[id]||{},duur:o("duur")[id]||{}}):S[id])}
 function trLang(o){o=o||{};return o[LANG]!=null?LANG:Object.keys(o)[0]}
