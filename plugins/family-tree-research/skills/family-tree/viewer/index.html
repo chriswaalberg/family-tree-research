@@ -952,7 +952,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.112",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.113",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2935,11 +2935,12 @@ function liveSwap(d){
   LC_CACHE=null;ADOPT_CACHE=null;HAS_ADOPT=null;VH_RICH=null;VH_DEPTH=null;VH_STO=null;VH_PICK=null;MAP_GEO=null;SEARCH_IDX=null;
   const oldRoot=c.root&&oldP.find(p=>String(p.id)===c.root),lost=liveRestore(c),ch=liveDiff(oldP,P);
   ch.added.forEach(id=>LIVE.pop.add(id));ch.changed.forEach(id=>LIVE.chg.add(id));{const l=liveLatest(ch.added.concat(ch.changed));if(l)LIVE.lastId=l}
-  /* Family: new parents of someone already in view open that branch, so they can be seen arriving */
-  const fq=liveFollowQueue(ch);
+  /* only with Follow live on (the reader chose it) does the view move: branches open, it glides to newcomers. Without it the view
+     stays where the reader put it; the note and the marks say what changed. */
+  const fol=liveFollowing(),fq=liveFollowQueue(ch);
   /* repeated until nothing changes: a round can bring parents and grandparents at once, in any order, so the grandparents
      only count as "in view" once their child's branch is open */
-  const F=state.fam;if(F){const shown=k=>k===state.root||(P[k].ch||[]).some(j=>F.up.has(j)&&(P[j].f===k||P[j].m===k));
+  const F=fol?state.fam:null;if(F){const shown=k=>k===state.root||(P[k].ch||[]).some(j=>F.up.has(j)&&(P[j].f===k||P[j].m===k));
     for(let more=true,n=0;more&&n<40;n++){more=false;for(const id of ch.added){const a=ixOf(id);if(a<0)continue;
       for(const k of P[a].ch||[])if(!F.up.has(k)&&shown(k)){F.up.add(k);more=true}}}}
   if(F)for(const id of ch.added){const a=ixOf(id);if(a<0)continue;
@@ -2950,7 +2951,7 @@ function liveSwap(d){
     /* nobody new in sight: glide to the first one, so the arrival can be seen (someone new in sight: nothing moves) */
     if(fq){liveFollowRun(fq);return}  /* Follow live: visit them one by one */
     const pops=[...document.querySelectorAll("#stage .lv-pop")],inView=liveInView;
-    if(pops.length&&!pops.some(inView)){liveReveal(pops[0]);
+    if(pops.length&&!pops.some(inView)){if(!fol)return;liveReveal(pops[0]);
       setTimeout(()=>{pops.forEach(e=>{e.classList.remove("lv-pop");void e.getBoundingClientRect();e.classList.add("lv-pop")});liveFx(pops)},650)}  /* arrive once they are in sight */
     else if(pops.length)liveFx(pops)});
   setTimeout(()=>{LIVE.pop.clear();LIVE.chg.clear();document.querySelectorAll(".lv-pop,.lv-chg").forEach(e=>e.classList.remove("lv-pop","lv-chg"))},LIVE_CFG.POP_MS+2000);
