@@ -21,7 +21,10 @@ tag = "v1"
 new_sqlite_classes = ["Workshop"]
 
 # The live site (references/workshop.md "On the live site too"): the R2 bucket the site reads its data.json from. The relay then
-# writes workshop/layers.json and workshop/version.json there. Uncomment with your bucket's name, then deploy again.
+# writes workshop/layers.json and workshop/version.json there. The bucket name differs per user, so it stays commented here.
+# A deploy without this block REMOVES the R2 binding from a relay that had one (the live site then stops getting the threads'
+# work). Keep your own copy of this file with the block on (outside the plugin: a plugin update replaces this folder), with
+# main = "<this folder>/worker.js", and always deploy with: npx wrangler@4 deploy --config <your copy> --var SITE:https://<site>
 # [[r2_buckets]]
 # binding = "DATA"
 # bucket_name = "<your-bucket>"
