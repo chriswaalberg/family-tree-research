@@ -9,6 +9,14 @@
 //   GET  /viewer/<path>    SITE's media (read)                  GET  /session           this session's events (read)
 //   GET  /layers           every thread's layer, one JSON (read) GET /ping              who watches (read or write)
 //   POST /event            one event (write)                    PUT  /layer/<thread>    a thread's layer, gzip JSON (write)
+//   DELETE /layer/<thread> drop a thread's layer (its work was thrown away) (write)
+// The live site (optional, binding DATA = the R2 bucket the family-tree site reads its data.json from): after every layer
+// and every focus the relay writes workshop/layers.json (every layer, as /layers gives them) and workshop/version.json
+//   {n, nu, sessie:{start, laatst}, focussen:[{persoon, wie, tak, t}], lagen:[{tak, t}]}
+// next to the sites' folders. The site's Worker serves them at /workshop/…; the viewer (data.json live.werkplaats) lays the
+// layers on its tree with the same code as the Workshop page (viewer/live-core.js) and shows each thread's focus.
+// The tree itself is never merged here: a Worker has far too little CPU time to read a big data.json, and the computer that
+// publishes the site would overwrite a merged copy. The viewer merges, so both kinds of work show at once.
 // The Durable Object hibernates between messages; every bit of state lives in its SQLite storage, never in memory.
 // The same logic as Hub in scripts/live.py (bars that go grey, round steps shown once, the Changes list): keep both in step.
 import LIVE_HTML from "../viewer/live.html";
@@ -24,7 +32,9 @@ const C = {
   BEAT_FRESH: 20,               // a "visible" report counts this long (pages report every few seconds)
   LAYER_DAYS: 7,                // a layer nobody updated this long is dropped (its thread's work is published or gone)
   LAYER_MAX: 20 * 1024 * 1024,  // bytes, gzip
-  FOCUS_MAX: 10 * 60,
+  FOCUS_MAX: 10 * 60,            // a thread's focus counts this long after its last event
+  SITE_DIR: "workshop/",        // R2 folder of the live site's files (beside the sites' own folders)
+  SITE_EVERY: 60,               // seconds: other events refresh the site's version.json (research still going on) at most this often
 };
 const STEP_CHANGES = ["event", "drop_event", "aka", "places", "note"];
 const NOINDEX = { "X-Robots-Tag": "noindex, nofollow" };
@@ -54,7 +64,7 @@ export default {
     const read = write || same(k, env.READ_KEY) || same(cookie(req, "ftrw"), env.READ_KEY);
     const stub = () => env.WORKSHOP.get(env.WORKSHOP.idFromName("main"));
     if (req.method === "POST" && p === "/event") return write ? stub().fetch(req) : text("needs the write key", 403);
-    if (req.method === "PUT" && p.startsWith("/layer/")) return write ? stub().fetch(req) : text("needs the write key", 403);
+    if ((req.method === "PUT" || req.method === "DELETE") && p.startsWith("/layer/")) return write ? stub().fetch(req) : text("needs the write key", 403);
     if (!read) return text("This Workshop needs its address with ?k=…", 403);
     if (p === "/" || p === "/index.html") {
       const h = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...NOINDEX };
@@ -81,6 +91,7 @@ export default {
 export class Workshop {
   constructor(ctx, env) {
     this.ctx = ctx;
+    this.env = env;
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS ev (seq INTEGER PRIMARY KEY AUTOINCREMENT, t REAL, hist INTEGER, body TEXT);
       CREATE TABLE IF NOT EXISTS task (name TEXT PRIMARY KEY, body TEXT);
@@ -126,6 +137,7 @@ export class Workshop {
     const last = this.meta("last");
     if (last == null || now - last > C.IDLE_NEW) {
       this.sql.exec("DELETE FROM ev; DELETE FROM task; DELETE FROM seen; DELETE FROM chg;");
+      this.meta("foci", {});
       this.meta("start", Math.round(now * 100) / 100);
     }
     this.meta("last", now);
@@ -171,6 +183,7 @@ export class Workshop {
     const now = this.now();
     if (use) this.meta("last", now);
     if (ev.kind === "focus") { this.meta("focus", String(ev.person || "").trim() || null); this.meta("focus_t", now); }
+    if (use && ev.thread) this.focusOf(ev, now);
     if (ev.kind === "stop") {
       if (ev.grey) this.dropGrey();
       else if (ev.task != null || ev.who) this.stopTasks(ev.task ?? null, ev.task == null ? ev.who : null, "stop", ev.t || now);
@@ -211,6 +224,52 @@ export class Workshop {
     this.broadcast(ev);
   }
 
+  // ---- one focus per thread (the live site's bar: who works on whom); any event of a thread keeps its focus fresh
+  focusOf(ev, now) {
+    const foci = this.meta("foci") || {}, th = String(ev.thread).slice(0, 80);
+    if (ev.kind === "focus") {
+      const p = String(ev.person || "").trim();
+      if (p) foci[th] = { persoon: p.slice(0, 120), wie: ev.who || null, t: now }; else delete foci[th];
+    } else if (foci[th]) foci[th].t = now;
+    else return;
+    this.meta("foci", foci);
+  }
+
+  async layers() {
+    // every layer as one JSON list; the bodies are gzip, so they are unpacked here (small: only changed people)
+    const out = [];
+    for (const r of this.sql.exec("SELECT thread, t, body FROM layer ORDER BY t").toArray()) {
+      try {
+        const s = new Response(new Blob([r.body]).stream().pipeThrough(new DecompressionStream("gzip")));
+        out.push({ thread: r.thread, t: r.t, layer: await s.json() });
+      } catch (e) { }
+    }
+    return out;
+  }
+
+  siteVersion(now) {
+    const foci = this.meta("foci") || {};
+    return {
+      n: Date.now(), nu: Math.round(now),
+      sessie: { start: this.meta("start"), laatst: this.meta("work") },
+      focussen: Object.entries(foci).filter(([, f]) => now - f.t < C.FOCUS_MAX)
+        .map(([tak, f]) => ({ persoon: f.persoon, wie: f.wie || null, tak, t: Math.round(f.t) })),
+      lagen: this.sql.exec("SELECT thread, t FROM layer ORDER BY t").toArray().map(r => ({ tak: r.thread, t: Math.round(r.t) })),
+    };
+  }
+
+  // the live site's files in R2: layers first, then version.json (a viewer that sees the new number finds the new layers)
+  async sitePublish(withLayers, now) {
+    const R2 = this.env.DATA;
+    if (!R2) return;
+    const o = { httpMetadata: { contentType: "application/json; charset=utf-8" } };
+    try {
+      if (withLayers) await R2.put(C.SITE_DIR + "layers.json", JSON.stringify(await this.layers()), o);
+      await R2.put(C.SITE_DIR + "version.json", JSON.stringify(this.siteVersion(now)), o);
+      this.meta("site_t", now);
+    } catch (e) { }
+  }
+
   async alarmSoon() {
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + C.SWEEP * 1000);
   }
@@ -241,6 +300,7 @@ export class Workshop {
       for (const k of Object.keys(ev)) if (typeof ev[k] === "string") ev[k] = ev[k].slice(0, 400);
       if (ev.kind !== "data") this.maybeNewSession(now);
       this.send(ev);
+      if (ev.kind === "focus" || now - (this.meta("site_t") || 0) > C.SITE_EVERY) await this.sitePublish(false, now);
       return json({ ok: true, ...this.viewState() });
     }
     if (p.startsWith("/layer/") && req.method === "PUT") {
@@ -250,19 +310,18 @@ export class Workshop {
       this.maybeNewSession(now);
       this.sql.exec("INSERT OR REPLACE INTO layer (thread, t, body) VALUES (?, ?, ?)", thread, now, body);
       this.sql.exec("DELETE FROM layer WHERE t < ?", now - C.LAYER_DAYS * 86400);
+      await this.sitePublish(true, now);
       return json({ ok: true, ...this.viewState() });
     }
-    if (p === "/layers") {
-      // every layer as one JSON list; the bodies are gzip, so they are unpacked here (small: only changed people)
-      const out = [];
-      for (const r of this.sql.exec("SELECT thread, t, body FROM layer ORDER BY t").toArray()) {
-        try {
-          const s = new Response(new Blob([r.body]).stream().pipeThrough(new DecompressionStream("gzip")));
-          out.push({ thread: r.thread, t: r.t, layer: await s.json() });
-        } catch (e) { }
-      }
-      return json(out);
+    if (p.startsWith("/layer/") && req.method === "DELETE") {
+      const thread = decodeURIComponent(p.slice(7)).slice(0, 80);
+      this.sql.exec("DELETE FROM layer WHERE thread=?", thread);
+      const foci = this.meta("foci") || {};
+      if (foci[thread]) { delete foci[thread]; this.meta("foci", foci); }
+      await this.sitePublish(true, now);
+      return json({ ok: true });
     }
+    if (p === "/layers") return json(await this.layers());
     if (p === "/session") {
       const events = this.sql.exec("SELECT body FROM ev ORDER BY seq").toArray().map(r => JSON.parse(r.body));
       return json({ start: this.meta("start") || now, events });

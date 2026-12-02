@@ -80,14 +80,15 @@ def refs_to_index(d):
     return P
 
 
-def relay_module(path):
-    """live.py, loaded by path, when this tree has an online Workshop with a write key (live.relay_conf); else None."""
+def relay_module(path, key=True):
+    """live.py, loaded by path, when this tree has an online Workshop (live.relay_conf) with a write key (key=False: with
+    or without one); else None."""
     try:
         import importlib.util
         sp = importlib.util.spec_from_file_location("ftr_live", os.path.join(os.path.dirname(os.path.abspath(__file__)), "live.py"))
         m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
         rc = m.relay_conf(path)
-        return m if rc and rc.get("write") else None
+        return m if rc and (rc.get("write") or not key) else None
     except Exception:
         return None
 
@@ -1674,7 +1675,12 @@ def main():
     if a.titel: out["titel"] = a.titel
     if fam: out["familienaam"] = fam
     out["startpersonen"] = starts
-    if a.live: out["live"] = {"versie": a.live, "elke": max(5, a.live_elke or 20)}
+    if a.live:
+        out["live"] = {"versie": a.live, "elke": max(5, a.live_elke or 20)}
+        # a tree with an online Workshop: its relay writes the research threads' layers and focuses beside the site's data
+        # (relay/worker.js, R2 workshop/), and the viewer lays them on this tree
+        if relay_module(a.uit, key=False):
+            out["live"]["werkplaats"] = "workshop/"
     if a.stamlijn_start: out["startpersoon_per_weergave"] = {"stamlijn": resolve(a.stamlijn_start)}
     if not a.levenden_verbergen: out["levenden_tonen"] = True
     if regios: out["regios"] = regios

@@ -19,3 +19,9 @@ class_name = "Workshop"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Workshop"]
+
+# The live site (references/workshop.md "On the live site too"): the R2 bucket the site reads its data.json from. The relay then
+# writes workshop/layers.json and workshop/version.json there. Uncomment with your bucket's name, then deploy again.
+# [[r2_buckets]]
+# binding = "DATA"
+# bucket_name = "<your-bucket>"

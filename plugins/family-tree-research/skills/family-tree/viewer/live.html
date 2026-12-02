@@ -342,7 +342,12 @@ const normS=s=>{s=String(s||"").toLowerCase().trim();for(const [k,a] of [["zeker
 const first=p=>((p.g||p.n||"").replace(/'[^']*'/g,"").trim().split(/\s+/)[0])||p.n||"?";
 const short=p=>p?[first(p),p.s||""].join(" ").trim()||p.n:"?";
 const yrs=p=>p.living?"":(p.by||p.dy)?`${p.by||"?"}${p.dy?"–"+p.dy:""}`:"";
-/* data.json version 3 refers to people by id; this page works with positions (the same function as in index.html) */
+/* ===== LIVE CORE: viewer/live-core.js, copied as is into index.html and live.html by tools/sync_core.py (edit it there, then run it).
+   One engine for the viewer and the Workshop: data.json version 3 refers to people by id (refsToIndex turns ids into positions,
+   refsToIds back), and a research thread's "layer" (the people it added, changed or removed, by id; relay/worker.js) is laid on
+   the published tree by mergeLayers. A layer person whose change the published tree already has (the same or a later
+   `gewijzigd`/`toegevoegd` stamp: the thread's work got published) leaves the tree's own person alone. Two threads that both made
+   a new person with the same id keep two people (the second gets id~thread). d._lagen = {nieuw: ids new to the tree, door: {id: thread}}. */
 function refsToIndex(d){const P=d.personen||d.people||[];if((d.versie||1)<3)return d;
   const ix=new Map(P.map((p,i)=>[String(p.id),i])),one=v=>v==null?-1:(ix.has(String(v))?ix.get(String(v)):-1);
   for(const p of P){p.f=one(p.f);p.m=one(p.m);for(const k of ["ch","sp"])if(p[k])p[k]=p[k].map(v=>ix.get(String(v))).filter(v=>v!=null);
@@ -350,6 +355,29 @@ function refsToIndex(d){const P=d.personen||d.people||[];if((d.versie||1)<3)retu
   for(const s of d.startpersonen||[])if(s&&typeof s==="object")s.persoon=one(s.persoon);
   const pv=d.startpersoon_per_weergave||{};for(const k in pv)pv[k]=one(pv[k]);
   d.versie=2;return d}
+function refsToIds(d){const P=d.personen||d.people||[];if((d.versie||1)>=3)return d;
+  const id=i=>(typeof i==="number"&&i>=0&&P[i]&&P[i].id!=null)?String(P[i].id):null;
+  for(const p of P){for(const k of ["f","m"]){const v=id(p[k]);if(v)p[k]=v;else delete p[k]}
+    for(const k of ["ch","sp"])if(p[k])p[k]=p[k].map(id).filter(Boolean);
+    for(const w of p.woon_feiten||[])if(w.length>4&&w[4]!=null)w[4]=id(w[4])}
+  if(Array.isArray(d.startpersonen))d.startpersonen=d.startpersonen.map(s=>typeof s==="number"?{persoon:id(s)}:(s&&typeof s==="object"?Object.assign(s,{persoon:id(s.persoon)}):s));
+  const pv=d.startpersoon_per_weergave||{};for(const k in pv)pv[k]=id(pv[k]);
+  d.versie=3;return d}
+/* the last change to a person as a sortable string ("2026-11-23 14:35|000500003"; "" = none) */
+function liveStamp(p){const a=p&&(p.gewijzigd||p.toegevoegd);return a?String(a[0]||"")+"|"+String(a[3]||0).padStart(9,"0"):""}
+function mergeLayers(d,layers){refsToIds(d);const P=d.personen||(d.personen=[]),base=new Map(P.map(p=>[String(p.id),p])),claimed=new Map(),out=new Map(base),nieuw=[],door={};
+  for(const L of [...(layers||[])].sort((a,b)=>(a.t||0)-(b.t||0))){const ly=L.layer||{},th=L.thread||"?",ren=new Map();
+    for(const[k,p]of Object.entries(ly.people||{}))if(!base.has(k)){const c=claimed.get(k);if(c&&c.th!==th&&c.n!==p.n)ren.set(k,k+"~"+th);else claimed.set(k,{th,n:p.n})}
+    const r=v=>v==null?v:(ren.get(String(v))||v);
+    for(const[k,p0]of Object.entries(ly.people||{})){const b=base.get(k);
+      if(b){const bs=liveStamp(b);if(bs&&liveStamp(p0)<=bs)continue}
+      const p=JSON.parse(JSON.stringify(p0)),id=String(r(k));p.id=id;
+      for(const x of ["f","m"])if(p[x]!=null)p[x]=r(p[x]);for(const x of ["ch","sp"])if(p[x])p[x]=p[x].map(r);
+      for(const w of p.woon_feiten||[])if(w.length>4)w[4]=r(w[4]);p._thread=th;out.set(id,p);door[id]=th;if(!b&&!nieuw.includes(id))nieuw.push(id)}
+    for(const k of ly.removed||[])out.delete(String(k));
+    for(const key of ["coordinaten","plaatsen"])if(ly[key])d[key]=Object.assign(d[key]||{},ly[key])}
+  d.personen=[...out.values()];d.versie=3;d._lagen={nieuw:nieuw.filter(id=>out.has(id)),door};return d}
+/* ===== /LIVE CORE ===== */
 function prep(d){refsToIndex(d);const ps=d.personen||d.people||[];ps.forEach(p=>{if(p.f==null)p.f=-1;if(p.m==null)p.m=-1;if(!p.n)p.n=[p.g,p.s].filter(Boolean).join(" ")||"?";if(d.levenden_tonen===false&&p.levend)p.living=true;});return ps}
 function idx(Pa,k){return Pa.findIndex((p,i)=>key(p,i)===k)}
 function startKey(Pa,d){const s=(d.startpersonen||[])[0];const i=s==null?0:(typeof s==="number"?s:s.persoon);return Pa[i]?key(Pa[i],i):(Pa[0]?key(Pa[0],0):null)}
@@ -823,24 +851,6 @@ async function sweep(ev){const b=beamFor(ev.who);b.g.classList.remove("idle");cl
    is the published site's data.json with every research thread's layer laid on top by id (people added, changed or
    removed; places for the maps). Two threads that both made a new person with the same id keep two people. */
 const REMOTE=!!window.FTR_REMOTE;
-function refsToIds(d){const P=d.personen||d.people||[];if((d.versie||1)>=3)return d;
-  const id=i=>(typeof i==="number"&&i>=0&&P[i]&&P[i].id!=null)?String(P[i].id):null;
-  for(const p of P){for(const k of ["f","m"]){const v=id(p[k]);if(v)p[k]=v;else delete p[k]}
-    for(const k of ["ch","sp"])if(p[k])p[k]=p[k].map(id).filter(Boolean);
-    for(const w of p.woon_feiten||[])if(w.length>4&&w[4]!=null)w[4]=id(w[4])}
-  if(Array.isArray(d.startpersonen))d.startpersonen=d.startpersonen.map(s=>typeof s==="number"?{persoon:id(s)}:(s&&typeof s==="object"?Object.assign(s,{persoon:id(s.persoon)}):s));
-  const pv=d.startpersoon_per_weergave||{};for(const k in pv)pv[k]=id(pv[k]);
-  d.versie=3;return d}
-function mergeLayers(d,layers){refsToIds(d);const P=d.personen||(d.personen=[]),base=new Map(P.map(p=>[String(p.id),p])),claimed=new Map(),out=new Map(base);
-  for(const L of [...layers].sort((a,b)=>(a.t||0)-(b.t||0))){const ly=L.layer||{},th=L.thread||"?",ren=new Map();
-    for(const[k,p]of Object.entries(ly.people||{}))if(!base.has(k)){const c=claimed.get(k);if(c&&c.th!==th&&c.n!==p.n)ren.set(k,k+"~"+th);else claimed.set(k,{th,n:p.n})}
-    const r=v=>v==null?v:(ren.get(String(v))||v);
-    for(const[k,p0]of Object.entries(ly.people||{})){const p=JSON.parse(JSON.stringify(p0));p.id=r(k);
-      for(const x of ["f","m"])if(p[x]!=null)p[x]=r(p[x]);for(const x of ["ch","sp"])if(p[x])p[x]=p[x].map(r);
-      for(const w of p.woon_feiten||[])if(w.length>4)w[4]=r(w[4]);p._thread=th;out.set(String(p.id),p)}
-    for(const k of ly.removed||[])out.delete(String(k));
-    for(const key of ["coordinaten","plaatsen"])if(ly[key])d[key]=Object.assign(d[key]||{},ly[key])}
-  d.personen=[...out.values()];d.versie=3;return d}
 async function fetchJSON(u){const r=await fetch(u+(u.includes("?")?"&":"?")+"v="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
 async function fetchData(){for(let n=0;n<6;n++){try{if(!REMOTE)return await fetchJSON("data.json");
   const[d,ls]=await Promise.all([fetchJSON("data.json"),fetchJSON("layers").catch(()=>[])]);return mergeLayers(d,ls)}catch(e){}await wait(500)}return null}

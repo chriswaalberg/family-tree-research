@@ -807,6 +807,7 @@ body.fsx-on{overflow:hidden}
 .lv-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 10px;padding:9px 14px;border-radius:14px;background:#2a1e17;color:#fffaf1;font:500 13px/1.35 Inter,system-ui,sans-serif}
 .lv-bar b{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .lv-at{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lv-wie{opacity:.7;font-size:.88em;margin-left:.3em;text-decoration:none;display:inline-block}
 /* Follow live: a pill at the end of the bar; on = paper on ink with a ring that keeps turning, paused = a quiet note before it */
 .lv-fw{display:flex;align-items:center;gap:8px;margin-left:auto}
 .lv-fp{font-size:12px;opacity:.75}
@@ -1030,7 +1031,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.125",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.126",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2942,7 +2943,12 @@ function swRelang(){if(!SW)return;const g=SW.g,c=SW.c;swBuild();SW.g=Math.min(g,
    an open card or dialog); then a quiet note says there is news, a tap brings it in.
    sessie.laatst within LIVE_CFG.STALE_MIN of nu = research is going on now: the live bar, "just found" for `nieuw`
    (people the research added that are not published yet), the ⌕ mark for `focus`. Nothing else is marked: once
-   published (nieuw empty) or once the session is over, they are simply part of the tree. Every view tags a person's element with data-pid (liveTag); liveDecor sets
+   published (nieuw empty) or once the session is over, they are simply part of the tree.
+   A tree with an online Workshop (live.werkplaats, e.g. "workshop/"): research threads elsewhere (the cloud) don't touch
+   data.json; their relay (relay/worker.js) keeps workshop/layers.json (each thread's people, by id) and workshop/version.json
+   {n, sessie, focussen:[{persoon, wie, tak, t}], lagen:[{tak, t}]} beside it. The viewer lays the layers on data.json with
+   mergeLayers (LIVE CORE, the same code as the Workshop page), at load (liveBoot) and whenever version.json or the layers
+   change; people new to the tree count as `nieuw`, and every thread's focus is marked and named in the live bar. Every view tags a person's element with data-pid (liveTag); liveDecor sets
    the classes after every render, so the views themselves know nothing about live. */
 const LIVE_CFG={
   STALE_MIN:30,   /* minutes without a sign of research before the live bar and the pulse go away */
@@ -2953,6 +2959,7 @@ const LIVE_CFG={
   FX_MAX:12,      /* at most this many people get sparks at once (the rest only spring in) */
   FOLLOW_STEP_MS:2600, /* Follow live: time per person when several arrive at once */
   FOLLOW_MAX:5,
+  FOCUS_MIN:10,   /* minutes a research thread's focus (workshop/version.json focussen) counts after its last sign */
   QUIET_MS:1400,  /* during a live update the view's scrollbars stay hidden this long (only overlay scrollbars, as on a Mac) */   /* Follow live: visit at most this many one by one (the rest are only marked) */
   FX_COLS:["#2f5f8f","#3f7d52","#c4652b","#9e3d5f","#2a1e17","#fffaf1"], /* the four line colours, ink and paper: no gold (adoption) */
   FX_GLOW:["#6fa3d8","#7cc08f","#f0a36b","#d27fa6","#b9a6e6"] /* light tints of the line colours (+ a lilac) for the glowing magic */
@@ -2971,7 +2978,7 @@ Object.assign(I18N.en,{lv_live:"Live",lv_now:"Research is going on right now",lv
  lv_focus:"Being researched now",lv_tag_new:"✦ just found",lv_tag_wip:"✦ new",
  lv_follow:"Follow live",lv_fswitch:"{name} is not related to {was}; you are now following the research in {start}'s tree.",st_show:"Show in {name}'s tree",st_fam:"Show in the tree",lv_fwait:"Following live: as soon as something changes, I'll go there.",lv_following:"Following live",lv_fpaused:"Following paused",lv_fagain:"Follow again",lv_follow_t:"Go by itself to whoever is new or being researched now",
  lv_fmiss:"{name} is not in this view.",lv_fshow:"Show in Family",lv_fcard:"View {name}"});
-const LIVE={on:false,url:"",every:20,n:null,v:null,active:false,nieuw:new Set(),focus:-1,pending:null,pop:new Set(),chg:new Set(),timer:0,busy:false,fails:0,toastT:0,
+const LIVE={on:false,url:"",every:20,n:null,v:null,ws:"",wv:null,wk:null,wfails:0,foci:[],active:false,nieuw:new Set(),focus:-1,pending:null,pop:new Set(),chg:new Set(),timer:0,busy:false,fails:0,toastT:0,
   follow:false,fpause:false,fq:[],ft:0,ffid:null};
 let IDX=new Map(),SEARCH_IDX=null;
 function idxBuild(){IDX=new Map();P.forEach((p,i)=>{if(p.id!=null)IDX.set(String(p.id),i)})}
@@ -3015,7 +3022,7 @@ function liveQuiet(){if(LIVE_OVERLAY==null){const t=document.createElement("div"
 function liveSwap(d){
   liveQuiet();
   const oldP=P,c=liveCapture(),L=LANG,sx=scrollX,sy=scrollY,sc=liveScrolls();
-  D=d;P=prepareData(d);LANG=L;document.documentElement.lang=L;langTitle();idxBuild();
+  D=d;P=prepareData(d);LANG=L;document.documentElement.lang=L;langTitle();idxBuild();liveNieuw();
   LC_CACHE=null;ADOPT_CACHE=null;HAS_ADOPT=null;VH_RICH=null;VH_DEPTH=null;VH_STO=null;VH_PICK=null;MAP_GEO=null;SEARCH_IDX=null;
   const oldRoot=c.root&&oldP.find(p=>String(p.id)===c.root),lost=liveRestore(c),ch=liveDiff(oldP,P);
   ch.added.forEach(id=>LIVE.pop.add(id));ch.changed.forEach(id=>LIVE.chg.add(id));{const l=liveLatest(ch.added.concat(ch.changed));if(l)LIVE.lastId=l}
@@ -3185,7 +3192,7 @@ function liveToastNews(ch){const ppl=ch.added.map(ixOf).filter(i=>i>=0).sort((a,
 
 /* ---- watching version.json */
 function liveInit(){const c=D&&D.live;if(!c||!c.versie||!/^https?:$/.test(location.protocol))return;
-  LIVE.on=true;LIVE.url=c.versie;LIVE.every=Math.max(2,+c.elke||20);
+  LIVE.on=true;LIVE.url=c.versie;LIVE.every=Math.max(2,+c.elke||20);LIVE.ws=c.werkplaats?String(c.werkplaats):"";
   const q=/[?&]pop=(\d)/.exec(location.search);if(q)LIVE_CFG.POP=+q[1];document.body.dataset.lvpop=LIVE_CFG.POP;
   /* Follow live: the reader's last choice; a "watch along" link (?volg=1 / ?follow=1) turns it on */
   try{LIVE.follow=localStorage.getItem("ftrFollow")==="1"}catch(e){}
@@ -3196,46 +3203,71 @@ function liveInit(){const c=D&&D.live;if(!c||!c.versie||!/^https?:$/.test(locati
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveTick()});liveTick()}
 async function liveTick(){clearTimeout(LIVE.timer);if(!LIVE.on)return;
   if(!document.hidden){try{const r=await fetch(LIVE.url+(LIVE.url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
-      LIVE.fails=0;const hd=Date.parse(r.headers.get("date")||"");await liveVersion(await r.json(),isNaN(hd)?null:hd/1000)}
+      LIVE.fails=0;const hd=Date.parse(r.headers.get("date")||""),v=await r.json(),w=await liveWs();await liveVersion(v,isNaN(hd)?null:hd/1000,w)}
     catch(e){LIVE.fails++;if(LIVE.n==null&&LIVE.fails>=5){LIVE.on=false;return}}} /* never answered: no live site here, stop quietly */
   LIVE.timer=setTimeout(liveTick,LIVE.every*1000*Math.min(6,1+LIVE.fails))}
 /* "now" = the server's clock at this answer (the Date header): a hosted version.json is a stored file whose `nu` is the
    moment it was uploaded, so research would never end on screen. Its `nu` only when there is no header. */
-async function liveVersion(v,srvNow){LIVE.v=v;const s=v.sessie||{},now=srvNow||v.nu;
-  LIVE.active=!!(s.laatst&&now&&now-s.laatst<LIVE_CFG.STALE_MIN*60);
-  LIVE.nieuw=new Set((v.nieuw||[]).map(String));LIVE.focusRaw=v.focus||null;
-  if(LIVE.n==null){LIVE.n=v.n;if(s.start&&!LIVE.lastId){const i=P.map((p,k)=>k).reduce((b,k)=>b<0||liveStamp(P[k])>liveStamp(P[b])?k:b,-1),
+/* the online Workshop's files (live.werkplaats): version.json each check; a site without them stops asking after a few misses */
+function liveJSON(u){return fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}
+async function liveWs(){if(!LIVE.ws)return null;
+  try{const w=await liveJSON(LIVE.ws+"version.json");LIVE.wfails=0;return w}
+  catch(e){if(++LIVE.wfails>=3&&!LIVE.wv)LIVE.ws="";return LIVE.wv}}
+const liveWk=w=>w&&Array.isArray(w.lagen)?w.lagen.map(l=>l.tak+"@"+l.t).join(","):"";
+/* data.json with every thread's layer on it (LIVE CORE mergeLayers) */
+async function liveFetchData(n,w){const d=await liveJSON("data.json?n="+encodeURIComponent(n));
+  if(w&&w.lagen&&w.lagen.length)mergeLayers(d,await liveJSON(LIVE.ws+"layers.json").catch(()=>[]));return d}
+/* at load, before the first drawing: the layers are part of the tree from the start (nothing flies in) */
+async function liveBoot(d){const c=d&&d.live;if(!c||!c.werkplaats||!/^https?:$/.test(location.protocol))return d;
+  try{LIVE.ws=String(c.werkplaats);const w=await liveJSON(LIVE.ws+"version.json");LIVE.wv=w;LIVE.wk=liveWk(w);
+    if(w.lagen&&w.lagen.length)mergeLayers(d,await liveJSON(LIVE.ws+"layers.json"))}catch(e){}
+  return d}
+function liveNieuw(){const v=LIVE.v||{},l=D&&D._lagen;LIVE.nieuw=new Set((v.nieuw||[]).map(String).concat(l?l.nieuw:[]))}
+async function liveVersion(v,srvNow,w){LIVE.v=v;const s=v.sessie||{},now=srvNow||v.nu,ws=(w&&w.sessie)||{};
+  LIVE.active=!!((s.laatst&&now&&now-s.laatst<LIVE_CFG.STALE_MIN*60)||(ws.laatst&&now&&now-ws.laatst<LIVE_CFG.STALE_MIN*60));
+  liveNieuw();LIVE.focusRaw=v.focus||null;
+  LIVE.foci=w&&now?(w.focussen||[]).filter(f=>f&&f.persoon&&now-(f.t||0)<LIVE_CFG.FOCUS_MIN*60).sort((a,b)=>(b.t||0)-(a.t||0)):[];
+  const wk=liveWk(w);if(w)LIVE.wv=w;
+  if(LIVE.n==null){LIVE.n=v.n;LIVE.wk=LIVE.wk==null?wk:LIVE.wk;if(s.start&&!LIVE.lastId){const i=P.map((p,k)=>k).reduce((b,k)=>b<0||liveStamp(P[k])>liveStamp(P[b])?k:b,-1),
       m=i>=0&&/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(liveStamp(P[i]));
     if(m&&new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5])/1000>=s.start-120)LIVE.lastId=idOf(i)}}
-  else if(v.n!==LIVE.n&&!LIVE.busy){LIVE.busy=true;
-    try{const r=await fetch("data.json?n="+encodeURIComponent(v.n),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();
-      LIVE.n=v.n;if(liveSafe())liveSwap(d);else{LIVE.pending=d;liveToast(`<span class="lv-dot" aria-hidden="true"></span>${_t("lv_pend")} <u>${_t("lv_show")}</u>`,liveApplyPending)}}
+  if(LIVE.n!=null&&(v.n!==LIVE.n||wk!==LIVE.wk)&&!LIVE.busy){LIVE.busy=true;
+    try{const d=await liveFetchData(v.n,w);
+      LIVE.n=v.n;LIVE.wk=wk;if(liveSafe())liveSwap(d);else{LIVE.pending=d;liveToast(`<span class="lv-dot" aria-hidden="true"></span>${_t("lv_pend")} <u>${_t("lv_show")}</u>`,liveApplyPending)}}
     finally{LIVE.busy=false}}
   else if(LIVE.pending&&liveSafe())liveApplyPending();
   liveDecor();
   if(liveFollowing()&&!LIVE.fq.length){const fid=idOf(LIVE.focus);if(fid&&fid!==LIVE.ffid){LIVE.ffid=fid;liveFollowGo({id:fid})}else if(!fid)LIVE.ffid=null}}
 /* who the research is on: the focus it sets (live.py focus), else whoever it changed last (LIVE.lastId), so a session that forgets
    to set a focus is still visible */
-function liveStamp(p){const a=p&&(p.gewijzigd||p.toegevoegd);return a?String(a[0]||"")+"|"+String(a[3]||0).padStart(9,"0"):""}
 function liveLatest(ids){let best=null,bk="";for(const id of ids){const k=liveStamp(P[ixOf(id)]);if(best==null||k>bk){bk=k;best=id}}return best}
-function liveFocus(){const f=LIVE.focusRaw;if(!LIVE.active)return -1;if(!f)return LIVE.lastId?ixOf(LIVE.lastId):-1;let i=ixOf(f);if(i>=0)return i;
-  const q=NORM(f).trim();i=P.findIndex(p=>NORM(p.n)===q);if(i<0)i=P.findIndex(p=>NORM(p.n).startsWith(q));return i}
+function liveFind(f){let i=ixOf(f);if(i>=0)return i;const q=NORM(String(f)).trim();if(!q)return -1;
+  i=P.findIndex(p=>NORM(p.n)===q);if(i<0)i=P.findIndex(p=>NORM(p.n).startsWith(q));return i}
+/* every focus now: this computer's (version.json focus) first, then each research thread's, newest first; one per person.
+   {i, wie} (wie = the thread's name, for the live bar). Without any: whoever the research changed last. */
+function liveFoci(){if(!LIVE.active)return [];const out=[],seen=new Set(),add=(i,wie)=>{if(i>=0&&!seen.has(i)){seen.add(i);out.push({i,wie:wie||null})}
+    else if(i>=0&&wie){const o=out.find(x=>x.i===i);if(o&&!o.wie)o.wie=wie}};
+  if(LIVE.focusRaw)add(liveFind(LIVE.focusRaw));
+  for(const f of LIVE.foci)add(liveFind(f.persoon),f.wie);
+  if(!out.length&&LIVE.lastId)add(ixOf(LIVE.lastId));
+  return out}
+function liveFocus(){const f=liveFoci();return f.length?f[0].i:-1}
 
 /* ---- the marks: after every render and every check */
 function liveNoteHtml(p){if(!LIVE.on||!p||!LIVE.active||!LIVE.nieuw.has(String(p.id)))return"";const bare=!(p.verhaal&&p.verhaal.length)&&!(p.media&&p.media.length);
   return `<div class="lv-note now"><span class="lv-dot" aria-hidden="true"></span><div>${_t("lv_found")}${bare?" "+_t("lv_later"):""}</div></div>`}
 function liveDecor(){if(!LIVE.on)return;
-  const fi=liveFocus(),fid=idOf(fi);LIVE.focus=fi;
+  const fo=liveFoci(),fi=fo.length?fo[0].i:-1,fids=new Set(fo.map(x=>idOf(x.i)));LIVE.focus=fi;LIVE.fo=fo;
   document.querySelectorAll(".lv-mag,.lv-shim,.lv-tag").forEach(e=>e.remove());
   document.querySelectorAll("#stage [data-pid]").forEach(el=>{const id=el.getAttribute("data-pid"),p=P[ixOf(id)],
       now=LIVE.active&&LIVE.nieuw.has(id),wip=false; /* only what the research is working on now; published = part of the tree */
-    el.classList.toggle("lv-new",now);el.classList.toggle("lv-wip",wip);el.classList.toggle("lv-focus",id===fid);
+    el.classList.toggle("lv-new",now);el.classList.toggle("lv-wip",wip);el.classList.toggle("lv-focus",fids.has(id));
     if(LIVE.pop.has(id))el.classList.add("lv-pop");else if(LIVE.chg.has(id))el.classList.add("lv-chg");
-    if(el instanceof SVGElement&&(now||wip||id===fid)&&el.tagName!=="g"&&el.parentNode)el.parentNode.appendChild(el);
+    if(el instanceof SVGElement&&(now||wip||fids.has(id))&&el.tagName!=="g"&&el.parentNode)el.parentNode.appendChild(el);
     if(!(el instanceof SVGElement)){if(now||wip)el.setAttribute("data-lvlab",_t(now?"lv_tag_new":"lv_tag_wip"));else el.removeAttribute("data-lvlab");
       const l1=(now||wip)&&el.querySelector(".ls-l1");if(l1){const t=document.createElement("span");t.className="lv-tag"+(now?"":" wip");t.textContent=_t(now?"lv_tag_new":"lv_tag_wip");l1.appendChild(t)}}
-    else if(now||wip||id===fid)liveShim(el,now?"new":wip?"wip":"",id===fid);
-    if(id===fid)liveMag(el)});
+    else if(now||wip||fids.has(id))liveShim(el,now?"new":wip?"wip":"",fids.has(id));
+    if(fids.has(id))liveMag(el)});
   liveBar()}
 /* the sheen on an SVG shape: a copy of it on top, filled with one shared moving gradient (no filter, no per-shape animation) */
 function liveShim(el,kind,ants){const NS="http://www.w3.org/2000/svg";let src=el.tagName==="g"?el.querySelector("rect"):el;if(!src||!src.parentNode)return;
@@ -3255,11 +3287,11 @@ function liveMag(el){const svgNS="http://www.w3.org/2000/svg";
   else{const s=document.createElement("span");s.className="lv-mag";s.setAttribute("aria-hidden","true");s.textContent="⌕";s.title=_t("lv_focus");el.appendChild(s)}}
 function liveBar(){let b=$("liveBar");if(!b){b=document.createElement("div");b.id="liveBar";b.className="lv-bar";b.hidden=true;$("lineBar").before(b)}
   if(!LIVE.on||!LIVE.active){b.hidden=true;b.innerHTML="";return}
-  const fi=LIVE.focus;b.hidden=false;
+  const fo=LIVE.fo||[];b.hidden=false;
   const fs=LIVE.follow?(LIVE.fpause?"paused":"on"):"off";
-  b.innerHTML=`<span class="lv-dot" aria-hidden="true"></span><b>${_t("lv_live")}</b><span>${_t("lv_now")}${fi>=0?` · <button type="button" class="lv-at">${_t("lv_at",{name:slEsc(P[fi].n)})}</button>`:""}</span>`+
+  b.innerHTML=`<span class="lv-dot" aria-hidden="true"></span><b>${_t("lv_live")}</b><span>${_t("lv_now")}${fo.length?" · "+_t("lv_at",{name:fo.map((x,k)=>`<button type="button" class="lv-at" data-k="${k}">${slEsc(P[x.i].n)}${x.wie?`<span class="lv-wie">${slEsc(x.wie)}</span>`:""}</button>`).join(", ")}):""}</span>`+
     `<span class="lv-fw" data-s="${fs}">${fs==="paused"?`<span class="lv-fp">${_t("lv_fpaused")}</span>`:""}<button type="button" class="lv-fb" aria-pressed="${fs==="on"}" title="${_t("lv_follow_t")}"><span class="lv-fi" aria-hidden="true"></span>${_t(fs==="on"?"lv_following":fs==="paused"?"lv_fagain":"lv_follow")}</button></span>`;
-  const a=b.querySelector(".lv-at");if(a)a.onclick=()=>personSheet(fi);
+  b.querySelectorAll(".lv-at").forEach(a=>{a.onclick=()=>personSheet(fo[+a.dataset.k].i)});
   b.querySelector(".lv-fb").onclick=()=>liveFollowSet(fs!=="on")}
 
 /* ================= DATA (formaat v2; oude v1-bestanden worden omgezet) ================= */
@@ -3332,6 +3364,12 @@ function mediaAdd(dlg,p){
   sec.appendChild(box)}
 /* data.json version 3 refers to people by id (f, m, ch, sp, the partner in woon_feiten, startpersonen, startpersoon_per_weergave);
    the viewer works with positions, so turn them back once at load. The same function sits in live.html (refsToIndex). */
+/* ===== LIVE CORE: viewer/live-core.js, copied as is into index.html and live.html by tools/sync_core.py (edit it there, then run it).
+   One engine for the viewer and the Workshop: data.json version 3 refers to people by id (refsToIndex turns ids into positions,
+   refsToIds back), and a research thread's "layer" (the people it added, changed or removed, by id; relay/worker.js) is laid on
+   the published tree by mergeLayers. A layer person whose change the published tree already has (the same or a later
+   `gewijzigd`/`toegevoegd` stamp: the thread's work got published) leaves the tree's own person alone. Two threads that both made
+   a new person with the same id keep two people (the second gets id~thread). d._lagen = {nieuw: ids new to the tree, door: {id: thread}}. */
 function refsToIndex(d){const P=d.personen||d.people||[];if((d.versie||1)<3)return d;
   const ix=new Map(P.map((p,i)=>[String(p.id),i])),one=v=>v==null?-1:(ix.has(String(v))?ix.get(String(v)):-1);
   for(const p of P){p.f=one(p.f);p.m=one(p.m);for(const k of ["ch","sp"])if(p[k])p[k]=p[k].map(v=>ix.get(String(v))).filter(v=>v!=null);
@@ -3339,6 +3377,29 @@ function refsToIndex(d){const P=d.personen||d.people||[];if((d.versie||1)<3)retu
   for(const s of d.startpersonen||[])if(s&&typeof s==="object")s.persoon=one(s.persoon);
   const pv=d.startpersoon_per_weergave||{};for(const k in pv)pv[k]=one(pv[k]);
   d.versie=2;return d}
+function refsToIds(d){const P=d.personen||d.people||[];if((d.versie||1)>=3)return d;
+  const id=i=>(typeof i==="number"&&i>=0&&P[i]&&P[i].id!=null)?String(P[i].id):null;
+  for(const p of P){for(const k of ["f","m"]){const v=id(p[k]);if(v)p[k]=v;else delete p[k]}
+    for(const k of ["ch","sp"])if(p[k])p[k]=p[k].map(id).filter(Boolean);
+    for(const w of p.woon_feiten||[])if(w.length>4&&w[4]!=null)w[4]=id(w[4])}
+  if(Array.isArray(d.startpersonen))d.startpersonen=d.startpersonen.map(s=>typeof s==="number"?{persoon:id(s)}:(s&&typeof s==="object"?Object.assign(s,{persoon:id(s.persoon)}):s));
+  const pv=d.startpersoon_per_weergave||{};for(const k in pv)pv[k]=id(pv[k]);
+  d.versie=3;return d}
+/* the last change to a person as a sortable string ("2026-11-23 14:35|000500003"; "" = none) */
+function liveStamp(p){const a=p&&(p.gewijzigd||p.toegevoegd);return a?String(a[0]||"")+"|"+String(a[3]||0).padStart(9,"0"):""}
+function mergeLayers(d,layers){refsToIds(d);const P=d.personen||(d.personen=[]),base=new Map(P.map(p=>[String(p.id),p])),claimed=new Map(),out=new Map(base),nieuw=[],door={};
+  for(const L of [...(layers||[])].sort((a,b)=>(a.t||0)-(b.t||0))){const ly=L.layer||{},th=L.thread||"?",ren=new Map();
+    for(const[k,p]of Object.entries(ly.people||{}))if(!base.has(k)){const c=claimed.get(k);if(c&&c.th!==th&&c.n!==p.n)ren.set(k,k+"~"+th);else claimed.set(k,{th,n:p.n})}
+    const r=v=>v==null?v:(ren.get(String(v))||v);
+    for(const[k,p0]of Object.entries(ly.people||{})){const b=base.get(k);
+      if(b){const bs=liveStamp(b);if(bs&&liveStamp(p0)<=bs)continue}
+      const p=JSON.parse(JSON.stringify(p0)),id=String(r(k));p.id=id;
+      for(const x of ["f","m"])if(p[x]!=null)p[x]=r(p[x]);for(const x of ["ch","sp"])if(p[x])p[x]=p[x].map(r);
+      for(const w of p.woon_feiten||[])if(w.length>4)w[4]=r(w[4]);p._thread=th;out.set(id,p);door[id]=th;if(!b&&!nieuw.includes(id))nieuw.push(id)}
+    for(const k of ly.removed||[])out.delete(String(k));
+    for(const key of ["coordinaten","plaatsen"])if(ly[key])d[key]=Object.assign(d[key]||{},ly[key])}
+  d.personen=[...out.values()];d.versie=3;d._lagen={nieuw:nieuw.filter(id=>out.has(id)),door};return d}
+/* ===== /LIVE CORE ===== */
 function prepareData(d){
   refsToIndex(d);
   const people=d.personen||d.people||[],v2=(d.versie||1)>=2;
@@ -4431,7 +4492,7 @@ function langInit(){let l=null;try{l=new URLSearchParams(location.search).get("l
   if((l==="en"||l==="nl")&&l!==LANG){LANG=l;document.documentElement.lang=l;langTitle()}
   document.querySelectorAll("#langsw [data-l]").forEach(b=>b.onclick=()=>setLang(b.dataset.l,true));langMark()}
 document.querySelector("#stage #loading")&&($("loading").textContent=_t("loading"));
-fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{D=d;P=prepareData(d);idxBuild();langInit();
+fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(liveBoot).then(d=>{D=d;P=prepareData(d);idxBuild();langInit();
   if(!P.length){applyTexts();$("stage").innerHTML=`<div class="empty"><div class="et">${_t("emptyTitle")}</div><p>${_t("emptyPeople")}</p></div>`;return}
   const h=location.hash.slice(1),budget=/^(kaartbudget|cardbudget)$/.test(h),linked=vhHashPerson(h);if(VIEWS.includes(h))state.view=h;
   const saved=startLoad();
