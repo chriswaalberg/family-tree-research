@@ -107,4 +107,4 @@ python3 -I scripts/standalone_viewer.py viewer/index.html data/data.json family-
 
 ## 4. Checking
 
-After a big change (or the first time): look at the viewer yourself if you can (e.g. a Playwright screenshot of the standalone file, desktop and mobile) before sharing the link. Empty view or an error? Validate `data.json` (valid JSON, has `"versie": 2` and `personen`?).
+After a big change (or the first time): look at the viewer yourself if you can (e.g. a Playwright screenshot of the standalone file, desktop and mobile) before sharing the link. Empty view or an error? Validate `data.json` (valid JSON, has `"versie": 3` (or 2) and `personen`?).

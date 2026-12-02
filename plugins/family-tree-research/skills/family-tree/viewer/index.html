@@ -1030,7 +1030,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.122",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.123",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -3330,7 +3330,17 @@ function mediaAdd(dlg,p){
     (docs.length?`<div class="md">${docs.map(m=>`<a href="${slEsc(m.bestand)}" target="_blank" rel="noopener" download>${slEsc(mediaName(m))}</a>`).join("")}</div>`:"");
   box.querySelectorAll(".mt").forEach(b=>b.onclick=()=>mediaView(imgs,+b.dataset.j));
   sec.appendChild(box)}
+/* data.json version 3 refers to people by id (f, m, ch, sp, the partner in woon_feiten, startpersonen, startpersoon_per_weergave);
+   the viewer works with positions, so turn them back once at load. The same function sits in live.html (refsToIndex). */
+function refsToIndex(d){const P=d.personen||d.people||[];if((d.versie||1)<3)return d;
+  const ix=new Map(P.map((p,i)=>[String(p.id),i])),one=v=>v==null?-1:(ix.has(String(v))?ix.get(String(v)):-1);
+  for(const p of P){p.f=one(p.f);p.m=one(p.m);for(const k of ["ch","sp"])if(p[k])p[k]=p[k].map(v=>ix.get(String(v))).filter(v=>v!=null);
+    for(const w of p.woon_feiten||[])if(w.length>4&&w[4]!=null)w[4]=ix.has(String(w[4]))?ix.get(String(w[4])):null}
+  for(const s of d.startpersonen||[])if(s&&typeof s==="object")s.persoon=one(s.persoon);
+  const pv=d.startpersoon_per_weergave||{};for(const k in pv)pv[k]=one(pv[k]);
+  d.versie=2;return d}
 function prepareData(d){
+  refsToIndex(d);
   const people=d.personen||d.people||[],v2=(d.versie||1)>=2;
   LANG=(d.taal||d.lang)==="nl"?"nl":"en";document.documentElement.lang=LANG;
   people.forEach(p=>{p.sp=p.sp||[];p.ch=p.ch||[];for(const k of ["n","g"])if(typeof p[k]==="string"&&p[k].includes(","))p[k]=p[k].replace(/\s*,\s*/g," ").trim();if(p.f==null)p.f=-1;if(p.m==null)p.m=-1;if(!p.n)p.n=[p.g,p.s].filter(Boolean).join(" ")||"?";

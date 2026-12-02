@@ -342,7 +342,15 @@ const normS=s=>{s=String(s||"").toLowerCase().trim();for(const [k,a] of [["zeker
 const first=p=>((p.g||p.n||"").replace(/'[^']*'/g,"").trim().split(/\s+/)[0])||p.n||"?";
 const short=p=>p?[first(p),p.s||""].join(" ").trim()||p.n:"?";
 const yrs=p=>p.living?"":(p.by||p.dy)?`${p.by||"?"}${p.dy?"–"+p.dy:""}`:"";
-function prep(d){const ps=d.personen||d.people||[];ps.forEach(p=>{if(p.f==null)p.f=-1;if(p.m==null)p.m=-1;if(!p.n)p.n=[p.g,p.s].filter(Boolean).join(" ")||"?";if(d.levenden_tonen===false&&p.levend)p.living=true;});return ps}
+/* data.json version 3 refers to people by id; this page works with positions (the same function as in index.html) */
+function refsToIndex(d){const P=d.personen||d.people||[];if((d.versie||1)<3)return d;
+  const ix=new Map(P.map((p,i)=>[String(p.id),i])),one=v=>v==null?-1:(ix.has(String(v))?ix.get(String(v)):-1);
+  for(const p of P){p.f=one(p.f);p.m=one(p.m);for(const k of ["ch","sp"])if(p[k])p[k]=p[k].map(v=>ix.get(String(v))).filter(v=>v!=null);
+    for(const w of p.woon_feiten||[])if(w.length>4&&w[4]!=null)w[4]=ix.has(String(w[4]))?ix.get(String(w[4])):null}
+  for(const s of d.startpersonen||[])if(s&&typeof s==="object")s.persoon=one(s.persoon);
+  const pv=d.startpersoon_per_weergave||{};for(const k in pv)pv[k]=one(pv[k]);
+  d.versie=2;return d}
+function prep(d){refsToIndex(d);const ps=d.personen||d.people||[];ps.forEach(p=>{if(p.f==null)p.f=-1;if(p.m==null)p.m=-1;if(!p.n)p.n=[p.g,p.s].filter(Boolean).join(" ")||"?";if(d.levenden_tonen===false&&p.levend)p.living=true;});return ps}
 function idx(Pa,k){return Pa.findIndex((p,i)=>key(p,i)===k)}
 function startKey(Pa,d){const s=(d.startpersonen||[])[0];const i=s==null?0:(typeof s==="number"?s:s.persoon);return Pa[i]?key(Pa[i],i):(Pa[0]?key(Pa[0],0):null)}
 function counts(Pa,rootK){let r=0,s=0;for(const p of Pa){for(const x of["f","m"])if(p[x]>=0){r++;const c=p.c&&p.c[x];if(c&&c[1])s++;}}

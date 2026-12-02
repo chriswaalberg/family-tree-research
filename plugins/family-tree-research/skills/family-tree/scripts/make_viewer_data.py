@@ -30,6 +30,56 @@ Standard library only; Python 3.8+.
 import argparse, csv, datetime, json, os, re, shutil, sys, unicodedata
 
 # ---------------------------------------------------------------- read GEDCOM
+FORMAT = 3  # data.json "versie": 3 = people refer to each other by GEDCOM id, 2 = by position in "personen"
+
+
+def refs_to_ids(out):
+    """Turn every reference between people (f, m, ch, sp, a partner in woon_feiten, startpersonen, startpersoon_per_weergave)
+    from a position in "personen" into that person's id, so files from different research sessions can be laid on top of
+    each other by id. Builds use positions inside; only the written file has ids."""
+    P = out.get("personen") or []
+    ids = [str(p["id"]) for p in P]
+    if len(set(ids)) != len(ids):
+        sys.exit("data.json: two people share an id; every person needs a unique id")
+    one = lambda i: ids[i] if isinstance(i, int) and 0 <= i < len(ids) else None
+    for p in P:
+        for k in ("f", "m"):
+            v = one(p.get(k))
+            if v: p[k] = v
+            else: p.pop(k, None)
+        for k in ("ch", "sp"):
+            if k in p: p[k] = [ids[j] for j in p[k]]
+        for wf in p.get("woon_feiten") or []:
+            if len(wf) > 4 and wf[4] is not None: wf[4] = one(wf[4])
+    for s in out.get("startpersonen") or []:
+        s["persoon"] = ids[s["persoon"]]
+    pv = out.get("startpersoon_per_weergave") or {}
+    for k in pv: pv[k] = one(pv[k])
+    out["versie"] = FORMAT
+    return out
+
+
+def refs_to_index(d):
+    """The other way round, for scripts that read a data.json: positions everywhere, whatever version the file is.
+    Changes d in place and returns its people."""
+    P = d.get("personen") or d.get("people") or []
+    if (d.get("versie") or 1) < 3: return P
+    ix = {str(p.get("id")): i for i, p in enumerate(P)}
+    one = lambda v: ix.get(str(v), -1) if v is not None else -1
+    for p in P:
+        p["f"], p["m"] = one(p.get("f")), one(p.get("m"))
+        for k in ("ch", "sp"):
+            if k in p: p[k] = [ix[str(v)] for v in p[k] if str(v) in ix]
+        for wf in p.get("woon_feiten") or []:
+            if len(wf) > 4 and wf[4] is not None: wf[4] = ix.get(str(wf[4]))
+    for s in d.get("startpersonen") or []:
+        if isinstance(s, dict): s["persoon"] = one(s.get("persoon"))
+    pv = d.get("startpersoon_per_weergave") or {}
+    for k in pv: pv[k] = one(pv[k])
+    d["versie"] = 2
+    return P
+
+
 def read_text(path):
     raw = open(path, "rb").read()
     for bom, enc in ((b"\xef\xbb\xbf", "utf-8-sig"), (b"\xff\xfe", "utf-16"), (b"\xfe\xff", "utf-16")):
@@ -1599,7 +1649,7 @@ def main():
         if best: p["gewijzigd"] = best
         p.pop("_story_when", None)
     fam = a.familienaam or surn0[starts[0]["persoon"]] or ""
-    out = {"versie": 2, "taal": a.taal}
+    out = {"versie": FORMAT, "taal": a.taal}
     upd = a.bijgewerkt or datetime.datetime.now().strftime("%Y-%m-%dT%H:%M")
     if upd.lower() not in ("none", "geen"):
         upd = upd.replace(" ", "T")
@@ -1681,11 +1731,13 @@ def main():
         for p in noimg[:5]: print(f"    {p['n']} ({p['by']}, {p['id']})", file=sys.stderr)
         if len(noimg) > 5: print(f"    … and {len(noimg) - 5} more", file=sys.stderr)
     out["personen"] = people
+    first = people[starts[0]["persoon"]]["n"]
+    refs_to_ids(out)
     with open(a.uit, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"{a.uit}: {len(people)} people, {len(fams)} families, {n_lev} living"
           f"{' (details hidden)' if n_lev and a.levenden_verbergen else ''}, "
-          f"start person: {people[starts[0]['persoon']]['n']}, regions: {', '.join(sorted(used)) or 'none'}")
+          f"start person: {first}, regions: {', '.join(sorted(used)) or 'none'}")
 
 if __name__ == "__main__":
     main()

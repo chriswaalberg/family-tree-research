@@ -131,7 +131,7 @@ The viewer is one file (~1,700 lines, CSS + HTML + JS). Find your way by these m
 - Menu: five modes `.modes` = `#storyBtn` (view `verhaal`), `#swBtn` (opens Cards, labelled "▶ Insta"), `#treeBtn` (back to `state.lastTree`, never `lijst` or `kaart`), `#mapBtn` (view `kaart`) and `#listBtn` (view `lijst`); under 560 px the icon stands above the word. The tree views `#tabs` only show in the tree views (not in Story, Map or List), `#vhPickWrap` (Interesting people) only in Story. `render()` sets `aria-pressed`, `#tabs.hidden` and fills `#vhPickWrap`.
 - Settings bar `#setbar` (`.legwrap`) under the header: `#genWrap` (one slider: `state.gens` for Fan/Cosmos, from 3 to `genMax()` = how deep the start person's tree is (at least 4); `initGenSlider`/`GSL_SHOW`), `#colorWrap` (Fan/Cosmos) and `#legend` (plain text). Hidden when empty (Story).
 - `_t` turns "in {place}" into "op de {place}" / "in the {place}" (also naar/to/for) when `isWater(place)` (`WATER_RE`: Noordzee, Zuiderzee, … and names ending in a separate Zee/Oceaan/Sea/Ocean, not "aan Zee").
-- `/* ===== DATA` → `function prepareData` (also sets the language: `LANG=(d.taal||d.lang)==="nl"?"nl":"en"`), `const VIEWS`, and the `fetch("data.json")` line that `standalone_viewer.py` looks for.
+- `/* ===== DATA` → `function refsToIndex` (data.json version 3 refers to people by id; turned into positions once at load, before anything else; the same function sits in live.html's `prep`, and `refs_to_index`/`refs_to_ids` in make_viewer_data.py) and `function prepareData` (also sets the language: `LANG=(d.taal||d.lang)==="nl"?"nl":"en"`), `const VIEWS`, and the `fetch("data.json")` line that `standalone_viewer.py` looks for.
 
 ## Workshop (live.html + live.py)
 

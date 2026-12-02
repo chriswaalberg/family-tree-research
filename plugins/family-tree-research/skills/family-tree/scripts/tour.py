@@ -162,7 +162,9 @@ def mvd():
 def load_data(a):
     f = a.data or os.path.join(os.path.dirname(os.path.abspath(a.tour)), "data.json")
     if not os.path.isfile(f): return None
-    with open(f, encoding="utf-8") as fh: return json.load(fh)
+    with open(f, encoding="utf-8") as fh: d = json.load(fh)
+    mvd().refs_to_index(d)  # positions, whatever the file's version
+    return d
 
 
 def stop_texts(raw, data, M):
@@ -328,6 +330,7 @@ def km(a, b):
 
 def cmd_candidates(a):
     d = json.load(open(a.data, encoding="utf-8"))
+    mvd().refs_to_index(d)
     P = d["personen"]
     idx = {p["id"]: i for i, p in enumerate(P)}
     co = d.get("coordinaten") or {}

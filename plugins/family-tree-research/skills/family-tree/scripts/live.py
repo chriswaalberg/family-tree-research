@@ -326,7 +326,9 @@ def tree_changes(old, new):
     oi = {_pkey(p, i): i for i, p in enumerate(oP)}
     ni = {_pkey(p, i): i for i, p in enumerate(nP)}
     nm = lambda P, i: P[i].get("n") or " ".join(x for x in (P[i].get("g"), P[i].get("s")) if x) or "?"
-    par = lambda P, i, s: _pkey(P[P[i][s]], P[i][s]) if isinstance(P[i].get(s), int) and P[i][s] >= 0 else None
+    # a parent is a position (data.json version 2) or an id (version 3)
+    par = lambda P, i, s: (_pkey(P[P[i][s]], P[i][s]) if isinstance(P[i].get(s), int) and P[i][s] >= 0
+                           else str(P[i][s]).replace("@", "") if isinstance(P[i].get(s), str) and P[i][s] else None)
     out = []
     for k, i in ni.items():
         n = nP[i]
