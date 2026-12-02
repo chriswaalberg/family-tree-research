@@ -7,6 +7,8 @@ name = "workshop"
 main = "worker.js"
 compatibility_date = "2025-11-01"
 workers_dev = true
+# SITE is usually another Worker of the same account on workers.dev; without this flag Cloudflare refuses that fetch (error 1042)
+compatibility_flags = ["global_fetch_strictly_public"]
 
 rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = false }]
 
