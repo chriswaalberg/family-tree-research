@@ -80,6 +80,18 @@ def refs_to_index(d):
     return P
 
 
+def relay_module(path):
+    """live.py, loaded by path, when this tree has an online Workshop with a write key (live.relay_conf); else None."""
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location("ftr_live", os.path.join(os.path.dirname(os.path.abspath(__file__)), "live.py"))
+        m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+        rc = m.relay_conf(path)
+        return m if rc and rc.get("write") else None
+    except Exception:
+        return None
+
+
 def read_text(path):
     raw = open(path, "rb").read()
     for bom, enc in ((b"\xef\xbb\xbf", "utf-8-sig"), (b"\xff\xfe", "utf-16"), (b"\xfe\xff", "utf-16")):
@@ -1204,6 +1216,7 @@ CONFIG_KEYS = {  # key in the settings file (English or Dutch) -> argparse dest
 }
 CONFIG_PATHS = {"gedcom", "uit", "csv", "regios", "tijdgeest", "verhalen", "coordinaten", "media_map", "media_basis", "rondleiding"}
 CONFIG_IGNORED = ("publish", "publiceren")  # from 0.9.52 (publishing was taken out again): ignored, so old files keep working
+CONFIG_ELSEWHERE = ("workshop", "werkplaats")  # read by live.py (the online Workshop), not by the build
 
 
 def find_config(folder="."):
@@ -1228,7 +1241,7 @@ def load_config(path):
         key = k.strip().lower().replace("-", "_").replace(" ", "_")
         if key.startswith("_"):
             continue  # "_note": "..." is a comment
-        if key in CONFIG_IGNORED:
+        if key in CONFIG_IGNORED or key in CONFIG_ELSEWHERE:
             continue
         dest = CONFIG_KEYS.get(key)
         if not dest:
@@ -1733,8 +1746,15 @@ def main():
     out["personen"] = people
     first = people[starts[0]["persoon"]]["n"]
     refs_to_ids(out)
+    live, old = relay_module(a.uit), None
+    if live:  # the online Workshop gets this thread's layer: read the file as it was before this build
+        try:
+            with open(a.uit, encoding="utf-8") as fh: old = json.load(fh)
+        except (OSError, ValueError): old = None
     with open(a.uit, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    if live and live.relay_layer(a.uit, old, out):
+        print("Online Workshop: layer sent")
     print(f"{a.uit}: {len(people)} people, {len(fams)} families, {n_lev} living"
           f"{' (details hidden)' if n_lev and a.levenden_verbergen else ''}, "
           f"start person: {first}, regions: {', '.join(sorted(used)) or 'none'}")

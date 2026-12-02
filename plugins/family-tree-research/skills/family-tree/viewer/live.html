@@ -332,7 +332,7 @@ const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 
 /* ===== TUNING (all numbers that shape the Workshop) ===== */
 let VIEW="cosmos";
-const CFG={BEAT_MS:3000,FPS_MS:400,MIN_FPS:45,PAINT_MS:1500,MIN_VIEW:40,CHG_OPEN:6,HL_MAX:60,HL_NAMES:6,IDLE_S:180,QR_STYLE:2,SRC_MAX:3,FOCUS_MS:180000,FOLLOW_MS:900000,SWEEP_BIG:400,TICK_MS:120,TAP_PX:22,COS_R0:40,STEPS_ONE_BY_ONE:8,CERT_ONE_BY_ONE:4,WHY_ANIM_MAX:80,BREATHE_MAX:40,MAX_PARTS:1500,STAR_MS:250,MAXG:14,R0:62,RMAX:490,Q:.8,MIN_DEG:.12,ONE_BY_ONE:10,TRAY:6,BEAM_IDLE:30000,FEED:120,GAPS_TO:9,SWEEP_MS:5200,FLY_MS:1400};
+const CFG={BEAT_MS:3000,BEAT_MS_REMOTE:8000,PING_MS:30000,SITE_MS:30000,FPS_MS:400,MIN_FPS:45,PAINT_MS:1500,MIN_VIEW:40,CHG_OPEN:6,HL_MAX:60,HL_NAMES:6,IDLE_S:180,QR_STYLE:2,SRC_MAX:3,FOCUS_MS:180000,FOLLOW_MS:900000,SWEEP_BIG:400,TICK_MS:120,TAP_PX:22,COS_R0:40,STEPS_ONE_BY_ONE:8,CERT_ONE_BY_ONE:4,WHY_ANIM_MAX:80,BREATHE_MAX:40,MAX_PARTS:1500,STAR_MS:250,MAXG:14,R0:62,RMAX:490,Q:.8,MIN_DEG:.12,ONE_BY_ONE:10,TRAY:6,BEAM_IDLE:30000,FEED:120,GAPS_TO:9,SWEEP_MS:5200,FLY_MS:1400};
 
 /* ===== DATA ===== */
 let D=null,P=[],ROOT=null,L=null;            // L = current layout
@@ -819,7 +819,31 @@ async function sweep(ev){const b=beamFor(ev.who);b.g.classList.remove("idle");cl
  await overlay(`<h4>${esc(_t("checkT"))}</h4><p>${esc(_t("checkP"))}</p><div class="st"><div><b>${ev.people??"–"}</b><span>${esc(_t("people"))}</span></div><div><b>${ev.gaps??"–"}</b><span>${esc(_t("open"))}</span></div><div><b>${ev.odd??"–"}</b><span>${esc(_t("worth"))}</span></div></div>`,2800)}
 
 /* ===== DIFF: what changed between the old and the new data.json, played on the fan ===== */
-async function fetchData(){for(let n=0;n<6;n++){try{const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});if(r.ok)return await r.json()}catch(e){}await wait(500)}return null}
+/* ===== ONLINE (served by the relay, relay/worker.js, which sets window.FTR_REMOTE): events come over a WebSocket, the tree
+   is the published site's data.json with every research thread's layer laid on top by id (people added, changed or
+   removed; places for the maps). Two threads that both made a new person with the same id keep two people. */
+const REMOTE=!!window.FTR_REMOTE;
+function refsToIds(d){const P=d.personen||d.people||[];if((d.versie||1)>=3)return d;
+  const id=i=>(typeof i==="number"&&i>=0&&P[i]&&P[i].id!=null)?String(P[i].id):null;
+  for(const p of P){for(const k of ["f","m"]){const v=id(p[k]);if(v)p[k]=v;else delete p[k]}
+    for(const k of ["ch","sp"])if(p[k])p[k]=p[k].map(id).filter(Boolean);
+    for(const w of p.woon_feiten||[])if(w.length>4&&w[4]!=null)w[4]=id(w[4])}
+  if(Array.isArray(d.startpersonen))d.startpersonen=d.startpersonen.map(s=>typeof s==="number"?{persoon:id(s)}:(s&&typeof s==="object"?Object.assign(s,{persoon:id(s.persoon)}):s));
+  const pv=d.startpersoon_per_weergave||{};for(const k in pv)pv[k]=id(pv[k]);
+  d.versie=3;return d}
+function mergeLayers(d,layers){refsToIds(d);const P=d.personen||(d.personen=[]),base=new Map(P.map(p=>[String(p.id),p])),claimed=new Map(),out=new Map(base);
+  for(const L of [...layers].sort((a,b)=>(a.t||0)-(b.t||0))){const ly=L.layer||{},th=L.thread||"?",ren=new Map();
+    for(const[k,p]of Object.entries(ly.people||{}))if(!base.has(k)){const c=claimed.get(k);if(c&&c.th!==th&&c.n!==p.n)ren.set(k,k+"~"+th);else claimed.set(k,{th,n:p.n})}
+    const r=v=>v==null?v:(ren.get(String(v))||v);
+    for(const[k,p0]of Object.entries(ly.people||{})){const p=JSON.parse(JSON.stringify(p0));p.id=r(k);
+      for(const x of ["f","m"])if(p[x]!=null)p[x]=r(p[x]);for(const x of ["ch","sp"])if(p[x])p[x]=p[x].map(r);
+      for(const w of p.woon_feiten||[])if(w.length>4)w[4]=r(w[4]);p._thread=th;out.set(String(p.id),p)}
+    for(const k of ly.removed||[])out.delete(String(k));
+    for(const key of ["coordinaten","plaatsen"])if(ly[key])d[key]=Object.assign(d[key]||{},ly[key])}
+  d.personen=[...out.values()];d.versie=3;return d}
+async function fetchJSON(u){const r=await fetch(u+(u.includes("?")?"&":"?")+"v="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+async function fetchData(){for(let n=0;n<6;n++){try{if(!REMOTE)return await fetchJSON("data.json");
+  const[d,ls]=await Promise.all([fetchJSON("data.json"),fetchJSON("layers").catch(()=>[])]);return mergeLayers(d,ls)}catch(e){}await wait(500)}return null}
 function diffOf(oP,nP){const oi=new Map(oP.map((p,i)=>[key(p,i),i])),ni=new Map(nP.map((p,i)=>[key(p,i),i])),par=(Pa,i,s)=>{const j=Pa[i][s];return j>=0?key(Pa[j],j):null};
  const ch={added:[],removed:[],linkAdd:[],linkDel:[],cert:[],why:[],rename:[],dates:[],story:[],storyEdit:[],media:[],job:[]};
  for(const[k,i]of ni){if(!oi.has(k)){ch.added.push(k)}else{const j=oi.get(k),o=oP[j],n=nP[i];
@@ -907,7 +931,7 @@ async function replay(){if(REPLAY)return;let s;try{const r=await fetch("session"
  if(!evs.length){callout(null,`<b>${esc(_t("replayT"))}</b>${esc(_t("replayEmpty"))}`,"",3000);return}
  REPLAY=true;PAUSED=false;QUEUE.length=0;const bar=$("#rbar");bar.hidden=false;$("#rbTime").textContent=_t("replayWait");$("#rbFill").style.width="0";
  for(let k=0;busy&&k<200;k++)await new Promise(r=>setTimeout(r,100)); /* let the animation that is playing finish first */
- let d0;try{d0=await(await fetch("session/data/0",{cache:"no-store"})).json()}catch(e){REPLAY=false;return}
+ let d0;try{d0=REMOTE?JSON.parse(JSON.stringify(D)):await(await fetch("session/data/0",{cache:"no-store"})).json()}catch(e){REPLAY=false;return}
  D=d0;P=prep(d0);checked.clear();warned.clear();trayIds.length=0;WORK.clear();WORK_ORDER.length=0;chgReset([]);for(const f of FOCUS.values())clearTimeout(f.timer);FOCUS.clear();
  for(const t of TASKS.values())t.el.remove();TASKS.clear();$("#feed").innerHTML="";$("#src").innerHTML="";fxClear();lastCounts=null;lastCert=null;render();
  $("#rbPause").textContent="❚❚";$("#rbLive").classList.remove("on");
@@ -926,7 +950,7 @@ function replayWire(){const b=$("#replayBtn");b.title=b.ariaLabel=_t("replayBtn"
 /* ===== PHONE: a QR code of the phone address (only on the computer that runs the Workshop; /phone refuses others) */
 let PHONE=undefined;
 async function phoneAsk(){try{const r=await fetch("phone",{cache:"no-store"});if(!r.ok)return null;const j=await r.json();PHONE=j.url||null;return j}catch(e){return null}}
-async function phoneInit(){if(!await phoneAsk())return;const b=$("#phoneBtn");b.hidden=false;b.title=b.ariaLabel=_t("phoneBtn");b.onclick=phoneShow}
+async function phoneInit(){if(REMOTE||!await phoneAsk())return; /* online the address itself works on a phone */const b=$("#phoneBtn");b.hidden=false;b.title=b.ariaLabel=_t("phoneBtn");b.onclick=phoneShow}
 /* the QR code in the Workshop's own look: round dots, rounded finder eyes in clay; styles for the choice sheet */
 const QR_STYLES={2:{bg:"#2a2826",dot:"#f6e7dc",eye:"#e08a68",card:"#2a2826"}}; /* dark card, light dots, clay eyes (chosen from three) */
 function qrSvg(q,st){const n=q.getModuleCount(),m=2,W=n+2*m,eye=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);let d="";
@@ -970,6 +994,7 @@ async function start(){const d=await fetchData();if(!d){$("#feed").innerHTML=`<l
    size and the frame rate count. A busy frame can be slow, so it takes two slow samples in a row to say "not in view". */
 const VID=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 function seen(o){const b=JSON.stringify(Object.assign({id:VID,w:innerWidth,h:innerHeight,vs:document.visibilityState},o));
+ if(REMOTE){try{if(WS&&WS.readyState===1)WS.send(JSON.stringify({seen:JSON.parse(b)}))}catch(e){}return}
  try{if(o.gone&&navigator.sendBeacon&&navigator.sendBeacon("seen",new Blob([b],{type:"text/plain"})))return;
   fetch("seen",{method:"POST",body:b,keepalive:true,cache:"no-store"}).catch(()=>{})}catch(e){}}
 let beatBusy=false,beatLast=null,beatSlow=0;
@@ -983,8 +1008,21 @@ document.addEventListener("visibilitychange",beat);
 addEventListener("pageshow",beat);addEventListener("focus",beat);
 {let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(beat,150)})} /* the pane opens or closes: say so at once */
 addEventListener("pagehide",()=>seen({gone:true}));
-setInterval(()=>{if(document.visibilityState==="visible")beat();else seen({visible:false})},CFG.BEAT_MS);
-function connect(){const pill=$("#pill"),pt=$("#pillT");let es;
+setInterval(()=>{if(document.visibilityState==="visible")beat();else seen({visible:false})},REMOTE?CFG.BEAT_MS_REMOTE:CFG.BEAT_MS);
+let WS=null;
+function onEvent(raw,first){if(REPLAY)return first;let ev;try{ev=JSON.parse(raw)}catch(e){return first}
+  if(ev.kind==="hello"&&!first){if(ev.changes)chgReset(ev.changes);enqueue({kind:"data"});return first}
+  if(ev.ch)chgAdd(ev.ch);enqueue(ev);return false}
+function connectRemote(){const pill=$("#pill"),pt=$("#pillT");let first=true,tries=0,siteN=null;
+  const open=()=>{const ws=WS=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws?id="+VID);
+    ws.onopen=()=>{tries=0;pill.classList.add("on");pt.textContent=_t("live");beat()};
+    ws.onmessage=m=>{if(m.data==="pong")return;first=onEvent(m.data,first)};
+    ws.onclose=()=>{pill.classList.remove("on");pt.textContent=_t("offline");setTimeout(open,Math.min(30000,1000*2**tries++))}};
+  open();
+  setInterval(()=>{try{if(WS&&WS.readyState===1)WS.send("ping")}catch(e){}},CFG.PING_MS);
+  /* a thread's work got published (the site's data.json changed): fetch the tree again; its layer then adds nothing new */
+  setInterval(async()=>{try{const v=await fetchJSON("version.json");const n=v&&v.n;if(siteN!=null&&n!==siteN&&!REPLAY)enqueue({kind:"data"});siteN=n}catch(e){}},CFG.SITE_MS)}
+function connect(){if(REMOTE)return connectRemote();const pill=$("#pill"),pt=$("#pillT");let es;
  try{es=new EventSource("events?id="+VID)}catch(e){pt.textContent=_t("offline");return}
  es.onopen=()=>{pill.classList.add("on");pt.textContent=_t("live");beat()};
  es.onerror=()=>{pill.classList.remove("on");pt.textContent=_t("offline")};

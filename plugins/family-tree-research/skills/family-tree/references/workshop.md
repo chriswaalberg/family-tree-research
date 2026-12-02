@@ -135,6 +135,30 @@ A tree whose website is live (see viewer.md, "Live") can let the Workshop update
 - `live.py version` writes version.json: research activity, focus and the people found this session come from this tree's running Workshop (no Workshop: no live bar). Only real research counts as activity (focus, notes, searches, new round steps), not a rebuilt data.json; a focus counts for 10 minutes, so put a new one on whoever you turn to. `--keep-n` = only focus/session changed (viewers don't fetch data.json again). After a **full publish** (new viewer, photos) run `live.py version --site web --published data/data.json`: the session on the site ends and nobody stays "just found".
 - Only confirmed finds belong in data.json: whatever is rebuilt goes online.
 
+## Online: one Workshop for every thread (Cloudflare)
+
+Research that runs without a local Workshop (Claude Code threads in the cloud), or several sessions at once, can report to one **online Workshop**: a small relay on the user's own Cloudflare account (`relay/worker.js`: one Worker and one Durable Object). The page is the same `live.html`; online it gets its events over a WebSocket and shows the published site's tree with every thread's work laid on top, by GEDCOM id. Each thread gets its own beam (its branch name).
+
+**How it fits together**
+- The tree's settings file says where it is: `"workshop": "https://workshop.<name>.workers.dev"` (Dutch `"werkplaats"`). No keys there: the settings file is usually in git.
+- Keys: `FTR_LIVE_KEY` (write: scripts send with it) and `FTR_LIVE_READ` (read: the page's address ends in `?k=<it>`), as environment variables, or on a computer in `~/.config/family-tree-research/relay.json`: `{"https://workshop.<name>.workers.dev": {"write": "...", "read": "..."}}`. `FTR_LIVE_URL` can stand in for the settings key.
+- `emit()` (every script, `live.py note/focus/progress`) sends to the local Workshop when it runs **and** to the online one. Short timeouts; a script never fails on it (after one failure a process stops trying).
+- After every build of the tree's own data.json (the settings file's `output`), `make_viewer_data.py` sends the thread's **layer**: the people it added, changed or removed compared with data.json on the main branch where its branch began (`git merge-base`), so a layer never undoes another thread's work, plus a `data` event with what changed since the last build (the Changes tab). Once the thread's work is published, its layer adds nothing new; a layer nobody updates for 7 days is dropped.
+- Thread name: `FTR_THREAD`, else the git branch, else this computer's name (sessions on one computer share the tree's folder and so one layer). Events without `FTR_WHO` get the branch name (without `claude/`) as their beam.
+
+**Opening it.** In a session on a computer with the read key, the plugin's hook says to open the online page in the browser pane (`preview_start` with its `url`, then `show_pane`); the first time, the pane asks the user to allow the relay's address: tell them to allow it. `live.py status` asks the relay whether a page shows it. If the tree has a `live-update.json`, also start the local Workshop in the background (`live.py serve --config …`, no preview): it runs those commands. A cloud thread opens nothing: the user watches in their own browser; nothing nags about it there.
+
+**Setting it up (once, by the user, with their Cloudflare login):**
+```
+cd <skill>/relay
+npx wrangler@4 deploy --var SITE:https://<your-site>.workers.dev
+npx wrangler@4 secret put WRITE_KEY        # a long random key (python3 -c 'import secrets;print(secrets.token_urlsafe(24))')
+npx wrangler@4 secret put READ_KEY         # another one
+```
+`SITE` is the published live site whose `data.json`, `version.json` and media the page shows. The relay serves `noindex` and refuses everything without a key.
+
+**Differences with the local Workshop.** The replay plays the session's events on the tree as it is now (no stored tree versions). There is no phone button: the address itself works on a phone. Every number is in `C` at the top of `relay/worker.js`; its event logic is the same as `Hub` in `live.py` (bars that turn grey, round steps once, the Changes list): change both.
+
 ## On a phone
 
 Always available: the Workshop also listens on the Wi-Fi. The user taps the **phone button** at the top of the Workshop on the computer; it shows a QR code to point the phone's camera at (no typing; the address is worked out on every tap, so it follows the laptop to another network). Mention it once when you open the Workshop: "Tap the phone button to watch on your phone." The first time, macOS may ask whether Python may accept incoming connections: the user clicks Allow, or the phone can't connect. `--local` (on `launch` or `serve`) keeps it to this computer, only when the user asks for that.

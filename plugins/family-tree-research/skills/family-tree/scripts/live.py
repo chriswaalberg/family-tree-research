@@ -175,6 +175,16 @@ def _paint_hint(port):
 def state_text(st):
     """One plain line for Claude about what the user can see of this tree's Workshop (hooks and live.py use it)."""
     port, state = st.get("port"), st.get("state")
+    if st.get("relay"):  # the online Workshop (relay_conf)
+        page = st.get("page") or (f"{st['relay']}/?k={st['read']}" if st.get("read") else None)
+        if state == "visible":
+            return f"this tree's online Workshop ({st['relay']}) is in view"
+        if not page:
+            return f"nobody watches this tree's online Workshop ({st['relay']}) right now; the user opens it in their own browser"
+        return (f"this tree's online Workshop ({st['relay']}) is not in view, so the user sees nothing. Open it in the "
+                f"browser pane: preview_start with url \"{page}\" (the first time the pane asks the user to allow "
+                f"{urlparse(st['relay']).hostname}), then load and call mcp__ccd_view__show_pane with pane 'preview', then check that "
+                "`live.py status --wait 10` says it is in view.")
     term = f" (In a terminal without a browser pane: give the user the address http://127.0.0.1:{port}/ instead.)"
     if state == "none":
         return ("this tree's Workshop is NOT RUNNING, so the user can't watch. Open it: live.py launch --config "
@@ -196,7 +206,13 @@ def state_text(st):
 
 def workshop_state(where=None, timeout=0.6):
     """What the user can see of the Workshop of the tree here: {"state": none|hidden|visible|unknown, "port", ...}.
-    Asks the server itself: a pointer file with a live pid is not enough (pids get reused, a server can hang)."""
+    Asks the server itself: a pointer file with a live pid is not enough (pids get reused, a server can hang).
+    A tree with an online Workshop (relay_conf, with a key) is asked there: that is the page the user watches."""
+    rc = relay_conf(where)
+    if rc and (rc.get("read") or rc.get("write")):
+        j = relay_call(rc, "/ping", timeout=max(timeout, 2.5))
+        if j is not None:
+            return dict(j, state="visible" if j.get("visible") else "hidden", relay=rc["url"], page=relay_page(rc))
     w = workshop_for(where)
     if not w:
         return {"state": "none"}
@@ -233,6 +249,8 @@ def warn_state(st, where=None):
     Silent outside a tree, when it is in view, with FTR_QUIET set, and for a while after it said it (WARN_*_EVERY)."""
     if os.environ.get("FTR_QUIET") or st.get("state") == "visible":
         return
+    if st.get("relay") and not st.get("read"):
+        return  # a cloud thread: the user watches the online Workshop in their own browser, nothing to do here
     root = tree_root(os.environ.get("FTR_TREE") or where)
     if not root:
         return
@@ -267,38 +285,246 @@ def live_hooks(root):
 
 
 def emit(kind, _where=None, _warn=True, **fields):
-    """Send one event to the Workshop of this tree. Silent and fast when none is running or none belongs here.
-    Inside a tree's folder it says on stderr (now and then) when the Workshop isn't running or nobody sees it.
-    LAST keeps what the server answered, so live.py note/focus/progress can say it every time."""
+    """Send one event to the Workshop of this tree: the local one when it runs, and the online one (relay) when the tree
+    has one (see relay_conf). Silent and fast when neither is there. Inside a tree's folder it says on stderr (now and
+    then) when nobody sees it. LAST keeps what the Workshop answered, so live.py note/focus/progress can say it every time."""
     LAST.clear()
-    p = workshop_for(_where)
-    if not p:
-        LAST.update(state="none")
-        if _warn:
-            warn_state(LAST, _where)
-        return False
     ev = {"kind": kind, "t": round(time.time(), 2)}
     who = os.environ.get("FTR_WHO") or os.environ.get("STAMBOOM_WIE")
     if who:
         ev["who"] = who[:40]
     ev.update({k: v for k, v in fields.items() if v not in (None, "", [])})
-    try:
-        req = urllib.request.Request(f"http://127.0.0.1:{p['port']}/event", data=json.dumps(ev).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"}, method="POST")
-        raw = urllib.request.urlopen(req, timeout=0.6).read()
-    except Exception:
-        LAST.update(state="none", port=p["port"])
-        if _warn:
-            warn_state(LAST, _where)
-        return False
-    try:
-        j = json.loads(raw.decode("utf-8"))
-        LAST.update(j, state="visible" if j.get("visible") else "hidden", port=p["port"])
-    except (ValueError, UnicodeDecodeError, AttributeError, TypeError):
-        LAST.update(state="unknown", port=p["port"])  # an older server answers "ok"
+    sent = False
+    p = workshop_for(_where)
+    if p:
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:{p['port']}/event", data=json.dumps(ev).encode("utf-8"),
+                                         headers={"Content-Type": "application/json"}, method="POST")
+            raw = urllib.request.urlopen(req, timeout=0.6).read()
+            sent = True
+            try:
+                j = json.loads(raw.decode("utf-8"))
+                LAST.update(j, state="visible" if j.get("visible") else "hidden", port=p["port"])
+            except (ValueError, UnicodeDecodeError, AttributeError, TypeError):
+                LAST.update(state="unknown", port=p["port"])  # an older server answers "ok"
+        except Exception:
+            LAST.update(state="none", port=p["port"])
+    rc = relay_conf(_where)
+    if rc and rc.get("write"):
+        j = relay_event(rc, ev)
+        if j is not None:
+            sent = True
+            if LAST.get("state") != "visible":  # the online page counts as much as the local one
+                LAST.clear()
+                LAST.update(j, state="visible" if j.get("visible") else "hidden", relay=rc["url"], read=rc.get("read"))
+    if not LAST:
+        LAST.update(state="none")
     if _warn:
         warn_state(LAST, _where)
-    return True
+    return sent
+
+
+# ---------------------------------------------------------------- the online Workshop: a relay on Cloudflare (relay/worker.js)
+# For research without a local Workshop (Claude Code threads in the cloud), and to see every thread in one place.
+# A tree has one when its settings file says "workshop": "https://workshop.<name>.workers.dev" (Dutch: "werkplaats"),
+# or FTR_LIVE_URL is set. The keys never go in the tree's folder: FTR_LIVE_KEY (write) / FTR_LIVE_READ (read), or
+# ~/.config/family-tree-research/relay.json {"<url>": {"write": "...", "read": "..."}}. Every call has a short timeout
+# and a script never fails on the relay: after one failure this process stops trying.
+RELAY_KEYS = os.path.join(os.path.expanduser("~"), ".config", "family-tree-research", "relay.json")
+RELAY_SETTING = ("workshop", "werkplaats")
+RELAY_TIMEOUT = 2.5
+RELAY_DOWN = set()  # relays that failed in this process
+RELAY_LAYER_MAX = 1500  # people in one layer; more = probably a different build, not research (sent without people)
+
+
+def tree_settings(root):
+    """The tree's settings file as a dict ({} when missing or broken)."""
+    for n in CONFIG_NAMES:
+        f = os.path.join(root or "", n)
+        if os.path.isfile(f):
+            try:
+                with open(f, encoding="utf-8-sig") as fh:
+                    raw = json.load(fh)
+                return raw if isinstance(raw, dict) else {}
+            except (OSError, ValueError):
+                return {}
+    return {}
+
+
+def relay_conf(where=None):
+    """{"url", "write", "read", "root"} of this tree's online Workshop, or None when it has none."""
+    root = tree_root(os.environ.get("FTR_TREE") or where)
+    raw = tree_settings(root) if root else {}
+    url = os.environ.get("FTR_LIVE_URL") or next((raw[k] for k in RELAY_SETTING if isinstance(raw.get(k), str) and raw[k]), None)
+    if not url:
+        return None
+    url = url.strip().rstrip("/")
+    if not (url.startswith("https://") or url.startswith("http://127.0.0.1") or url.startswith("http://localhost")):
+        return None
+    try:
+        with open(RELAY_KEYS, encoding="utf-8") as fh:
+            keys = (json.load(fh) or {}).get(url) or {}
+    except (OSError, ValueError, AttributeError):
+        keys = {}
+    return {"url": url, "root": root, "write": os.environ.get("FTR_LIVE_KEY") or keys.get("write"),
+            "read": os.environ.get("FTR_LIVE_READ") or keys.get("read")}
+
+
+def reports_here(where=None):
+    """True when events from here reach a Workshop: the local one runs, or the tree has an online one with a write key."""
+    if workshop_for(where):
+        return True
+    rc = relay_conf(where)
+    return bool(rc and rc.get("write"))
+
+
+def relay_page(rc):
+    """The address of the online Workshop page, with the read key (None without one)."""
+    return f"{rc['url']}/?k={rc['read']}" if rc and rc.get("read") else None
+
+
+def relay_thread(root=None):
+    """This research thread's name in the online Workshop: FTR_THREAD, else the git branch (a cloud thread works on its
+    own), else this computer's name (sessions on one computer share the tree's folder, so they share one layer)."""
+    t = os.environ.get("FTR_THREAD")
+    if t:
+        return t.strip()[:60]
+    if root in _THREAD:
+        return _THREAD[root]
+    try:
+        b = subprocess.run(["git", "-C", root or ".", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True,
+                           text=True, timeout=3).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        b = ""
+    _THREAD[root] = b[:60] if b and b not in ("main", "master", "HEAD") else "@" + (socket.gethostname().split(".")[0] or "local")[:40]
+    return _THREAD[root]
+
+
+_THREAD = {}
+
+
+def relay_who(thread):
+    """The beam name of a thread whose events carry no FTR_WHO: the branch without "claude/"; none on a computer's main."""
+    if not thread or thread.startswith("@"):
+        return None
+    return thread.split("/", 1)[1][:40] if thread.startswith("claude/") else thread.rsplit("/", 1)[-1][:40]
+
+
+def relay_call(rc, path, body=None, method="GET", ctype="application/json", timeout=RELAY_TIMEOUT):
+    """One request to the relay; the answer as JSON, or None (and no more tries in this process) when it fails."""
+    if not rc or rc["url"] in RELAY_DOWN:
+        return None
+    key = rc.get("write") if method != "GET" else (rc.get("write") or rc.get("read"))
+    if not key:
+        return None
+    try:
+        req = urllib.request.Request(rc["url"] + path, data=body, method=method,
+                                     headers={"Content-Type": ctype, "Authorization": "Bearer " + key,
+                                              "User-Agent": "family-tree-research"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8") or "{}")
+    except Exception:
+        RELAY_DOWN.add(rc["url"])
+        return None
+
+
+def relay_event(rc, ev):
+    ev = dict(ev)
+    th = relay_thread(rc.get("root"))
+    ev.setdefault("thread", th)
+    if not ev.get("who") and relay_who(th):
+        ev["who"] = relay_who(th)
+    return relay_call(rc, "/event", json.dumps(ev).encode("utf-8"), "POST")
+
+
+def _mvd():
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("ftr_mvd", os.path.join(HERE, "make_viewer_data.py"))
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
+
+
+def _by_id(doc):
+    """{id: person} with every reference as an id (data.json version 3), whatever the version of doc."""
+    doc = json.loads(json.dumps(doc))  # a copy: refs_to_ids changes it
+    if (doc.get("versie") or 1) < 3:
+        P = doc.get("personen") or []
+        for p in P:
+            for k in ("f", "m"):
+                if p.get(k) is None:
+                    p[k] = -1
+        if not P or any(p.get("id") is None for p in P):
+            return {}, doc
+        _mvd().refs_to_ids(doc)
+    return {str(p["id"]): p for p in doc.get("personen") or []}, doc
+
+
+def relay_base(path, root):
+    """data.json as it was when this thread began: the version on the main branch where this branch left it (git
+    merge-base with origin/main), so a layer holds only this thread's own work and never undoes another thread's.
+    None outside git (then the file as it was before this build counts, see relay_layer)."""
+    rel = os.path.relpath(os.path.realpath(path), os.path.realpath(root))
+    if rel.startswith(".."):
+        return None
+    for main in ("origin/main", "origin/master", "main", "master"):
+        try:
+            mb = subprocess.run(["git", "-C", root, "merge-base", "HEAD", main], capture_output=True, text=True, timeout=10)
+            if mb.returncode:
+                continue
+            r = subprocess.run(["git", "-C", root, "show", f"{mb.stdout.strip()}:{rel}"], capture_output=True, timeout=20)
+            if r.returncode == 0:
+                return json.loads(r.stdout.decode("utf-8"))
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+    return None
+
+
+def relay_layer(path, old_doc, new_doc):
+    """After make_viewer_data.py wrote the tree's data.json: send this thread's layer (the people it added, changed or
+    removed since it began, by id) to the online Workshop, and a `data` event with what changed since the last build
+    (tree_changes, for the Changes tab). Only for the tree's own data.json (the settings file's "output"), never for
+    another build (another site's settings, a test). Never raises."""
+    try:
+        rc = relay_conf(path)
+        if not rc or not rc.get("write") or not rc.get("root"):
+            return False
+        raw = tree_settings(rc["root"])
+        out = raw.get("output") or raw.get("uit") or "data.json"
+        if os.path.realpath(os.path.join(rc["root"], out)) != os.path.realpath(path):
+            return False
+        base = relay_base(path, rc["root"])
+        if base is None:
+            base = old_doc or new_doc
+        b, _ = _by_id(base)
+        n, nd = _by_id(new_doc)
+        people = {k: p for k, p in n.items() if b.get(k) != p}
+        removed = sorted(k for k in b if k not in n)
+        layer = {"thread": relay_thread(rc["root"]), "t": round(time.time(), 2), "people": people, "removed": removed}
+        if len(people) > RELAY_LAYER_MAX:
+            layer.update(people={}, removed=[], skipped=len(people))
+        for key in ("coordinaten", "plaatsen"):  # places a new person needs (a map dot, a region)
+            o, w = base.get(key) or {}, nd.get(key) or {}
+            extra = {k: v for k, v in w.items() if o.get(k) != v}
+            if extra:
+                layer[key] = extra
+        th = layer["thread"]
+        if relay_call(rc, "/layer/" + urllib.request.quote(th, safe=""), _gz(layer), "PUT",
+                      "application/gzip", timeout=10) is None:
+            return False
+        try:
+            items = tree_changes(old_doc or {}, new_doc) if old_doc else []
+        except Exception:
+            items = []
+        relay_event(rc, {"kind": "data", "t": round(time.time(), 2), "items": items[:500]})
+        return True
+    except Exception:
+        return False
+
+
+def _gz(obj):
+    import gzip
+    return gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 6)
 
 
 # ---------------------------------------------------------------- what changed in the tree (the Changes tab)

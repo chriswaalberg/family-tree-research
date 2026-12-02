@@ -21,7 +21,8 @@ not used on Agent, because auto mode denies a changed call and drops the change 
 Prints nothing outside a tree (no family-tree.json / stamboom.json in this folder or above it), so other projects
 never see it. What it prints is added to Claude's context. It never fails the session: any error → silence.
 """
-import hashlib, importlib.util, json, os, re, shlex, sys, time
+
+import hashlib, importlib.util, json, os, re, shlex, sys, time, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.normpath(os.path.join(HERE, "..", "skills", "family-tree", "scripts"))
@@ -104,7 +105,7 @@ def _unique(st, name, aid=None):
 def on_agent(live, info, cwd):
     """PreToolUse Agent: queue the helper's name for SubagentStart (which only gets an id and a type)."""
     inp = info.get("tool_input") or {}
-    if not live.workshop_for(cwd):
+    if not live.reports_here(cwd):
         return
     brief = str(inp.get("prompt") or "")
     m = re.search(r"FTR_WHO=(?:'([^']+)'|\"([^\"]+)\"|(\S+))", brief)
@@ -141,7 +142,7 @@ def brief_for(root):
 def on_helper(live, info, cwd):
     """SubagentStart: name the helper, brief it, and put it in the Workshop at once."""
     root = live.tree_root(cwd)
-    if not root or not live.workshop_for(cwd):
+    if not root or not live.reports_here(cwd):
         return
     aid = str(info.get("agent_id") or "")
 
@@ -195,7 +196,7 @@ def on_helper_end(live, info, cwd):
     if not aid or not os.path.isfile(_state_path(live, info)):
         return
     name, root = _with_state(live, info, lambda st: (st["agents"].get(aid), live.tree_root(cwd) or st.get("root")))
-    if name and root and live.workshop_for(root):
+    if name and root and live.reports_here(root):
         os.environ["FTR_WHO"], os.environ["FTR_TREE"] = name, root
         live.emit("stop", _where=root, _warn=False)
 
@@ -211,7 +212,7 @@ def on_bash(info, cwd):
     if not os.path.isfile(_state_path(live, info)):
         return  # no helper was named in this session
     name, renamed, root = _with_state(live, info, lambda st: (*_settle(info, aid, st), live.tree_root(cwd) or st.get("root")))
-    if not name or not root or not live.workshop_for(root):
+    if not name or not root or not live.reports_here(root):
         return
     if renamed:  # its row under the right name now; the guessed one goes idle by itself
         os.environ["FTR_WHO"], os.environ["FTR_TREE"] = name, root
@@ -242,6 +243,30 @@ def main():
     st = live.workshop_state(cwd)  # asks the server: running is not enough, the user must be able to see it
     if mode == "start" and st["state"] != "none":
         live.emit("stop", _where=cwd, _warn=False, grey=True)  # earlier work's grey bars leave the list
+    rc = live.relay_conf(cwd)
+    if mode == "start" and rc:  # this tree has an online Workshop (references/workshop.md, "Online")
+        page = live.relay_page(rc)
+        keep = any(os.path.isfile(os.path.join(root, n)) for n in live.LIVE_FILES)
+        if page:  # a computer with the read key: show it in the side panel
+            how = (f"open the ONLINE Workshop in the browser pane: preview_start with url \"{page}\" (the first time, "
+                   f"the pane asks the user to allow {urllib.parse.urlparse(rc['url']).hostname}: tell them to allow it), then "
+                   "load and call mcp__ccd_view__show_pane with pane 'preview', then check that `live.py status --wait 10` "
+                   "says it is in view."
+                   + (" Also start the local Workshop in the background (`live.py serve --config <settings file>`, "
+                      "run_in_background, no preview): it runs this tree's live-update.json." if keep else ""))
+        else:  # a cloud thread: the user watches in their own browser
+            how = ("this session reports to the tree's ONLINE Workshop by itself (FTR_LIVE_KEY); there is nothing to open "
+                   "here: the user watches it in their own browser.")
+        print(
+            f"This folder ({root}) holds a family tree made with the Family Tree Research plugin.\n"
+            "- Before any work on the tree (research, preparation, reading reports, rebuilding), load the skill "
+            "family-tree-research:family-tree, also when this project's CLAUDE.md already explains the research.\n"
+            "- The Workshop: " + how + " Send a note there with what you are doing now and what comes next, and keep "
+            "telling it (live.py focus / note / progress); the skill's scripts (archives.py, delpher.py, rebuild, "
+            "make_viewer_data.py) report by themselves. A script of the project's own stays silent unless it calls live.emit.\n"
+            "- Now: " + live.state_text(st) + ("." if st["state"] == "visible" else "")
+        )
+        return
     if mode == "start":
         print(
             f"This folder ({root}) holds a family tree made with the Family Tree Research plugin.\n"

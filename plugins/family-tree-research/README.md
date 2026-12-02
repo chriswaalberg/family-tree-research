@@ -11,7 +11,7 @@ A plugin for Claude (Cowork) that takes you by the hand through your family hist
 5. **How did they live?** For the places where your ancestors lived, Claude collects daily life, local events and old prints, which show up in the story at the right moment.
 6. **A guided tour, with a voice.** Claude picks the most remarkable stories in your tree and writes a short tour per person; a narrator tells them while the viewer moves by itself from the fan to the map to the line to one ancestor. It plays without Claude, for the family you share the viewer with. A real voice comes from ElevenLabs (your own account: a free plan is enough for a tour or two, otherwise about $0.30 per tour); the Mac's own voice is free.
 7. **Photos and documents.** Link family photos and scans of records to people. They live in your GEDCOM and in the viewer.
-8. **Watch it live (Claude Code).** In Claude Code a Workshop opens next to the conversation (or on your phone): your family tree as a night sky, where you see Claude search, check and add people while it happens.
+8. **Watch it live (Claude Code).** In Claude Code a Workshop opens next to the conversation (or on your phone): your family tree as a night sky, where you see Claude search, check and add people while it happens. With a free Cloudflare account it can also live online, so research running in the cloud, or in several sessions at once, shows up in one place.
 9. **Honest about limits.** Archives Claude can't get into (login, paywall) it simply tells you, and then asks you for a specific screenshot. Old handwriting it reads itself.
 
 ## Getting started

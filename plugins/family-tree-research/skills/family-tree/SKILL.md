@@ -11,7 +11,7 @@ description: >
   researches ancestors in open archives with a source for every link, and
   publishes an interactive family-tree viewer. Works in English and Dutch.
 metadata:
-  version: "0.9.123"
+  version: "0.9.124"
 ---
 
 # Family-tree research, hand in hand
@@ -86,7 +86,7 @@ The core:
 
 ## The Workshop (Claude Code only)
 
-In Claude Code, open the Workshop before the first step of any work on the tree (preparation too: reading reports, planning a round), without asking, and send a note there at once with what you are doing and what comes next. It is: a local page that shows the fan as a night sky and plays live what you search, check, add and reject (`scripts/live.py`, `viewer/live.html`). In the desktop app it goes in the side panel next to the conversation: `live.py launch` (writes the `workshop` entry with the current path and this tree's port), `preview_start`, then load and call `mcp__ccd_view__show_pane` with pane `"preview"`, then check `/ping`: it must name this tree and say `"visible": true`; in a terminal give the user the address. **The Workshop is only open when `/ping` says it is visible** (`live.py status`): running but not in view means the user sees nothing, so show the pane at once. Run the scripts from the tree's folder: events only go to that tree's Workshop. With it open, rebuild the tree and data.json after every confirmed find instead of only at the end of a round, say who you turn to with `live.py focus <id or name>` (the names the user reads in the chat then light up in the sky), send a `live.py note` for work the scripts don't see, a `live.py progress` from long scripts of your own, and give helpers `FTR_WHO=<name>` (a plugin hook names and briefs every helper by itself, after the Agent call's description; helpers reading local scans use `scripts/scans.py strips`, which reports what they read). Search with the skill's scripts (`archives.py`, `delpher.py`): a project's own search scripts stay silent in the Workshop unless they call `live.emit`. A plugin hook reminds you in every tree folder and says which state the Workshop is in (not running, not in view, in view); the scripts and `note` say it too. A phone can always watch: the phone button in the Workshop shows a QR code (`--local` = this computer only). Never offer or mention it in Cowork or claude.ai. All of it: `references/workshop.md`.
+In Claude Code, open the Workshop before the first step of any work on the tree (preparation too: reading reports, planning a round), without asking, and send a note there at once with what you are doing and what comes next. It is: a local page that shows the fan as a night sky and plays live what you search, check, add and reject (`scripts/live.py`, `viewer/live.html`). In the desktop app it goes in the side panel next to the conversation: `live.py launch` (writes the `workshop` entry with the current path and this tree's port), `preview_start`, then load and call `mcp__ccd_view__show_pane` with pane `"preview"`, then check `/ping`: it must name this tree and say `"visible": true`; in a terminal give the user the address. **The Workshop is only open when `/ping` says it is visible** (`live.py status`): running but not in view means the user sees nothing, so show the pane at once. Run the scripts from the tree's folder: events only go to that tree's Workshop. With it open, rebuild the tree and data.json after every confirmed find instead of only at the end of a round, say who you turn to with `live.py focus <id or name>` (the names the user reads in the chat then light up in the sky), send a `live.py note` for work the scripts don't see, a `live.py progress` from long scripts of your own, and give helpers `FTR_WHO=<name>` (a plugin hook names and briefs every helper by itself, after the Agent call's description; helpers reading local scans use `scripts/scans.py strips`, which reports what they read). Search with the skill's scripts (`archives.py`, `delpher.py`): a project's own search scripts stay silent in the Workshop unless they call `live.emit`. A plugin hook reminds you in every tree folder and says which state the Workshop is in (not running, not in view, in view); the scripts and `note` say it too. A phone can always watch: the phone button in the Workshop shows a QR code (`--local` = this computer only). A tree whose settings file has `"workshop": "https://…"` also has an **online Workshop** for every thread at once (cloud threads included): the hook then says to open that address in the browser pane instead, and the scripts report there by themselves (`references/workshop.md`, "Online"). Never offer or mention it in Cowork or claude.ai. All of it: `references/workshop.md`.
 
 ## Viewer
 
@@ -192,7 +192,7 @@ Users may add photos, scans of records and other documents per person. They're s
 | `references/sources.md` | Archives per country, `archives.py` per source with its gaps, what's often blocked, where to find free images |
 | `references/gedcom-tool.md` | Round files and `rebuild` (adding, correcting, removing wrong links, merging), check report, media |
 | `references/viewer.md` | Building data.json, publishing, updating, stories, zeitgeist |
-| `references/workshop.md` | The Workshop (Claude Code only): opening it in the side panel, `note`, `progress`, helpers, phone |
+| `references/workshop.md` | The Workshop (Claude Code only): opening it in the side panel, `note`, `progress`, helpers, phone, online (relay) |
 | `references/tour.md` | The Tour: writing the stops, the voice (ElevenLabs or the Mac), costs, building and testing |
 | `references/folders-and-files.md` | Folder layout (English/Dutch), progress template, where scripts run |
 | `scripts/gedcom_tool.py` | `new` / `rebuild` / `add` / `check` / `media` |
@@ -206,6 +206,7 @@ Users may add photos, scans of records and other documents per person. They're s
 | `scripts/scans.py` | Local scans at true size: `strips` (page halves and strips), `crop` (one spot); tells the Workshop what is read |
 | `viewer/index.html`, `viewer/DATA-FORMAT.md` | The viewer and the data format |
 | `viewer/live.html` | The Workshop page (served by `live.py`, never published) |
+| `relay/worker.js`, `relay/wrangler.toml` | The online Workshop: a relay on the user's Cloudflare account (events, every thread's layer) |
 | `examples/` | Mini family tree (7 people) and `regions-basic.json` |
 
 ## At the end of every session

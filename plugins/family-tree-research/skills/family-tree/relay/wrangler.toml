@@ -1,0 +1,19 @@
+# The online Workshop (references/workshop.md, "Online"). Deploy once per family-tree site, from this folder:
+#   npx wrangler@4 deploy --name workshop --var SITE:https://<your-site>.workers.dev
+#   npx wrangler@4 secret put WRITE_KEY --name workshop     (a long random key: scripts send with it)
+#   npx wrangler@4 secret put READ_KEY --name workshop      (another one: the page's address ends in ?k=<it>)
+# The page is then at https://workshop.<your-subdomain>.workers.dev/?k=<READ_KEY>.
+name = "workshop"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = false }]
+
+[[durable_objects.bindings]]
+name = "WORKSHOP"
+class_name = "Workshop"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Workshop"]
