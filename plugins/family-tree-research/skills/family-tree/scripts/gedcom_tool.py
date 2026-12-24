@@ -528,8 +528,9 @@ MEDIA_TYPE = {"foto": "photo", "photo": "photo", "scan": "document", "akte": "do
 
 def cmd_media(a):
     """media.csv columns: person (GEDCOM id or name with optional (year)), file, title, type (photo/scan/document),
-    optional portrait (y) and added (when it was added: 2026-11-23 or 2026-11-23 14:35).
-    Dutch column names (persoon, bestand, titel, soort, portret, toegevoegd) also work. Paths are relative to the tree folder
+    optional portrait (y), added (when it was added: 2026-11-23 or 2026-11-23 14:35) and transcript (the text of the record,
+    or the path of a .txt file with it).
+    Dutch column names (persoon, bestand, titel, soort, portret, toegevoegd, transcriptie) also work. Paths are relative to the tree folder
     (e.g. scans/1830 death.jpg or photos/grandma.jpg). Existing links (same FILE on the same person) are not duplicated."""
     lines = read(a.gedcom)
     recs, indi, fam = tree(lines)
@@ -549,11 +550,23 @@ def cmd_media(a):
             c = [x for x in c if yr in (ev(indi[x], ("BIRT", "BAPM", "CHR"))[0] or "")] or c
         return c[0] if len(c) == 1 else None
 
+    def transcript(v):
+        """The text itself, or the content of a .txt file: from the current folder, the CSV's folder or the folder above it."""
+        if not re.search(r"\.txt$", v, re.I) or "\n" in v:
+            return v
+        here = os.path.dirname(os.path.abspath(a.csv))
+        for base in ("", here, os.path.dirname(here)):
+            if os.path.isfile(os.path.join(base, v)):
+                with open(os.path.join(base, v), encoding="utf-8-sig") as fh:
+                    return fh.read().strip()
+        no_text.append(v)
+        return ""
+
     with open(a.csv, newline="", encoding="utf-8-sig") as fh:
         head = fh.readline(); fh.seek(0)
         delim = max(",;\t", key=head.count)
         rows = list(csv.DictReader(fh, delimiter=delim))
-    added, marked, failed, extra = 0, 0, [], {}
+    added, marked, texts, failed, no_text, extra = 0, 0, 0, [], [], {}
     for r in rows:
         row = {k.strip().lower(): (v or "").strip() for k, v in r.items() if k}
         who = row.get("person") or row.get("persoon") or row.get("id")
@@ -562,23 +575,30 @@ def cmd_media(a):
         if not x or not f:
             failed.append(f"{who} / {f}"); continue
         prim = (row.get("portrait") or row.get("portret") or "").lower() in ("y", "yes", "ja", "j", "1", "x", "true", "portrait", "portret")
+        tran = transcript(row.get("transcript") or row.get("transcriptie") or "")
         rec = indi[x][2]
         have = [l[7:].strip() for l in rec if l.startswith("2 FILE ")]
         if f in have:
-            if prim:  # already linked: only mark it as the portrait (2 _PRIM Y under its OBJE)
+            if prim or tran:  # already linked: only mark it as the portrait (2 _PRIM Y under its OBJE) or set its transcript
                 k = next(i for i, l in enumerate(rec) if l.startswith("2 FILE ") and l[7:].strip() == f)
                 j = max(i for i in range(k) if rec[i].startswith("1 OBJE"))
                 end = next((i for i in range(k + 1, len(rec)) if rec[i][:1] in "01"), len(rec))
-                if not any(rec[i].startswith("2 _PRIM") for i in range(j, end)):
+                if tran:  # the CSV leads: a corrected transcript replaces the one that was there
+                    new, old = text_lines(2, "_TRAN", tran), next((i for i in range(j, end) if rec[i].startswith("2 _TRAN")), end)
+                    stop = next((i for i in range(old + 1, end) if rec[i][:1] in "012"), end) if old < end else end
+                    if rec[old:stop] != new:
+                        rec[old:stop] = new; texts += 1
+                        end += len(new) - (stop - old)
+                if prim and not any(rec[i].startswith("2 _PRIM") for i in range(j, end)):
                     rec.insert(j + 1, "2 _PRIM Y"); marked += 1
             continue
         if f in [e[0] for e in extra.get(x, [])]:
             continue
         extra.setdefault(x, []).append((f, row.get("title") or row.get("titel") or "", row.get("type") or row.get("soort") or "", prim,
-                                        row.get("added") or row.get("toegevoegd") or ""))
+                                        row.get("added") or row.get("toegevoegd") or "", tran))
     for x, items in extra.items():
         rec = indi[x][2]
-        for f, title, kind, prim, when in items:
+        for f, title, kind, prim, when, tran in items:
             ext = os.path.splitext(f)[1].lstrip(".").lower() or "jpg"
             rec += ["1 OBJE"] + (["2 _PRIM Y"] if prim else []) + [f"2 FILE {f}", f"3 FORM {ext}"]
             typ = MEDIA_TYPE.get(kind.lower())
@@ -588,9 +608,13 @@ def cmd_media(a):
                 rec.append(f"2 TITL {title}")
             if when:  # when it was added: the viewer's List counts it as a change of this person
                 rec.append(f"2 _CREA {when.strip()}")
+            if tran:
+                rec += text_lines(2, "_TRAN", tran); texts += 1
             added += 1
     write(a.output, [l for r in recs for l in r[2]])
-    print(f"media: {added} links added for {len(extra)} people" + (f", {marked} existing photo(s) marked as portrait" if marked else "") + f" -> {a.output}")
+    print(f"media: {added} links added for {len(extra)} people" + (f", {marked} existing photo(s) marked as portrait" if marked else "") + (f", {texts} transcript(s)" if texts else "") + f" -> {a.output}")
+    for f in no_text:
+        print("  transcript file not found:", f)
     for f in failed:
         print("  not linked (person not found/not unique, or no file):", f)
 

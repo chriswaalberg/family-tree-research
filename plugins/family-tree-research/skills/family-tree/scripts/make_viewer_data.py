@@ -360,6 +360,8 @@ def media_of(indi, objs):
                     typ = (sub(sub(f, "FORM") or {"c": []}, "TYPE") or sub(f, "TYPE") or sub(o, "TYPE") or {}).get("v", "")
                     m = {"bestand": path}
                     if t: m["titel"] = t.strip()
+                    tx = (sub(n, "_TRAN") or sub(o, "_TRAN") or {}).get("v", "").strip()
+                    if tx: m["transcriptie"] = tx  # what the record says, shown next to the image (media.csv "transcript")
                     srt = SOORT_GED.get(typ.strip().lower())
                     if srt: m["soort"] = srt
                     prim = (sub(n, "_PRIM") or sub(o, "_PRIM") or {}).get("v", "").strip().upper()

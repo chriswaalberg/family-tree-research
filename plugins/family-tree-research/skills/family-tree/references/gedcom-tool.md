@@ -154,5 +154,6 @@ Jan Jansen (1898),scans/1922 marriage Zwolle no 88.jpg,"Marriage record Zwolle 1
 - `file`: path from the family-tree folder (`scans/…`, `photos/…`). Never put absolute paths from the user's computer in the GEDCOM.
 - `type`: `photo`, `scan` or `document` (becomes GEDCOM `TYPE photo/document`).
 - `portrait` (optional; Dutch `portret`): `yes` for the photo that is the person's portrait (becomes `2 _PRIM Y`). Without it the first photo is used. It also works for a file that is already linked: run `media` again with `portrait` filled in and only the mark is added.
+- `transcript` (optional; Dutch `transcriptie`): what the record says, or the path of a `.txt` file with it (`scans/1922 marriage Zwolle no 88.txt`; handy for longer texts). The viewer shows it next to the image. Becomes `2 _TRAN` with `CONT` lines. For a file that is already linked: run `media` again and only the text is added or replaced; an empty cell leaves it alone. Write what is there, in the original language and spelling, with uncertain letters in [square brackets].
 - Per file the script writes `1 OBJE / 2 FILE … / 3 FORM jpg / 4 TYPE photo / 2 TITL …` with the person. Files already linked are skipped, so it may run again after every round with the whole CSV.
 - Working with `rebuild`? Pass `--media data/media.csv` to it: the photos are linked as the last step.

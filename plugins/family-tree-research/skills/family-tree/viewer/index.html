@@ -30,6 +30,14 @@ html,body{overflow-x:clip}
 #mediaDlg figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.6rem}
 #mediaDlg img{max-width:94vw;max-height:84vh;border-radius:6px;background:#fff}
 #mediaDlg figcaption{color:#f3ece3;font-size:.9rem;text-align:center;max-width:80ch}
+#mediaDlg .mrow{display:flex;align-items:center;justify-content:center;gap:1.2rem}
+#mediaDlg .mtx{box-sizing:border-box;width:min(36vw,30rem);max-height:84vh;overflow:auto;padding:1rem 1.2rem;border-radius:6px;background:#fffaf1;color:#3b2a20;font-size:.95rem;line-height:1.55;text-align:left}
+#mediaDlg .mtx b{display:block;margin-bottom:.5rem;font-size:.8rem;color:#6b5a48}
+#mediaDlg .mtx p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#mediaDlg .mtb{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:99px;padding:.15rem .8rem;margin-left:.7rem;cursor:pointer}
+#mediaDlg.tx img{max-width:52vw}
+#mediaDlg:not(.tx) .mtx{display:none}
+@media(max-width:760px){#mediaDlg .mrow{flex-direction:column;gap:.7rem}#mediaDlg.tx img{max-width:94vw;max-height:46vh}#mediaDlg .mtx{width:94vw;max-height:34vh}#mediaDlg .mtb{display:inline-block;margin:.3rem 0 0 .5rem}}
 #mediaDlg .mx{position:fixed;top:12px;right:14px;all:unset;position:fixed;top:12px;right:16px;color:#fff;font-size:1.8rem;line-height:1;cursor:pointer;padding:.3rem .6rem}
 #mediaDlg .mnav{all:unset;position:fixed;top:50%;color:#fff;font-size:2.2rem;cursor:pointer;padding:.5rem .8rem;transform:translateY(-50%)}
 #mediaDlg .mprev{left:6px}#mediaDlg .mnext{right:6px}
@@ -3575,8 +3583,12 @@ function normStatus(x){if(!x)return x;const s=String(x).toLowerCase().trim();
   for(const [k,alts] of [["zeker",["certain"]],["waarschijnlijk",["probable","likely"]],["mogelijk",["possible"]],["fout",["error","wrong"]],["onbekend",["unknown"]]])if(s.startsWith(k)||alts.includes(s))return k;return s}
 function firstName(p){if(!p)return"";return ((p.g||p.n||"").replace(/'[^']*'/g,"").trim().split(/\s+/)[0])||p.n||"?"}
 /* ===== MEDIA (foto's en documenten per persoon) =====
-   data.json: persoon.media = [{"bestand":"media/x.jpg","titel":"…","soort":"foto|scan|document"}, …] */
+   data.json: persoon.media = [{"bestand":"media/x.jpg","titel":"…","soort":"foto|scan|document","transcriptie":"…"}, …] */
 const MEDIA_IMG=/\.(jpe?g|png|gif|webp|avif|bmp|svg)(\?|#|$)/i;
+Object.assign(I18N.nl,{md_tx:"Transcriptie",md_txShow:"Toon de tekst",md_txHide:"Verberg de tekst"});
+Object.assign(I18N.en,{md_tx:"Transcription",md_txShow:"Show the text",md_txHide:"Hide the text"});
+function mediaText(m){return typeof m.transcriptie==="string"?m.transcriptie.trim():""}
+let mediaTxOn=true; /* the reader's choice: transcription next to the image, or only the image */
 function mediaIsImg(m){return /^data:image\//.test(m.bestand)||MEDIA_IMG.test(m.bestand)}
 /* the portrait: the photo marked _PRIM Y in the GEDCOM ("portret": true), else the first "foto"; never a scan or document */
 function portraitOf(imgs){const pf=m=>/^(foto|photo)$/i.test(m.soort||"");return imgs.find(m=>m.portret&&(pf(m)||!m.soort))||imgs.find(pf)||null}
@@ -3588,7 +3600,7 @@ const MV={swipe:50,flick:0.5,anim:3,ms:260};
 function mediaView(items,k){
   let dlg=document.getElementById("mediaDlg");
   if(!dlg){dlg=document.createElement("dialog");dlg.id="mediaDlg";document.body.appendChild(dlg);
-    dlg.tabIndex=-1;dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+    dlg.tabIndex=-1;dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.classList.contains("mrow"))dlg.close()});
     /* on the document, not the dialog: show() rebuilds the content, so the focused button disappears and focus falls back to body */
     addEventListener("keydown",e=>{if(!dlg.open||!dlg._go)return;const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();e.stopPropagation();dlg._go(d)}},true);
     /* swipe left/right on the photo: it follows the finger; past MV.swipe px (or a flick) it changes, finishing the move as MV.anim says
@@ -3616,10 +3628,13 @@ function mediaView(items,k){
     dlg.addEventListener("pointerup",end);dlg.addEventListener("pointercancel",end);
     /* the click after a swipe must not close the dialog or press a button */
     dlg.addEventListener("click",e=>{if(performance.now()-swiped<400){e.stopPropagation();e.preventDefault()}},true)}
-  const show=j=>{k=(j+items.length)%items.length;const m=items[k];dlg.classList.toggle("many",items.length>1);
+  const show=j=>{k=(j+items.length)%items.length;const m=items[k],tx=mediaText(m);dlg.classList.toggle("many",items.length>1);dlg.classList.toggle("tx",!!tx&&mediaTxOn);
     dlg.innerHTML=`<button class="mx" aria-label="${LANG==="en"?"Close":"Sluiten"}">×</button>`+
       (items.length>1?`<button class="mnav mprev" aria-label="${LANG==="en"?"Previous":"Vorige"}">‹</button><button class="mnav mnext" aria-label="${LANG==="en"?"Next":"Volgende"}">›</button>`:"")+
-      `<figure><img src="${slEsc(m.bestand)}" alt="${slEsc(mediaName(m))}"><figcaption>${slEsc(mediaName(m))}${items.length>1?` · ${k+1}/${items.length}`:""}</figcaption></figure>`;
+      `<div class="mrow"><figure><img src="${slEsc(m.bestand)}" alt="${slEsc(mediaName(m))}"><figcaption>${slEsc(mediaName(m))}${items.length>1?` · ${k+1}/${items.length}`:""}${tx?`<button type="button" class="mtb"></button>`:""}</figcaption></figure>`+
+      (tx?`<div class="mtx" tabindex="0"><b>${_t("md_tx")}</b><p>${slEsc(tx)}</p></div>`:"")+`</div>`;
+    const tb=dlg.querySelector(".mtb");if(tb){const lab=()=>{tb.textContent=_t(mediaTxOn?"md_txHide":"md_txShow");tb.setAttribute("aria-expanded",mediaTxOn);dlg.classList.toggle("tx",mediaTxOn)};
+      lab();tb.onclick=()=>{mediaTxOn=!mediaTxOn;lab()}}
     dlg.querySelector(".mx").onclick=()=>dlg.close();
     const pv=dlg.querySelector(".mprev"),nx=dlg.querySelector(".mnext");
     if(pv)pv.onclick=()=>show(k-1);if(nx)nx.onclick=()=>show(k+1);
