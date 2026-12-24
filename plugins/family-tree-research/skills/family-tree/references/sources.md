@@ -127,8 +127,73 @@ Paid sites (Ancestry, MyHeritage, FindMyPast, Archion, Fold3, newspapers.com) on
 - The Czech regional archives each put their church books online for free, with their own viewer (searchable by parish, not by name).
 
 ## France
-- **Archives départementales**: every département has its own site with free scans of the parish registers (before 1792) and the civil registers (from 1792), often also censuses and notarial records. Searchable by place and year; indexes vary.
-- Geneanet indexes much of it (part free). Filae is paid → via the user.
+
+French records are kept per commune (town or village) and per département. There is no national name index of civil records, so the first question is always: **which commune?** Later records usually name the commune of birth.
+
+| source | what | how |
+|---|---|---|
+| **Archives départementales** | Free scans of the parish registers (before 1792) and civil registers (from 1792), often also censuses, military registers and notarial records | One site per département, each with its own viewer. FranceArchives lists them all: [online civil records per département](https://francearchives.gouv.fr/article/38170). Some big cities have their own archive site, listed on the same page. Search by commune, kind of record and year; few have a name index. |
+| **Decennial tables** (*tables décennales*) | Per commune and per ten years, from 1792: an alphabetical list of births, marriages and deaths with the date | Online next to the registers. **Always start here**: one page gives the exact date, then open the register at that date. |
+| **INSEE deaths file** (*fichier des personnes décédées*) | Deaths registered since 1970: names, sex, date and place of birth, date and place of death, record number | Free search at [deces.matchid.io](https://deces.matchid.io), with an [open API](https://deces.matchid.io/deces/api/v1/docs/) (1 request per second). It has gaps, mainly 1970–1975, and doesn't name the parents: an index, so *probable* at most. Its exact birth place and date lead to the birth record. |
+| **Grand Mémorial** (Ministry of Culture) | National name index of soldiers' service records (*registres matricules*), classes 1887–1921 | [donnees.culture.gouv.fr/grand-memorial](https://donnees.culture.gouv.fr/grand-memorial). A man's class is normally his birth year + 20. The record itself, on the département's site, names the parents, birthplace, trade, looks and addresses. A man who isn't in the index may still be on that site. |
+| **Geneanet** | Indexes and transcriptions by volunteers, partly free, and other people's trees | A lead to the record, never proof. |
+| **Filae** | Name index of civil records and censuses | Paid → via the user. |
+
+**What a record gives**
+- **Marriage** (civil, from 1792): the best one. Age, birthplace, trade and address of both spouses, their parents by name, and often where and when dead parents died. Four witnesses, often family.
+- **Birth** (civil): date, hour, parents, usually their ages and trade. "Père inconnu" or "fille naturelle" means that no father is named; look for a later recognition or legitimation, often in the parents' marriage record.
+- **Marginal notes** (*mentions marginales*) on a birth record: the marriage (from 1897) and the death (from 1945). They give the next record for free.
+- **Death**: can name the parents, but the informant often didn't know them. Trust the birth record over ages and dates in later records.
+- **Parish registers** (from the 16th or 17th century, with gaps): a baptism names the parents and godparents; a marriage sometimes names the parents. Two copies were required from 1667 and really kept nearly everywhere from 1736, so if a year is missing, check whether the other copy (the commune's or the court's) is online too.
+
+**Republican calendar.** Records from late 1793 to the end of 1805 are dated in it ("1er nivôse an VI"). Convert the date for the tree and keep the original wording in a note. Read the month name twice: *germinal*/*prairial* or *ventôse*/*pluviôse* mixed up moves a birth by months.
+
+**Reading.** Women appear under their birth name. *Feu/feue* = deceased; *journalier*, *manouvrier* = day labourer; *7bre, 8bre, 9bre, Xbre* = September to December, not July to October. In Alsace and Moselle civil records are in German from 1871 to 1918.
+
+**Not open yet.** Births and marriages open after 75 years, or 25 years after the person's death if that comes first (100 years if the record concerns a minor); deaths can be consulted at once, but recent ones are rarely online. Registers under 75 years old are usually still at the town hall (*mairie*). So the last three generations mostly come from requests, not from scans.
+
+**Asking for what isn't online.** Draft the request, let the user check it and send it: it goes out in their name, and it may need their proof of identity or descent. Note in `PROGRESS.md` what was asked, where and when, so nobody asks twice.
+
+| ask | for | how |
+|---|---|---|
+| **Town hall** (*mairie*) of the place of the event | A [full copy](https://www.service-public.gouv.fr/particuliers/vosdroits/F1427) (*copie intégrale*) of a birth or marriage record under 75 years old, or a death record of any age | Birth and [marriage](https://www.service-public.gouv.fr/particuliers/vosdroits/F1432): the person, their spouse, parents, grandparents, children and grandchildren may ask at any time; an uncle, an aunt or other relatives have to wait. [Death](https://www.service-public.gouv.fr/particuliers/vosdroits/F1444): anyone, without giving a reason. Free of charge; sites that ask for money are not official. Online, by post or at the desk; many town halls also answer an email. Find the address in the [public services directory](https://lannuaire.service-public.gouv.fr). In a big city the older registers may be at the municipal archives instead. |
+| **Service central d'état civil** (Nantes) | Births, marriages and deaths of French citizens abroad, and in former colonies | Online or by post, see the [same page](https://www.service-public.gouv.fr/particuliers/vosdroits/F1427). Allow about a month. |
+| **Archives départementales** or **municipales** | A copy of one record that isn't online, or that can't be read on the scan | By email or post, with names, date, commune and the reference (*cote*) if known. They look up a precise record; doing the research for you is a courtesy, not a duty. Copies may cost something. |
+| **Local genealogical society** (*cercle* or *association généalogique*) | Help with a dead end: their own indexes of marriages and baptisms, someone who knows the parish or can read the hand, families already studied | Find it by département in the [RFG directory](https://www.rfgenealogie.com/annuaire/associations) or by region on [Geneawiki](https://fr.geneawiki.com/wiki/Associations_et_F%C3%A9d%C3%A9rations_g%C3%A9n%C3%A9alogiques_et_d%27Histoire_locale). Choose the circle of the place where the family lived, not where the user lives, and check which cantons it covers: a département can have several. Its indexes are often for members only (a yearly fee), so ask on what terms it can help. |
+| **Fil d'Ariane** | Volunteers who look up a record in an archive near them | [entraide-genealogique.net](https://www.entraide-genealogique.net): register, then place a request for the département. Read that sector's rules first; some are closed for a while. |
+
+- **One request, one record.** Give the names (birth name for a woman), the date or the narrowest range you have, the place, the parents if known, and how the user descends from the person. Look in the decennial tables and the INSEE deaths file first: an exact date is what gets an answer.
+- **Ask for the *copie intégrale***, not an *extrait*: only the full copy surely has the parents, trades and marginal notes.
+- **To a circle, say what you already searched**: which registers, which years, what you found and where it stops. Offer your own finds back.
+- **No answer after a month or so**: one polite reminder. Put the open request with the gap it would close, so the tree shows it is being worked on.
+
+A request to a town hall, to adapt:
+
+> Madame, Monsieur,
+> Dans le cadre de recherches généalogiques, je souhaite obtenir la copie intégrale de l'acte de naissance de [Prénoms NOM], né(e) le [date] dans votre commune, enfant de [père] et de [mère]. Je suis son [enfant / petit-enfant] ; vous trouverez ci-joint une copie de ma pièce d'identité et les actes qui établissent notre lien.
+> Je vous remercie par avance et vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.
+
+**Soldiers of the two World Wars.** Nearly every man has a military service record (*fiche matricule*), so look for one for each man born from about 1867.
+1. **Class and office.** Class = birth year + 20. The recruiting office (*bureau de recrutement*) follows from where he lived at 20, not from where he was born.
+2. **Grand Mémorial**, then the **département's own site**: some départements are missing from the national index and some of its links are out of date. Note the *matricule* number, the office and the class; they find the record on the département's site. Those sites sometimes go past class 1921, where the national index stops: look in the alphabetical table of the class first. Try spellings: with and without the particle, with and without a silent last letter.
+3. **[Mémoire des hommes](https://www.memoiredeshommes.defense.gouv.fr)** (Ministry of Defence): those who died for France, war graves, resistance, civilian victims of 1939–1945. Someone who isn't there may simply have survived. It can be slow: an empty list is worth one reload.
+
+Reading a record: the service history often goes on on a slip of paper glued to the page ("Campagne contre l'Allemagne"), and not every site shows all the slips. *Détaché* to a factory or farm = still a soldier, working behind the front; *affecté spécial* (about 1938) = kept in his job if war came; "père de N enfants" gives the number of living children at that date. The list of addresses with dates points to the right censuses and births. Records of the classes 1919–1921 often run to 1940. They can hold medical and criminal details: ask the user before showing those to the family.
+
+For 1939–1945, or a record that isn't online, ask:
+
+| man or woman | ask |
+|---|---|
+| Soldier or NCO born before about 1920 | The Archives départementales of the place where he was called up. Not online: write to them with the *matricule* number and the reference of the register. |
+| Soldier or NCO born later | Service historique de la Défense, [Pau](https://demarche.numerique.gouv.fr/commencer/demande-aupres-du-centre-des-archives-de-pau). Sources put the line between birth years 1919 and 1921: around it, try the département first. They ask for proof of the family link. Conscription files are kept only until the man's 90th birthday (those of volunteers and career soldiers longer), so the answer may be that nothing is left. |
+| Prisoner of war, deported or interned person, worker sent to Germany, civilian victim | Service historique de la Défense, [Caen](https://demarche.numerique.gouv.fr/commencer/demande-shd-davcc). Allow several months; copies over 10 pages are paid. |
+| Officer | Service historique de la Défense, Vincennes (Pau for those who left the army from 1971) |
+
+Give the names, date and place of birth, address at 20, class and office if known, which war, and whether a copy is wanted. Military files open 50 years after the date of the document; with medical details, 25 years after the death, or 120 years after the birth if the death is unknown. Open is not the same as online: many archives wait 100 years before putting a register on their site.
+
+**Paris.** Nearly all civil and parish records from before 1860 burned in 1871; about a third was reconstructed. Look for the family's records outside Paris first.
+
+**Go slowly.** Some département sites block visitors who load many pages quickly, and then the user's own connection is shut out too. One helper per site, one page every 5 to 10 seconds, no loops over page numbers, and stop at the first refusal or "too many requests". Some sites show a robot check or ask the reader to accept terms of use: leave both to the user.
 
 ## Italy
 - **Portale Antenati** (antenati.cultura.gov.it): free scans of the civil registers held by the State Archives (Napoleonic period 1809–1815, the Restoration, and from 1866 the Kingdom of Italy), partly indexed by name.
