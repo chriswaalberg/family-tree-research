@@ -23,6 +23,7 @@ python3 -I scripts/gedcom_tool.py rebuild source/original-ancestry-2026-11-19.ge
 - Same input gives byte for byte the same output, so a diff of `source/tree.ged` shows exactly what a new round changed. Never edit `tree.ged`, `relations.csv` or `rejected.md` by hand: the next rebuild overwrites them. Change a round file instead (or add one).
 - `--csv` writes every parent-child link in the tree with its status (from the rounds; else from `--base-csv`; else `not checked`). `--rejected` writes the register (see below). `--media` links photos and scans at the end (as the `media` subcommand). `--places-report` lists the place names that aren't yet "Place, Province, Country". `--lang nl` makes the generated notes, CSV header and register Dutch.
 - A step that points to an unknown person, or that can't be done, stops the rebuild with the file and step number. Fix the round and run again.
+- At the end it names the rounds no other agent has checked yet, or that changed since (from `rounds/checks.json`, made by `check_sources.py done`). It is a reminder, not a stop: see "The independent check" in research.md.
 
 ### A round file
 

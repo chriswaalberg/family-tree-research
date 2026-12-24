@@ -13,6 +13,7 @@ Family tree/                    (Stamboom/)
 │   ├── original-<platform>-<date>.ged                ← the import (or original.ged from `new`): never changed
 │   └── tree.ged                (stamboom.ged)        ← working version: made by `gedcom_tool.py rebuild`, never edited by hand
 ├── rounds/                     (rondes/)             ← one JSON file per research round: 001-….json, 002-….json, …
+│   └── checks.json                                   ← which rounds another agent checked (made by check_sources.py done)
 ├── data/
 │   ├── intake.json             (invoer.json)         ← what the user told you (onboarding)
 │   ├── relations.csv           (relaties-zekerheid.csv) ← status + source per parent-child relation (made by rebuild)

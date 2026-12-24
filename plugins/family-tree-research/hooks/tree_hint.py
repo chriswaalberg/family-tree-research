@@ -27,7 +27,7 @@ import hashlib, importlib.util, json, os, re, shlex, sys, time, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.normpath(os.path.join(HERE, "..", "skills", "family-tree", "scripts"))
 LIVE = os.path.join(SCRIPTS, "live.py")
-OURS = re.compile(r"\b(archives|delpher|live|scans|gedcom_tool|make_viewer_data|geocode_places)\.py\b")
+OURS = re.compile(r"\b(archives|check_sources|delpher|live|scans|gedcom_tool|make_viewer_data|geocode_places)\.py\b")
 NAME_MAX = 40  # live.py cuts FTR_WHO to 40 characters
 QUEUE_TTL = 120  # s: a name whose Agent call never started a helper (denied, invalid) is dropped after this
 
@@ -221,6 +221,24 @@ def on_bash(info, cwd):
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": new}}))
 
 
+def unchecked_line(root):
+    """One line when a research round still waits for its check by another agent, else ''."""
+    folder = next((p for p in (os.path.join(root, n) for n in ("rounds", "rondes")) if os.path.isdir(p)), None)
+    if not folder:
+        return ""
+    try:
+        sys.path.insert(0, SCRIPTS)
+        import check_sources
+        todo, changed = check_sources.unchecked(folder)
+    except (Exception, SystemExit):  # a hook never gets in the way of the session
+        return ""
+    ns = sorted(set(todo + changed))
+    if not ns:
+        return ""
+    return ("- Not checked by another agent yet: round(s) " + ", ".join(map(str, ns[:20])) + (" …" if len(ns) > 20 else "")
+            + ". Before adding new people: the independent source check (references/research.md, \"The independent check\").")
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "start"
     try:
@@ -240,6 +258,10 @@ def main():
     root = live.tree_root(cwd)
     if not root:
         return
+    if mode == "start":
+        line = unchecked_line(root)
+        if line:
+            print(line)
     st = live.workshop_state(cwd)  # asks the server: running is not enough, the user must be able to see it
     if mode == "start" and st["state"] != "none":
         live.emit("stop", _where=cwd, _warn=False, grey=True)  # earlier work's grey bars leave the list

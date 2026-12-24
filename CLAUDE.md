@@ -14,11 +14,14 @@ plugins/family-tree-research/
                                      the helper + `helper` event under a guessed name, PreToolUse Bash (only with agent_id) checks the
                                      name once against the helper's transcript and prefixes FTR_WHO/FTR_TREE to our scripts;
                                      SubagentStop greys the helper's open bars; SessionStart clears grey bars
+  agents/source-checker.md           the independent source check after every round (a different agent than the researcher; changes nothing)
   README.md                          user-facing (English)
   skills/family-tree/
     SKILL.md                         instructions Claude follows (English, with a language rule)
     references/*.md                  onboarding, gedcom-export, research, sources, gedcom-tool, viewer, workshop, folders-and-files
     scripts/gedcom_tool.py           new / rebuild / add / check / media   (Dutch aliases: nieuw / opbouwen / toevoegen / controleer)
+    scripts/check_sources.py         the independent check: records / sheet / done / status (rounds/checks.json; `unchecked()` is also
+                                     used by `rebuild` and hooks/tree_hint.py)
     scripts/make_viewer_data.py      GEDCOM (+csv, regions, stories, zeitgeist, media) → data.json
     scripts/standalone_viewer.py     index.html + data.json → one HTML file
     scripts/geocode_places.py        GEDCOM (+stories) → coordinates per place (Nominatim, cached; manual fixes stay)
@@ -80,6 +83,8 @@ python3 -I $S/scripts/make_viewer_data.py --config $S/examples/family-tree.json 
   --zeitgeist $S/examples/example-zeitgeist.json --coords $S/examples/example-coords.json --start @I1@:Femke --start @I2@:Thomas --mysteries $S/examples/example-mysteries.json --updated none \
   && cmp /tmp/ex-config.json /tmp/ex-cli.json && echo "config = command line"
 ```
+
+`python3 -I tests/test_check_sources.py` tests the source check without a network.
 
 Then open `/tmp/ex.html` (or screenshot it with Playwright, desktop + mobile) and click through all tabs: Family ↑ Ancestors (vertical and horizontal), Family ↓ Descendants (Pieter › Thomas › Femke, the line dark; vertical and horizontal), Story, Fan, Cosmos, Network (it settles in a few seconds; drag turns, a tap shows the label with Card ›, Blood relatives and Same surname light up), then the Map mode (dots in Utrecht, Amersfoort, Den Helder, Antwerpen, Göteborg; ▶ and "By generation" work; with a big tree too, e.g. the demo with coordinates), List (with the "With a story" filter), Mysteries (2 open mysteries with their people, "Solved (1)", where each line ends with Anna's closed gap, the weakest links; on a phone the modes must not run into each other), and open ▶ Cards (tap through Femke → Thomas → Pieter; the Den Helder photo card must show). Maps: in Story and in Cards, Femke (Utrecht), Thomas (Amersfoort) and Pieter (Den Helder, after the paragraph that names it) each get one map (Pieter: "Den Helder, 97 km from Amersfoort"); via Thomas → Anna a route Amersfoort → Göteborg with the distance. Click the name in the title and pick Thomas: title, Story and Cards must follow. The footer must say "Made with Family Tree Research v<version>" with the version from plugin.json. In the Story view, follow Femke → Thomas → Pieter: Pieter must show his own (example) story, a "Life in Den Helder" block with the 1955 photo, and the 1963 example event with a source link and an "Example links" line; Anna's template text must say she lived through the Second World War "roughly from age 15 to 20". In English, no Dutch words may appear (e.g. "bron"). Check the browser console for errors. Also test with `--lang nl`. The rebuild must end with 17 steps, 9 people, 7 relations and 1 rejected link; running it twice must give identical files (`cmp`). If you touched `rebuild`, also test that it stops with file + step on an unknown id, on a `drop_link` without reason and on re-adding the rejected Griet Bakker as Pieter's mother. If you touched `no_parent`, also test that it stops when the child already has that parent, without a reason and with another role, and that a later `parents` step reopens the gap. If you touched `gedcom_tool.py new/add`, test them with both English and Dutch JSON keys (formats in references/onboarding.md and references/gedcom-tool.md).
 
