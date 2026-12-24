@@ -75,7 +75,8 @@ Each item: `{"bestand": "media/grandma-1950.jpg", "titel": "Grandma Riet, 1950",
 
 - `bestand`: path next to `index.html` (e.g. `media/…`), an `https://` address or a `data:` URL.
 - `titel`: caption. Without it the viewer shows the file name.
-- `portret`: `true` for the person's portrait (made by `make_viewer_data.py` from `_PRIM Y` under the `OBJE`, which Ancestry, Family Tree Maker and RootsMagic also write, or from the `portrait` column of media.csv). The Story view shows the portrait as a polaroid at the top right of the person's block (above the name on phones), with `titel` as its caption; Cards uses it on the intro card. Without `portret` the first `foto` is the portrait. Other photos and documents stay small thumbnails.
+- `portret`: `true` for the person's portrait (made by `make_viewer_data.py` from `_PRIM Y` under the `OBJE`, which Ancestry, Family Tree Maker and RootsMagic also write, or from the `portrait` column of media.csv). The Story view puts the portrait on the cover of the person's booklet; Cards uses it on the intro card. Without `portret` the first `foto` is the portrait. Other photos and documents illustrate the chapters, open from the records under them, or stay small thumbnails in the fold under the last chapter.
+- `afm`: `[width, height]` of the file in pixels, added by `make_viewer_data.py` when it copies the media (`--media-dir`, needs Pillow). The page keeps the picture's place free while it loads. Optional.
 - `soort`: `foto` (photo), `scan` or `document`. It decides how ▶ Swipe shows the item: only a `foto` becomes the portrait on a person's first card; a `scan`, `document` or item without `soort` is never used as a picture there, only as a small "view document" button that opens it large. Elsewhere `soort` is informational.
 
 Images (`.jpg`, `.png`, `.gif`, `.webp`, …) appear as thumbnails in the detail panel; a click opens them large, with arrows to the next one. Other files (e.g. `.pdf`) appear as a link. For a living person with `"levenden_tonen": false` the viewer shows no media.
@@ -175,8 +176,40 @@ For most people the viewer writes a text from the data (birth, age at the child'
 
 | `verhaal_plekken` | list | Places the story points at, for its map (input key `plekken` or `places`): `[{"plaats": "Ahuys", "alinea": 1, "kaart": 1}]` (`plaats` = place, `alinea` = paragraph, `kaart` = card of `verhaal_kaarten`, both 1-based like story images; optional `jaar` (year) and `bijschrift` (caption, text or `{"en": …, "nl": …}`)). Every map gets a sentence that says why: with a `bijschrift` that is the caption, under the map in Story and in Cards (the place to say what is uncertain: "Probably his birthplace."); without one, "Around {jaar} the story takes place in {place}", or without `jaar` "Part of the story takes place in {place}". Use it for a place the story mentions that is not a birth place or home in the tree (a port someone sailed from, a town abroad). Every `plaats` needs coordinates (see "Coordinates"). Plain strings work too: `"plekken": ["Ahuys"]`. |
 | `verzamelkaart` | `false` | Only when a story turns the journey map off (input key `verzamelkaart` or `journey_map`, value `false`): Story and Cards then show one map per place abroad, as before. |
+| `boek` | object | The story as a small book, see "A story as a book" below. |
 
 A sibling with their own story appears as "Remarkable relative" with the ancestor on the trail.
+
+### A story as a book (`boek`)
+
+In the Story view everybody has the same form: a cover, one or more short chapters with their images, and under each chapter "How we know this" with the records it rests on. Without a story the viewer makes the booklet itself from the facts, the media, the own sources (`bronnen`) and the zeitgeist, often one chapter long; an older story (`verhaal`) is cut into chapters of about 130 words, with its images and maps where they were. Nothing needs to be stored for that. A person who gets a `boek` (input key `boek` or `book`) has written chapters instead. What the viewer adds by itself (the generated facts, certainty, maps, zeitgeist, own sources) folds up under the last chapter. The trail doesn't change: after the book the reader chooses father or mother, as with everybody else. Cards keep using `verhaal_kaarten` and `verhaal_beelden`.
+
+English and Dutch keys both work in the input; `make_viewer_data.py` stores the Dutch ones.
+
+| English | Dutch (stored) | Meaning |
+|---|---|---|
+| `cover` | `omslag` | `{"file" or "scan", "alt", "position", "caption"}`; `position` (`pos`) is the part that must stay in sight, like CSS object-position: `"70% 30%"`. Without a cover the viewer picks one, as for everybody: the portrait, a picture from the story or the zeitgeist, one of their own records with the year on it, or a plate with the year. |
+| `subtitle` | `sub` | One line under the name: occupation, place, years. |
+| `hook` | `haak` | One or two sentences on the cover: a concrete moment from the story. |
+| `teaser` | `kaart` | Optional. The line on the small card, where the reader chooses this parent or meets this brother or sister. Without it the hook is used. |
+| `chapters` | `hoofdstukken` | The chapters, in order of time. |
+
+A chapter: `title` (`titel`), `where` (`waar`: place and year), `text` (`tekst`; blank line = new paragraph), `images` (`beelden`), `sources` (`bronnen`).
+
+An image in a chapter:
+
+| English | Dutch (stored) | Meaning |
+|---|---|---|
+| `file` / `scan` | `bestand` / `scan` | `file`: the published path (`media/verhalen/x.jpg`). `scan`: a photo or document that is already in the tree, by its path in the GEDCOM or media.csv, also one that hangs with someone else; the script turns it into the published file. |
+| `paragraph` | `alinea` | After which paragraph of this chapter (1-based; 0 = above the text). |
+| `alt`, `caption`, `maker` | `alt`, `bijschrift`, `maker` | What is on it (always), the caption, and the credit (small, after the caption). |
+| `size` | `maat` | `small` (`klein`), `narrow` (`smal`), `wide` (`breed`) or `line` (`regel`: one line of handwriting). |
+| `marker` | `stift` | A highlighted spot that is drawn when the image comes into view: `[left, top, width, height]` as parts of the image, 0 to 1. |
+| `source` | `bron` | Which source of this chapter (1-based) a tap opens: the whole record. Without it a tap shows the image itself. |
+
+A source under a chapter: `title` (`titel`), `where` (`waar`: archive and number), then the best there is: `scan` or `file` (a tap opens our own image, with `mark` (`merk`) highlighted: the lines the chapter rests on, `[left, top, width, height]`), and `url` for "At the archive". With only a `url` it is a link; with neither it is a plain line ("Told by …"). The script makes a small picture (`mini`) of the marked part with Pillow, and fills in the size (`afm`) so the page doesn't jump.
+
+Every text may be plain or `{"en": …, "nl": …}`. Without a `text` of its own, `verhaal` is filled with the chapters after each other (for search, the List and Cards), and `verhaal_beelden` with their images when there are none. The script warns (no error) about a chapter over 260 words or without sources, paragraphs that differ in number per language, a missing translation or alt text, a scan that isn't in the tree, and a paragraph or source number that doesn't exist. The example family has one: Jozef Peeters in `examples/example-stories.json`.
 
 Give every story `"bijgewerkt": "2026-11-23 14:35"` (or `updated`) when you write or change it: the List view counts it as the person's last change.
 

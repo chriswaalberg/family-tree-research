@@ -12,5 +12,146 @@
     ""
    ]
   ]
+ },
+ "@I6@": {
+  "book": {
+   "cover": {
+    "file": "media/boek/example-street.jpg",
+    "alt": {
+     "en": "A drawn street at dusk, with someone on a delivery bicycle",
+     "nl": "Een getekende straat in de schemering, met iemand op een bakfiets"
+    },
+    "position": "70% 100%",
+    "caption": {
+     "en": "Drawing made for this example.",
+     "nl": "Tekening, gemaakt voor dit voorbeeld."
+    }
+   },
+   "subtitle": {
+    "en": "baker in Leuven, 1950–2020",
+    "nl": "bakker in Leuven, 1950–2020"
+   },
+   "hook": {
+    "en": "The lamp in the bakery on the Bankstraat went on at a quarter past three. (This is an invented example story.)",
+    "nl": "Om kwart over drie ging in de bakkerij aan de Bankstraat het licht aan. (Dit is een verzonnen voorbeeldverhaal.)"
+   },
+   "teaser": {
+    "en": "He learned to bake for forty francs a day.",
+    "nl": "Hij leerde bakken voor veertig frank per dag."
+   },
+   "chapters": [
+    {
+     "title": {
+      "en": "Forty francs a day",
+      "nl": "Veertig frank per dag"
+     },
+     "where": {
+      "en": "Leuven, 1968",
+      "nl": "Leuven, 1968"
+     },
+     "text": {
+      "en": "Jozef Peeters was born in Leuven in 1950. On 14 May 1968 he was written into the register of bakers as an apprentice. He was seventeen or eighteen, and earned 40 francs a day.\n\nThe register gives no address for him. August Claes, on the line above, had a shop in the Diestsestraat. Whether Jozef learned the work there, the page doesn't say.",
+      "nl": "Jozef Peeters werd in 1950 in Leuven geboren. Op 14 mei 1968 kwam hij als leerjongen in het register van de bakkers te staan. Hij was zeventien of achttien, en verdiende 40 frank per dag.\n\nHet register noemt bij hem geen adres. August Claes, een regel hoger, had een winkel in de Diestsestraat. Of Jozef het vak bij hem leerde, staat er niet."
+     },
+     "images": [
+      {
+       "file": "media/boek/example-register.jpg",
+       "paragraph": 1,
+       "alt": {
+        "en": "A page of an invented register, with Jozef Peeters on the second line",
+        "nl": "Een bladzijde uit een verzonnen register, met Jozef Peeters op de tweede regel"
+       },
+       "caption": {
+        "en": "Jozef is on the second line: \"apprentice, 40 francs a day\".",
+        "nl": "Jozef staat op de tweede regel: \"apprentice, 40 francs a day\"."
+       },
+       "size": "wide",
+       "marker": [
+        0.045,
+        0.36,
+        0.9,
+        0.085
+       ],
+       "source": 1
+      }
+     ],
+     "sources": [
+      {
+       "title": {
+        "en": "Register of bakers, 14 May 1968",
+        "nl": "Register van de bakkers, 14 mei 1968"
+       },
+       "where": {
+        "en": "Example archive, Leuven (invented)",
+        "nl": "Voorbeeldarchief, Leuven (verzonnen)"
+       },
+       "file": "media/boek/example-register.jpg",
+       "url": "https://example.org/leuven/1968/2",
+       "mark": [
+        0.045,
+        0.36,
+        0.9,
+        0.085
+       ]
+      },
+      {
+       "title": {
+        "en": "Birth register Leuven 1950, record 301",
+        "nl": "Geboorteregister Leuven 1950, akte 301"
+       },
+       "where": {
+        "en": "Index only, no scan (invented)",
+        "nl": "Alleen de index, geen scan (verzonnen)"
+       },
+       "url": "https://example.org/leuven/1950/301"
+      }
+     ]
+    },
+    {
+     "title": {
+      "en": "A shop of his own",
+      "nl": "Een eigen winkel"
+     },
+     "where": {
+      "en": "Bankstraat 12, 1974",
+      "nl": "Bankstraat 12, 1974"
+     },
+     "text": {
+      "en": "Six years later he is on the same page again. On 1 March 1974 he had his own shop, at Bankstraat 12.\n\nHis daughter **Sanne** was born in Antwerp in 1986. She remembered that the lamp in the bakery went on at a quarter past three, and that the first loaves were on the shelf by six.",
+      "nl": "Zes jaar later staat hij weer op dezelfde bladzijde. Op 1 maart 1974 had hij een eigen winkel, op Bankstraat 12.\n\nZijn dochter **Sanne** werd in 1986 in Antwerpen geboren. Zij wist nog dat het licht in de bakkerij om kwart over drie aanging, en dat om zes uur de eerste broden op de plank lagen."
+     },
+     "sources": [
+      {
+       "title": {
+        "en": "Register of bakers, 1 March 1974",
+        "nl": "Register van de bakkers, 1 maart 1974"
+       },
+       "where": {
+        "en": "Example archive, Leuven (invented)",
+        "nl": "Voorbeeldarchief, Leuven (verzonnen)"
+       },
+       "file": "media/boek/example-register.jpg",
+       "url": "https://example.org/leuven/1974/4",
+       "mark": [
+        0.045,
+        0.635,
+        0.9,
+        0.085
+       ]
+      },
+      {
+       "title": {
+        "en": "Told by Sanne Peeters",
+        "nl": "Verteld door Sanne Peeters"
+       },
+       "where": {
+        "en": "Own knowledge (invented)",
+        "nl": "Eigen kennis (verzonnen)"
+       }
+      }
+     ]
+    }
+   ]
+  }
  }
 }

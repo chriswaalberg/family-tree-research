@@ -8,7 +8,7 @@ Handy for emailing the family tree as a file, or when artifact publishing isn't 
 
 With --media DIR, files with a path like "media/x.jpg" are read from DIR and baked into the file
 (data: URL), so they also show in the standalone file: photos and documents of people, images with
-own stories (verhaal_beelden), zeitgeist images (tijdgeest). Mind the file size.
+own stories (verhaal_beelden, boek), zeitgeist images (tijdgeest). Mind the file size.
 """
 import argparse, base64, json, mimetypes, os, re, sys
 
@@ -26,11 +26,11 @@ def main():
     n_in = n_mis = 0
     if a.media:
         cache = {}
-        def embed(lst):
-            """Replace "media/..." paths in a list of items (dicts with "bestand", or plain strings)."""
+        def embed(lst, field="bestand"):
+            """Replace "media/..." paths in a list of items (dicts with a path in `field`, or plain strings)."""
             nonlocal n_in, n_mis
             for k, m in enumerate(lst or []):
-                rel = m.get("bestand", "") if isinstance(m, dict) else m if isinstance(m, str) else ""
+                rel = (m.get(field) or "") if isinstance(m, dict) else m if isinstance(m, str) else ""
                 if not rel.startswith("media/"):
                     continue
                 pad = os.path.join(a.media, rel)
@@ -39,12 +39,16 @@ def main():
                         n_mis += 1; continue
                     mime = mimetypes.guess_type(pad)[0] or "application/octet-stream"
                     cache[pad] = f"data:{mime};base64," + base64.b64encode(open(pad, "rb").read()).decode()
-                if isinstance(m, dict): m["bestand"] = cache[pad]
+                if isinstance(m, dict): m[field] = cache[pad]
                 else: lst[k] = cache[pad]
                 n_in += 1
         for p in data.get("personen", []):
             embed(p.get("media"))
             embed(p.get("verhaal_beelden"))
+            book = p.get("boek") or {}  # a story as a book: cover, images and records per chapter
+            embed([book["omslag"]] if book.get("omslag") else [])
+            for h in book.get("hoofdstukken") or []:
+                embed(h.get("beelden")); embed(h.get("bronnen")); embed(h.get("bronnen"), "mini")
         for pl in (data.get("tijdgeest") or {}).get("plaatsen", []):
             embed(pl.get("beelden"))
     data.pop("rondleiding", None)  # the Tour was taken out (0.9.129): an old data.json may still carry it
