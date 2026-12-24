@@ -792,7 +792,7 @@ def zeitgeist_card_warnings(pl, L):
 BOOK_CHAPTER_MAX = 260   # words per chapter (aim for 60-200)
 BOOK_KEYS = {"cover": "omslag", "subtitle": "sub", "hook": "haak", "teaser": "kaart", "chapters": "hoofdstukken"}
 CHAPTER_KEYS = {"title": "titel", "where": "waar", "text": "tekst", "images": "beelden", "sources": "bronnen"}
-BOOK_IMG_KEYS = {"file": "bestand", "caption": "bijschrift", "paragraph": "alinea", "size": "maat", "marker": "stift", "source": "bron",
+BOOK_IMG_KEYS = {"file": "bestand", "caption": "bijschrift", "paragraph": "alinea", "size": "maat", "marker": "stift", "source": "bron", "card": "kaart",
                  "position": "pos", "dimensions": "afm", "mark": "merk", "title": "titel", "where": "waar"}
 IMG_SIZE = {"small": "klein", "narrow": "smal", "wide": "breed", "line": "regel"}
 
@@ -925,6 +925,14 @@ def story_book(val, p, scans, media_map):
     return out, len(warn)
 
 
+BOOK_FROM = 120      # words: an older story this long is worth rewriting as a book (the viewer cuts chapters of about 130)
+
+
+def story_words(p):
+    """Words in someone's story, in its longest language."""
+    return max((sum(len(x.split()) for x in v) for v in lang_paras(p.get("verhaal")).values()), default=0)
+
+
 def book_story(b):
     """The plain story of a book (all chapters after each other) and its images, for everything that reads "verhaal": Cards, search, the List."""
     chs = b["hoofdstukken"]
@@ -936,7 +944,7 @@ def book_story(b):
         n = max((len(v) for v in lang_paras(c.get("tekst")).values()), default=0)
         for x in c.get("beelden") or []:
             imgs.append({"bestand": x["bestand"], "titel": x.get("alt") or "", "alinea": max(1, base + (x.get("alinea") or 1)),
-                         **({"bijschrift": x["bijschrift"]} if x.get("bijschrift") else {}), **({"soort": x["soort"]} if x.get("soort") else {})})
+                         **({"bijschrift": x["bijschrift"]} if x.get("bijschrift") else {}), **({k: x[k] for k in ("soort", "kaart") if x.get(k)})})
         base += n
     return text, imgs
 
@@ -1652,6 +1660,10 @@ def main():
         n_kv = sum(1 for p in people if p.get("verhaal_kaarten"))
         print(f"Stories: {n_vh} read, {n_kv} with cards" + (f", {n_bk} as a book" if n_bk else "") + (f", {n_bw} warning(s) about books" if n_bw else "") + (f", {n_warn} warning(s) about story images" if n_warn else "")
               + (f", {n_cw} warning(s) about cards" if n_cw else "") + (" (see above)" if n_warn or n_cw or n_bw else ""))
+        old = sorted(((story_words(p), p["n"]) for p in people if p.get("verhaal") and not p.get("boek")), key=lambda x: (-x[0], x[1]))
+        old = [n for w, n in old if w >= BOOK_FROM]
+        if old: print(f"  Not a book yet: {len(old)} longer stor{'y' if len(old) == 1 else 'ies'} ({', '.join(old[:5])}" + (f" and {len(old) - 5} more" if len(old) > 5 else "")
+                      + "); the viewer only cuts them into chapters. Offer to rewrite them as a book (SKILL.md, \"Stories\")")
         if n_vh: print("  Card budget per person (exact, with zeitgeist): open the viewer with #kaartbudget (or #cardbudget) at the end of the address")
 
     for p in people: p.pop("_media_orig", None)

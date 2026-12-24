@@ -526,6 +526,18 @@ MEDIA_TYPE = {"foto": "photo", "photo": "photo", "scan": "document", "akte": "do
               "record": "document", "document": "document"}
 
 
+def text_of(path):
+    """A .txt file, whatever wrote it: UTF-8, UTF-16 with a BOM (old Notepad "Unicode"), else Windows-1252."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16", errors="replace")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", errors="replace")
+
+
 def cmd_media(a):
     """media.csv columns: person (GEDCOM id or name with optional (year)), file, title, type (photo/scan/document),
     optional portrait (y), added (when it was added: 2026-11-23 or 2026-11-23 14:35) and transcript (the text of the record,
@@ -552,15 +564,15 @@ def cmd_media(a):
 
     def transcript(v):
         """The text itself, or the content of a .txt file: from the current folder, the CSV's folder or the folder above it."""
-        if not re.search(r"\.txt$", v, re.I) or "\n" in v:
-            return v
-        here = os.path.dirname(os.path.abspath(a.csv))
-        for base in ("", here, os.path.dirname(here)):
-            if os.path.isfile(os.path.join(base, v)):
-                with open(os.path.join(base, v), encoding="utf-8-sig") as fh:
-                    return fh.read().strip()
-        no_text.append(v)
-        return ""
+        if re.search(r"\.txt$", v, re.I) and "\n" not in v:
+            here = os.path.dirname(os.path.abspath(a.csv))
+            path = next((q for q in (os.path.join(b, v) for b in ("", here, os.path.dirname(here))) if os.path.isfile(q)), None)
+            if not path:
+                no_text.append(v)
+                return ""
+            v = text_of(path)
+        # every kind of line break becomes one: a stray one inside a GEDCOM line would cut the text off
+        return re.sub(r"\r\n?|[\x0b\x0c\x1c-\x1e\x85\u2028\u2029]", "\n", v).strip()
 
     with open(a.csv, newline="", encoding="utf-8-sig") as fh:
         head = fh.readline(); fh.seek(0)

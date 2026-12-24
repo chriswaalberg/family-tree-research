@@ -37,7 +37,7 @@ html,body{overflow-x:clip}
 #mediaDlg .mtb{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:99px;padding:.15rem .8rem;margin-left:.7rem;cursor:pointer}
 #mediaDlg.tx img{max-width:52vw}
 #mediaDlg:not(.tx) .mtx{display:none}
-@media(max-width:760px){#mediaDlg .mrow{flex-direction:column;gap:.7rem}#mediaDlg.tx img{max-width:94vw;max-height:46vh}#mediaDlg .mtx{width:94vw;max-height:34vh}#mediaDlg .mtb{display:inline-block;margin:.3rem 0 0 .5rem}}
+@media(max-width:760px){#mediaDlg .mrow{flex-direction:column;gap:.7rem}#mediaDlg.tx img{max-width:94vw;max-height:46vh}#mediaDlg .mtx{width:94vw;max-height:34vh}#mediaDlg .mtb{display:inline-block;margin:.3rem 0 0 .5rem}#mediaDlg.tx .mnav{top:29vh}}
 #mediaDlg .mx{position:fixed;top:12px;right:14px;all:unset;position:fixed;top:12px;right:16px;color:#fff;font-size:1.8rem;line-height:1;cursor:pointer;padding:.3rem .6rem}
 #mediaDlg .mnav{all:unset;position:fixed;top:50%;color:#fff;font-size:2.2rem;cursor:pointer;padding:.5rem .8rem;transform:translateY(-50%)}
 #mediaDlg .mprev{left:6px}#mediaDlg .mnext{right:6px}
@@ -609,6 +609,10 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .bk-vel img{margin:auto;width:auto;max-width:100%;max-height:100%;min-height:0;object-fit:contain;cursor:zoom-in;border-radius:2px}
 .bk-vel.groot{display:block}.bk-vel.groot img{max-width:none;max-height:none;width:max(180%,1100px);cursor:zoom-out}
 .bk-vel i{position:absolute;background:#f1c75c;mix-blend-mode:multiply;opacity:.5;border-radius:3px;pointer-events:none}
+.bk-mid{display:grid;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}#bkDlg.tx .bk-mid{grid-template-columns:minmax(0,1fr) min(36vw,30rem)}
+.bk-tx{box-sizing:border-box;min-height:0;overflow:auto;margin-right:18px;padding:16px 20px;border-radius:6px;background:#fffaf1;color:#3b2a20;font:400 16px/1.6 Literata,Georgia,serif}
+.bk-tx b{display:block;margin-bottom:8px;font-size:14px;color:#6b5a48}.bk-tx p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#bkDlg:not(.tx) .bk-tx{display:none}
+@media(max-width:760px){#bkDlg.tx .bk-mid{grid-template:minmax(0,1fr) minmax(0,42%)/minmax(0,1fr)}.bk-tx{margin:10px 12px 0}}
 @media (max-width:760px){
   .vh-ch.bk{margin:22px 0 60px}
   .bk-cover{grid-template-columns:minmax(0,1fr);grid-template-rows:min(50svh,440px) auto;border-radius:10px;min-height:0}
@@ -1113,7 +1117,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.132",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.133",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2174,11 +2178,15 @@ function bkBars(w,top){w.querySelectorAll(".bk-b").forEach(b=>{const r=b.getBoun
 function bkView(items,k){let d=$("bkDlg");
   if(!d){d=document.createElement("dialog");d.id="bkDlg";document.body.appendChild(d);
     addEventListener("keydown",e=>{if(!d.open||!d._go)return;const x={ArrowLeft:-1,ArrowRight:1}[e.key];if(x){e.preventDefault();e.stopPropagation();d._go(x)}},true);addEventListener("resize",()=>{if(d.open&&d._mark)d._mark()})}
-  d.innerHTML=`<header><p></p><button type="button" data-x>${_t("bk_close")}</button></header><div class="bk-vel"><img alt=""><i hidden></i></div><footer><span><button type="button" data-d="-1">${_t("bk_prev")}</button><button type="button" data-d="1">${_t("bk_next")}</button></span><a target="_blank" rel="noopener">${_t("bk_arch")}</a></footer>`;
-  const im=d.querySelector("img"),vel=d.querySelector(".bk-vel"),mk=d.querySelector(".bk-vel i"),a=d.querySelector("footer a");
+  d.innerHTML=`<header><p></p><button type="button" data-x>${_t("bk_close")}</button></header><div class="bk-mid"><div class="bk-vel"><img alt=""><i hidden></i></div><div class="bk-tx" tabindex="0"><b>${_t("md_tx")}</b><p></p></div></div><footer><span><button type="button" data-d="-1">${_t("bk_prev")}</button><button type="button" data-d="1">${_t("bk_next")}</button></span><button type="button" data-tx></button><a target="_blank" rel="noopener">${_t("bk_arch")}</a></footer>`;
+  const im=d.querySelector("img"),vel=d.querySelector(".bk-vel"),mk=d.querySelector(".bk-vel i"),a=d.querySelector("footer a"),tx=d.querySelector(".bk-tx"),tb=d.querySelector("[data-tx]");
+  /* the transcription next to the record; the choice to hide it is shared with mediaView */
+  const text=()=>{d.classList.toggle("tx",mediaTxOn&&!tb.hidden);tb.textContent=_t(mediaTxOn?"md_txHide":"md_txShow");tb.setAttribute("aria-expanded",mediaTxOn)};
+  tb.onclick=()=>{mediaTxOn=!mediaTxOn;text();mark()};
   const mark=()=>{const m=items[k].merk;mk.hidden=!m||im.naturalWidth<2;if(mk.hidden)return;const w=im.offsetWidth,h=im.offsetHeight;mk.style.cssText=`left:${im.offsetLeft+m[0]*w}px;top:${im.offsetTop+m[1]*h}px;width:${m[2]*w}px;height:${m[3]*h}px`};
   const show=j=>{k=(j+items.length)%items.length;const x=items[k];vel.classList.remove("groot");vel.scrollTo(0,0);mk.hidden=true;im.src=x.bestand;im.alt=lab(x.titel);
-    d.querySelector("header p").innerHTML=slEsc(lab(x.titel))+(x.waar?`<small>${slEsc(lab(x.waar))}</small>`:"");a.hidden=!x.url;if(x.url)a.href=x.url;d.querySelector("footer span").hidden=items.length<2};
+    d.querySelector("header p").innerHTML=slEsc(lab(x.titel))+(x.waar?`<small>${slEsc(lab(x.waar))}</small>`:"");a.hidden=!x.url;if(x.url)a.href=x.url;d.querySelector("footer span").hidden=items.length<2;
+    const t=mediaText(x);tb.hidden=!t;tx.querySelector("p").textContent=t;tx.scrollTop=0;text()};
   im.onload=mark;d._mark=mark;d._go=n=>{if(items.length>1)show(k+n)};
   im.onclick=e=>{const r=im.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,v=vel.getBoundingClientRect();
     if(vel.classList.toggle("groot"))vel.scrollTo(x*im.offsetWidth-(e.clientX-v.left),y*im.offsetHeight-(e.clientY-v.top));mark()};
@@ -3587,7 +3595,9 @@ function firstName(p){if(!p)return"";return ((p.g||p.n||"").replace(/'[^']*'/g,"
 const MEDIA_IMG=/\.(jpe?g|png|gif|webp|avif|bmp|svg)(\?|#|$)/i;
 Object.assign(I18N.nl,{md_tx:"Transcriptie",md_txShow:"Toon de tekst",md_txHide:"Verberg de tekst"});
 Object.assign(I18N.en,{md_tx:"Transcription",md_txShow:"Show the text",md_txHide:"Hide the text"});
-function mediaText(m){return typeof m.transcriptie==="string"?m.transcriptie.trim():""}
+/* the transcription of an image: its own, else that of the same file among anyone's media (Story opens records by their file: a cover, a picture in a chapter, a source) */
+function mediaText(m){const own=x=>typeof x.transcriptie==="string"?x.transcriptie.trim():"",t=own(m);if(t||!m.bestand)return t;
+  for(const p of P)if(!p.living)for(const x of mediaList(p))if(x.bestand===m.bestand&&own(x))return own(x);return ""}
 let mediaTxOn=true; /* the reader's choice: transcription next to the image, or only the image */
 function mediaIsImg(m){return /^data:image\//.test(m.bestand)||MEDIA_IMG.test(m.bestand)}
 /* the portrait: the photo marked _PRIM Y in the GEDCOM ("portret": true), else the first "foto"; never a scan or document */
