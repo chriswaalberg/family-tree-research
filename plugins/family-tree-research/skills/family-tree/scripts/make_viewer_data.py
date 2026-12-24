@@ -786,6 +786,160 @@ def zeitgeist_card_warnings(pl, L):
     return len(out)
 
 
+# ---- a story told as a small book ("boek"/"book" in stories.json): a cover, short chapters, and under each chapter the records it rests on
+BOOK_CHAPTER_MAX = 260   # words per chapter (aim for 60-200)
+BOOK_KEYS = {"cover": "omslag", "subtitle": "sub", "hook": "haak", "teaser": "kaart", "chapters": "hoofdstukken"}
+CHAPTER_KEYS = {"title": "titel", "where": "waar", "text": "tekst", "images": "beelden", "sources": "bronnen"}
+BOOK_IMG_KEYS = {"file": "bestand", "caption": "bijschrift", "paragraph": "alinea", "size": "maat", "marker": "stift", "source": "bron",
+                 "position": "pos", "dimensions": "afm", "mark": "merk", "title": "titel", "where": "waar"}
+IMG_SIZE = {"small": "klein", "narrow": "smal", "wide": "breed", "line": "regel"}
+
+
+def dutch_keys(d, names):
+    return {names.get(k, k): v for k, v in d.items()} if isinstance(d, dict) else {}
+
+
+def lang_paras(t):
+    """{language: [paragraphs]} of a text or {"en": ..., "nl": ...}."""
+    return {k: split_paras(v) for k, v in (t.items() if isinstance(t, dict) else [("", t)])}
+
+
+def scan_mini(path, mark, folder):
+    """A small picture (240 px wide) of the marked part of a scan, or of its top, for the list of sources. Needs Pillow; None without it."""
+    try:
+        from PIL import Image
+        im = Image.open(path)
+        w, h = im.size
+        if mark:
+            x, y, mw, mh = mark
+            cw = min(w, max(mw * w, 0.3 * w)); ch = min(h, max(mh * h, cw * 0.72)); cw = min(w, max(cw, ch / 0.72))
+            cx, cy = (x + mw / 2) * w, (y + mh / 2) * h
+            if mw * w > cw * 0.9: cx = x * w + cw / 2
+        else:
+            cw = w; ch = min(h, w * 0.72); cx, cy = w / 2, ch / 2
+        l, t = max(0, min(w - cw, cx - cw / 2)), max(0, min(h - ch, cy - ch / 2))
+        tag = "-" + "-".join(str(round(v * 100)) for v in mark) if mark else ""
+        name = os.path.splitext(os.path.basename(path))[0] + tag + ".jpg"
+        os.makedirs(os.path.join(folder, "mini"), exist_ok=True)
+        out = os.path.join(folder, "mini", name)
+        if not os.path.isfile(out) or os.path.getmtime(out) < os.path.getmtime(path):
+            im = im.convert("RGB").crop((int(l), int(t), int(l + cw), int(t + ch)))
+            im.thumbnail((240, 240)); im.save(out, "JPEG", quality=78, optimize=True)
+        return "media/mini/" + name
+    except Exception:
+        return None
+
+
+def image_size(path):
+    try:
+        from PIL import Image
+        with Image.open(path) as im: return list(im.size)
+    except Exception:
+        return None
+
+
+def story_book(val, p, scans, media_map):
+    """stories.json "boek"/"book" -> the person's "boek" in data.json. "scan" (a path as in the GEDCOM or media.csv, of anyone in the tree)
+    becomes the published "bestand". Returns (book, warnings)."""
+    warn = []
+    b = dutch_keys(val, BOOK_KEYS)
+
+    def files(x, what):
+        """scan -> published file, with its size and (for a source) a small picture"""
+        x = dutch_keys(x, BOOK_IMG_KEYS)
+        sc = x.pop("scan", None)
+        if sc and not x.get("bestand"):
+            hit = scans.get(str(sc).strip()) or scans.get(os.path.basename(str(sc).strip()))
+            if not hit: warn.append(f"{what}: scan {sc} is not one of the photos/documents in the tree (OBJE)")
+            else:
+                x["bestand"] = hit
+                loc = os.path.join(media_map, os.path.basename(hit)) if media_map else None
+                if loc and os.path.isfile(loc) and not x.get("afm"):
+                    d = image_size(loc)
+                    if d: x["afm"] = d
+        m = x.get("merk")
+        if m is not None and not (isinstance(m, list) and len(m) == 4 and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in m)):
+            warn.append(f"{what}: mark {m} should be [left, top, width, height] as parts of the image (0 to 1)"); x.pop("merk")
+        return x
+
+    langs = set()
+
+    def said(t, what, need=True):
+        """a text in every language of the book"""
+        if isinstance(t, dict):
+            if langs - set(k for k, v in t.items() if v): warn.append(f"{what}: missing in {', '.join(sorted(langs - set(k for k, v in t.items() if v)))}")
+        elif need and not t: warn.append(f"{what} is missing")
+
+    chs = [dutch_keys(c, CHAPTER_KEYS) for c in b.get("hoofdstukken") or []]
+    for c in chs:
+        if isinstance(c.get("tekst"), dict): langs |= set(c["tekst"])
+    out = {}
+    if b.get("omslag"):
+        o = files(b["omslag"], "cover")
+        if o.get("bestand"): out["omslag"] = o
+        said(o.get("alt"), "cover: alt text")
+    for k, need in (("sub", True), ("haak", True), ("kaart", False)):
+        if b.get(k): out[k] = b[k]
+        said(b.get(k), f'"{k}"', need)
+    out["hoofdstukken"] = []
+    for n, c in enumerate(chs, 1):
+        tag = f"chapter {n}"
+        said(c.get("titel"), f"{tag}: title"); said(c.get("waar"), f"{tag}: place and year", False)
+        per = lang_paras(c.get("tekst"))
+        np = max((len(v) for v in per.values()), default=0)
+        if not np: warn.append(f"{tag} has no text")
+        if len({len(v) for v in per.values()}) > 1:
+            warn.append(f"{tag}: not the same number of paragraphs in each language (" + ", ".join(f"{k} {len(v)}" for k, v in per.items()) + ")")
+        for k, v in per.items():
+            nw = sum(len(x.split()) for x in v)
+            if nw > BOOK_CHAPTER_MAX: warn.append(f"{tag}{f' ({k})' if k else ''} has {nw} words (max. {BOOK_CHAPTER_MAX}); split it")
+        h = {k: c[k] for k in ("titel", "waar", "tekst") if c.get(k)}
+        srcs = []
+        for j, x in enumerate(c.get("bronnen") or [], 1):
+            x = files(x, f"{tag}, source {j}")
+            said(x.get("titel"), f"{tag}, source {j}: title")
+            if x.get("bestand") and media_map and re.match(r"^media/[^/]+$", x["bestand"]):
+                mi = scan_mini(os.path.join(media_map, os.path.basename(x["bestand"])), x.get("merk"), media_map)
+                if mi: x["mini"] = mi
+            srcs.append(x)
+        if not srcs: warn.append(f"{tag} names no sources")
+        ims = []
+        for x in c.get("beelden") or []:
+            x = files(x, f"{tag}, image")
+            name = os.path.basename(x.get("bestand") or "?")
+            if not x.get("bestand"): continue
+            if x.get("maat"): x["maat"] = IMG_SIZE.get(x["maat"], x["maat"])
+            if not x.get("alt"): warn.append(f"{tag}, image {name}: no alt text")
+            said(x.get("alt"), f"{tag}, image {name}: alt text", False); said(x.get("bijschrift"), f"{tag}, image {name}: caption", False)
+            al = x.get("alinea")
+            if not isinstance(al, int) or not 0 <= al <= np: warn.append(f"{tag}, image {name}: paragraph {al} does not exist (0 = above the text, up to {np})")
+            if x.get("bron") is not None and not (isinstance(x["bron"], int) and 1 <= x["bron"] <= len(srcs) and srcs[x["bron"] - 1].get("bestand")):
+                warn.append(f"{tag}, image {name}: source {x['bron']} is not a source with a scan in this chapter"); x.pop("bron")
+            ims.append(x)
+        if ims: h["beelden"] = ims
+        if srcs: h["bronnen"] = srcs
+        out["hoofdstukken"].append(h)
+    for w in warn: print(f"  warning, book of {p['n']}: {w}", file=sys.stderr)
+    return out, len(warn)
+
+
+def book_story(b):
+    """The plain story of a book (all chapters after each other) and its images, for everything that reads "verhaal": Cards, search, the List."""
+    chs = b["hoofdstukken"]
+    langs = list(dict.fromkeys(k for c in chs for k in lang_paras(c.get("tekst"))))
+    per = {k: [x for c in chs for x in lang_paras(c.get("tekst")).get(k, [])] for k in langs}
+    text = "\n\n".join(per[""]) if langs == [""] else {k: "\n\n".join(v) for k, v in per.items() if k}
+    imgs, base = [], 0
+    for c in chs:
+        n = max((len(v) for v in lang_paras(c.get("tekst")).values()), default=0)
+        for x in c.get("beelden") or []:
+            imgs.append({"bestand": x["bestand"], "titel": x.get("alt") or "", "alinea": max(1, base + (x.get("alinea") or 1)),
+                         **({"bijschrift": x["bijschrift"]} if x.get("bijschrift") else {}), **({"soort": x["soort"]} if x.get("soort") else {})})
+        base += n
+    return text, imgs
+
+
+
 def story_places(lst):
     """"plekken"/"places" of a story: [{"plaats": "Ahuys", "alinea": 1, "kaart": 1}] or plain strings -> Dutch keys."""
     out = []
@@ -1441,7 +1595,12 @@ def main():
     if a.verhalen:
         with open(a.verhalen, encoding="utf-8") as fh:
             vh = json.load(fh)
-        n_vh = 0
+        n_vh = n_bk = n_bw = 0
+        scans = {}  # every photo and document in the tree: path in the GEDCOM, published path or bare file name -> published path
+        for p in people:
+            for o, v in p.get("_media_orig", {}).items():
+                for k in (o, v): scans[k] = v
+                scans.setdefault(os.path.basename(o), v)
         for key, val in vh.items():
             if key.startswith("_"): continue
             k = key if key.startswith("@") else "@" + key.strip("@") + "@"
@@ -1451,7 +1610,8 @@ def main():
                 if len(c) != 1:
                     print(f"Story skipped, person not found (or not unique): {key}", file=sys.stderr); continue
                 i = c[0]
-            if isinstance(val, dict) and ("tekst" in val or "text" in val):
+            book = (val.get("boek") or val.get("book")) if isinstance(val, dict) else None
+            if isinstance(val, dict) and (book or "tekst" in val or "text" in val):
                 people[i]["verhaal"] = val.get("tekst", val.get("text"))
                 src = val.get("bronnen") or val.get("sources")
                 img = val.get("beelden") or val.get("images")
@@ -1463,6 +1623,12 @@ def main():
                 if plk: people[i]["verhaal_plekken"] = plk
                 if src: people[i]["verhaal_bronnen"] = src
                 if img: people[i]["verhaal_beelden"] = img_kinds(img)
+                if book:  # the story as a small book; without a "text" of its own the chapters are the story
+                    people[i]["boek"], w = story_book(book, people[i], scans, a.media_map)
+                    n_bk += 1; n_bw += w
+                    if not people[i]["verhaal"]:
+                        people[i]["verhaal"], im = book_story(people[i]["boek"])
+                        if im and not img: people[i]["verhaal_beelden"] = im
                 w = when_of(val.get("bijgewerkt") or val.get("updated") or "")  # when the story was written or last edited
                 if w: people[i]["_story_when"] = w
             else:
@@ -1476,12 +1642,12 @@ def main():
                 hit = orig.get(sc) or next((v for k, v in orig.items() if v == sc or os.path.basename(k) == os.path.basename(sc)), None)
                 if hit: b["scan"] = hit
                 else: print(f"  warning, story image of {p['n']}: \"scan\": {sc} is not one of this person's photos/documents (OBJE)", file=sys.stderr)
-        n_warn = sum(story_image_warnings(p, p["verhaal_beelden"]) for p in people if p.get("verhaal_beelden"))
-        n_warn += sum(story_clipping_warnings(p) for p in people if p.get("verhaal"))
+        n_warn = sum(story_image_warnings(p, p["verhaal_beelden"]) for p in people if p.get("verhaal_beelden") and not p.get("boek"))
+        n_warn += sum(story_clipping_warnings(p) for p in people if p.get("verhaal") and not p.get("boek"))
         n_cw = sum(story_card_warnings(p) for p in people if p.get("verhaal"))
         n_kv = sum(1 for p in people if p.get("verhaal_kaarten"))
-        print(f"Stories: {n_vh} read, {n_kv} with cards" + (f", {n_warn} warning(s) about story images" if n_warn else "")
-              + (f", {n_cw} warning(s) about cards" if n_cw else "") + (" (see above)" if n_warn or n_cw else ""))
+        print(f"Stories: {n_vh} read, {n_kv} with cards" + (f", {n_bk} as a book" if n_bk else "") + (f", {n_bw} warning(s) about books" if n_bw else "") + (f", {n_warn} warning(s) about story images" if n_warn else "")
+              + (f", {n_cw} warning(s) about cards" if n_cw else "") + (" (see above)" if n_warn or n_cw or n_bw else ""))
         if n_vh: print("  Card budget per person (exact, with zeitgeist): open the viewer with #kaartbudget (or #cardbudget) at the end of the address")
 
     for p in people: p.pop("_media_orig", None)
@@ -1567,7 +1733,7 @@ def main():
         j = st.pop()
         for q in (people[j]["f"], people[j]["m"]):
             if q >= 0 and q not in anc: anc.add(q); st.append(q)
-    bare = [people[j] for j in sorted(anc) if not people[j].get("levend") and not (people[j].get("bronnen") or people[j].get("verhaal_bronnen")
+    bare = [people[j] for j in sorted(anc) if not people[j].get("levend") and not (people[j].get("bronnen") or people[j].get("verhaal_bronnen") or people[j].get("boek")
             or any(m.get("soort") in ("scan", "document", "krant") for m in people[j].get("media", [])))]
     if bare:
         print(f"  warning: {len(bare)} direct ancestor(s) without a source of their own (no SOUR in the GEDCOM, no scan or document, "

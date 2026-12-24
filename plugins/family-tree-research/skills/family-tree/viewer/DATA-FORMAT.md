@@ -175,8 +175,40 @@ For most people the viewer writes a text from the data (birth, age at the child'
 
 | `verhaal_plekken` | list | Places the story points at, for its map (input key `plekken` or `places`): `[{"plaats": "Ahuys", "alinea": 1, "kaart": 1}]` (`plaats` = place, `alinea` = paragraph, `kaart` = card of `verhaal_kaarten`, both 1-based like story images; optional `jaar` (year) and `bijschrift` (caption, text or `{"en": …, "nl": …}`)). Every map gets a sentence that says why: with a `bijschrift` that is the caption, under the map in Story and in Cards (the place to say what is uncertain: "Probably his birthplace."); without one, "Around {jaar} the story takes place in {place}", or without `jaar` "Part of the story takes place in {place}". Use it for a place the story mentions that is not a birth place or home in the tree (a port someone sailed from, a town abroad). Every `plaats` needs coordinates (see "Coordinates"). Plain strings work too: `"plekken": ["Ahuys"]`. |
 | `verzamelkaart` | `false` | Only when a story turns the journey map off (input key `verzamelkaart` or `journey_map`, value `false`): Story and Cards then show one map per place abroad, as before. |
+| `boek` | object | The story as a small book, see "A story as a book" below. |
 
 A sibling with their own story appears as "Remarkable relative" with the ancestor on the trail.
+
+### A story as a book (`boek`)
+
+With a `boek` (input key `boek` or `book`) the Story view shows this person as a small book instead of one long text: a cover, a bar that says which chapter you are in, short chapters with their images, and under each chapter "How we know this" with the records it rests on. What the viewer adds by itself (the generated facts, certainty, maps, zeitgeist, own sources) folds up under the last chapter. The trail doesn't change: after the book the reader chooses father or mother, as with everybody else. Cards keep using `verhaal_kaarten` and `verhaal_beelden`.
+
+English and Dutch keys both work in the input; `make_viewer_data.py` stores the Dutch ones.
+
+| English | Dutch (stored) | Meaning |
+|---|---|---|
+| `cover` | `omslag` | `{"file" or "scan", "alt", "position", "caption"}`; `position` (`pos`) is the part that must stay in sight, like CSS object-position: `"70% 30%"`. Without a cover the book opens on its colour only. |
+| `subtitle` | `sub` | One line under the name: occupation, place, years. |
+| `hook` | `haak` | One or two sentences on the cover: a concrete moment from the story. |
+| `teaser` | `kaart` | Optional. The line on the small card, where the reader chooses this parent or meets this brother or sister. Without it the hook is used. |
+| `chapters` | `hoofdstukken` | The chapters, in order of time. |
+
+A chapter: `title` (`titel`), `where` (`waar`: place and year), `text` (`tekst`; blank line = new paragraph), `images` (`beelden`), `sources` (`bronnen`).
+
+An image in a chapter:
+
+| English | Dutch (stored) | Meaning |
+|---|---|---|
+| `file` / `scan` | `bestand` / `scan` | `file`: the published path (`media/verhalen/x.jpg`). `scan`: a photo or document that is already in the tree, by its path in the GEDCOM or media.csv, also one that hangs with someone else; the script turns it into the published file. |
+| `paragraph` | `alinea` | After which paragraph of this chapter (1-based; 0 = above the text). |
+| `alt`, `caption`, `maker` | `alt`, `bijschrift`, `maker` | What is on it (always), the caption, and the credit (small, after the caption). |
+| `size` | `maat` | `small` (`klein`), `narrow` (`smal`), `wide` (`breed`) or `line` (`regel`: one line of handwriting). |
+| `marker` | `stift` | A highlighted spot that is drawn when the image comes into view: `[left, top, width, height]` as parts of the image, 0 to 1. |
+| `source` | `bron` | Which source of this chapter (1-based) a tap opens: the whole record. Without it a tap shows the image itself. |
+
+A source under a chapter: `title` (`titel`), `where` (`waar`: archive and number), then the best there is: `scan` or `file` (a tap opens our own image, with `mark` (`merk`) highlighted: the lines the chapter rests on, `[left, top, width, height]`), and `url` for "At the archive". With only a `url` it is a link; with neither it is a plain line ("Told by …"). The script makes a small picture (`mini`) of the marked part with Pillow, and fills in the size (`afm`) so the page doesn't jump.
+
+Every text may be plain or `{"en": …, "nl": …}`. Without a `text` of its own, `verhaal` is filled with the chapters after each other (for search, the List and Cards), and `verhaal_beelden` with their images when there are none. The script warns (no error) about a chapter over 260 words or without sources, paragraphs that differ in number per language, a missing translation or alt text, a scan that isn't in the tree, and a paragraph or source number that doesn't exist. The example family has one: Jozef Peeters in `examples/example-stories.json`.
 
 Give every story `"bijgewerkt": "2026-11-23 14:35"` (or `updated`) when you write or change it: the List view counts it as the person's last change.
 

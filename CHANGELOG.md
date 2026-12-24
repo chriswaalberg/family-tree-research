@@ -4,6 +4,7 @@ One line per version from 0.9.38 on; older versions are in the git history (`git
 
 ## Unreleased (goes into the next version)
 
+- **A story as a small book.** Someone's own story can now be a book (`book` in stories.json): a cover, short chapters in order of time, and under each chapter the records it rests on. A tap on a record opens your own scan with the lines that matter marked. The trail stays: after each person you choose father or mother, now with their cover. Old stories and Cards work as before. New writing rules in SKILL.md ("Stories"), the format in DATA-FORMAT.md, an example (Jozef Peeters) in the example family, and `standalone_viewer.py` puts the images of a book in the file too.
 - `archives.py oa scans`/`oa show` also find scans from Erfgoed Leiden (IIIF image service) and SchiedamGEN (direct scan links) through Open Archives; before, those records said "0 scans". sources.md updated.
 - `archives.py` (`oa scans`, `saa`) fetches Memorix scans through IIIF at up to 5000 px instead of the 1920×1080 thumbnail (falls back to it): Amsterdam, Brabant (BHIC) and Gouda church-book scans came in at 1080 px high, too small to read old handwriting or crop one entry from.
 
