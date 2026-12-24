@@ -18,6 +18,7 @@ Screenshots, what you get, how sure you can be, and installing with automatic up
 
 - `skills/family-tree/SKILL.md`: the instructions Claude follows, with `references/` for onboarding, research, sources per country, the scripts and the viewer.
 - `skills/family-tree/scripts/`: the tools Claude runs (building and checking the family tree, searching archives, building the viewer). Python 3.8+, standard library only.
+- `agents/source-checker.md`: the second pair of eyes. After every research round this agent reads the sources again, before new people are added.
 - `skills/family-tree/viewer/`: the viewer (`index.html`) and its data format (`DATA-FORMAT.md`).
 - `skills/family-tree/examples/`: a small, fictional example family.
 

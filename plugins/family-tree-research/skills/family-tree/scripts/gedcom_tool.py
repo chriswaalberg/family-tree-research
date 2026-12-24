@@ -1696,6 +1696,16 @@ def cmd_rebuild(a):
         print(f"rejected: {len(rb.rejected)} link(s), {len(rb.gone_people)} person(s), {len(rb.gone_events)} event(s) -> {a.rejected}")
     if a.media:
         cmd_media(argparse.Namespace(gedcom=a.output, csv=a.media, output=a.output))
+    if files:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I leaves this folder out
+        try:
+            import check_sources  # here, not at the top: it imports this file
+            todo, changed = check_sources.unchecked(a.rounds)
+        except ImportError:  # an older copy of the scripts in a tree's folder
+            todo, changed = [], []
+        if todo or changed:
+            print("Not checked by another agent yet: round(s) " + ", ".join(map(str, sorted(set(todo + changed))))
+                  + ". Do that before the next round (research.md, \"The independent check\").")
 
 
 def main():

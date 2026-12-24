@@ -24,6 +24,7 @@ It works in **English and Dutch**. My favourite part is the Story view.
 AI can make things up, and in genealogy that's the last thing you want. So the plugin is strict by design:
 
 - A parent only counts as *certain* when a record names them **and** something ties it to your ancestor: an age that fits, the right spouse, the parent as a witness. A matching name isn't enough, and Claude checks for a namesake in the same village first.
+- After every research round, a second agent reads the sources again without knowing what the first one concluded. Mistakes are fixed before any new people are added.
 - Other people's online trees are clues, never proof.
 - Your original GEDCOM is never changed. Every research round is saved separately, so a mistake can always be undone, and a link that was thrown out doesn't sneak back in.
 - Searches that found nothing are written down too, so nobody repeats them.
