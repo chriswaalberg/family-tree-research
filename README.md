@@ -6,13 +6,13 @@
 
 It started with an old Ancestry export and a family story about the Swedish origin of our surname. I asked Claude to check it. It went through every link and found a lot of new ancestors, each one with a record to back it up. Then I turned that way of working into a plugin, so you can do the same.
 
-![Three views side by side. Story: a grandfather's chapter with his story, how sure it is, and a map of his town. Insta: the same story as full-screen cards, here life in his town over a 1955 photo. Family tree, fan view: all ancestors over 8 generations. Fictional example families that come with the plugin.](docs/screenshots/views.png)
+![Three views side by side. Story: a chapter from a grandfather's booklet, with the line in the register it rests on marked. Insta: another grandfather's life as full-screen cards, here his town over a 1955 photo. Family tree, fan view: all ancestors over 8 generations. Fictional example families that come with the plugin.](docs/screenshots/views.png)
 
 ## What you get
 
 - **A research partner with good habits.** You start with what you know (yourself, your parents, your grandparents) or a GEDCOM export from Ancestry or MyHeritage. Claude searches public archives generation by generation and reads the old handwriting for you.
 - **Proof for every ancestor.** Nobody enters your tree without a record. Every link says how sure it is (certain, probable, possible) and why, in one plain sentence, with the scan of the record right on the person.
-- **A story, not just a chart.** Walk back through the generations and read how each of them lived, with old prints, local events and maps of their town. Or play it as full-screen cards, made for the relatives who won't read.
+- **A story, not just a chart.** Walk back through the generations and read about each of them in a few short chapters, with old prints, local events, maps of their town and the records it rests on. Or play it as full-screen cards, made for the relatives who won't read.
 - **A family tree to explore.** Fan, family tree, descendants, a map that plays your family's moves through the years, and a list of everyone.
 - **A Mysteries page.** The biggest open questions in plain words, with what would settle them and what a relative could look for. Who has the family bible?
 - **One file to share.** The whole viewer fits in a single HTML file you can email to the family.

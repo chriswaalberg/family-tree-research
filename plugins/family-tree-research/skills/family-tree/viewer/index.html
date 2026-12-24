@@ -604,7 +604,7 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 @media (max-width:760px){
   .vh-ch.bk{margin:22px 0 60px}
   .bk-cover{grid-template-columns:minmax(0,1fr);grid-template-rows:min(50svh,440px) auto;border-radius:10px;min-height:0}
-  .bk-cover.klein{grid-template-rows:min(34svh,280px) auto}.bk-by i{font-size:84px}.bk-plate i{font-size:108px}.bk-plate.pl i{font-size:52px}
+  .bk-cover.klein{grid-template-rows:min(34svh,280px) auto}.bk-by i{font-size:84px}.klein .bk-by i{font-size:68px;margin-bottom:8px}.bk-by p span{display:none}.bk-plate i{font-size:108px}.bk-plate.pl i{font-size:52px}
   .bk-t{padding:26px 20px 32px}.bk-t h3{font-size:clamp(36px,calc(150cqw/var(--n)),64px)}.bk-hook{margin:18px 0 22px}
   .bk-ch>p{font-size:18px}.bk-ch>:not(figure),.bk-ch figcaption,.bk-warn,.bk-more .bk-mi{padding-inline:8px}.bk-ch>figure{margin-block:28px}
   .bk-more>summary{padding-inline:8px}.bk-bar{gap:10px}
@@ -1105,7 +1105,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.131",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.132",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2077,7 +2077,7 @@ function bkSubOf(p){if(p.living)return"";const y=(d,v)=>{const x=vhDate(d);retur
    else a plate with the year. {src, afm, jaar (a big year on it, so nobody takes it for a portrait), cap, akte} */
 function bkFace(i,tg){const p=P[i],o=bkHas(p)&&p.boek.omslag,yr=p.living||!p.by?"":String(p.by);if(o&&o.bestand)return {src:o.bestand,pos:o.pos,cap:o.bijschrift?vhMd(lab(o.bijschrift)):"",alt:lab(o.alt)};
   if(p.living)return {jaar:""};const ml=mediaList(p).filter(mediaIsImg),por=portraitOf(ml);if(por)return {src:por.bestand,cap:por.titel?slEsc(por.titel):"",alt:mediaName(por),m:por};
-  const pic=b=>{const t=lab(b.titel)||"",c=lab(b.bijschrift)||"",m=[t,b.maker,b.datering].filter(Boolean).join(" · ");return {src:b.bestand,jaar:yr,alt:t,b,cap:`${c&&c.length<=BKA.CAP?slEsc(c)+" ":""}<small>${slEsc(m)}</small>`}};
+  const pic=b=>{const t=lab(b.titel)||"",c=lab(b.bijschrift)||"",m=[t,b.maker,b.datering].filter(Boolean).join(" · ");return {src:b.bestand,jaar:yr,alt:t,b,cap:`${c&&c.length<=BKA.CAP?`<span>${slEsc(c)} </span>`:""}<small>${slEsc(m)}</small>`}};
   const im=(p.verhaal_beelden||[]).find(b=>b&&b.bestand&&!SW_PAPER.test(b.soort||"")&&!/\bis niet\b|\bis not\b/i.test(lab(b.bijschrift)||""));if(im)return pic(im); /* never one whose caption says it is somebody else ("this is not him") */
   if(tg&&tg.length)return Object.assign(pic(tg[0]),{tg:tg[0]});
   const D0=bkDocs(p),d=D0.find(x=>x.own&&x.k==="b")||D0.find(x=>x.own)||D0[0];if(d)return {src:d.m.bestand,jaar:yr,akte:1,cap:slEsc(d.head),alt:d.head};
@@ -2246,7 +2246,7 @@ function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
     else if(b.dataset.bh!=null){vhScrollTo(b.closest(".bk-b").querySelector(`.bk-ch[data-h="${b.dataset.bh}"]`))}
     else if(b.dataset.bs){const [h,j]=b.dataset.bs.split(":").map(Number),src=bkOf(+b.closest(".bk-b").dataset.bi).hoofdstukken[h].bronnen,it=src.filter(x=>x.bestand);bkView(it,Math.max(0,it.indexOf(src[j])))}
     else if(b.dataset.tgimg){mediaView(vhScanItems(b.dataset.tgimg,b.dataset.scan,b.dataset.tgt),0)}
-    else if(b.dataset.bf){mediaView([{bestand:b.dataset.bf,titel:b.querySelector("img").alt}],0)}
+    else if(b.dataset.bf){const c=b.matches(".bk-pf")&&b.parentNode.querySelector(".bk-by p");mediaView([{bestand:b.dataset.bf,titel:c?c.textContent:b.querySelector("img").alt}],0)}
     else if(b.dataset.bm){const m=b.closest(".vh-ch").querySelector(".bk-more");m.open=true;vhScrollTo(m)}
     else if(b.dataset.bo){const [j,a]=b.dataset.bo.split(":").map(Number),el=b.closest(".bk-sib"),bx=el.querySelector(".bk-in"),op=bx.hidden,btn=el.querySelector(".bk-sc [data-bo]");
       S.sib=op?j:null;bx.innerHTML=op?bkSibIn(j,a):"";bx.hidden=!op;btn.textContent=_t(op?"bk_sib_x":"bk_sib_go",vhPro(P[j]));btn.setAttribute("aria-expanded",op);if(op)bkMove(bx);vhScrollTo(op?bx:el)}
