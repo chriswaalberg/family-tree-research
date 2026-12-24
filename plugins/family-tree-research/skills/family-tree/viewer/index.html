@@ -428,41 +428,16 @@ main{padding-top:6px}
 .vh-rc:hover{background:#eadfcb;color:var(--walnut)}
 .vh-rc.on{color:var(--walnut);font-weight:600;background:#e6d6b8}
 .vh-ra{flex:none;color:#b8a88f;font-size:13px}
-.vh-ch{position:relative;padding:0 0 22px 58px}
-/* the year: a big number standing in the left margin, half behind the card, in the colour of the line */
-.vh-dot{position:absolute;left:-22px;top:2px;z-index:0;writing-mode:vertical-rl;transform:rotate(180deg);font:800 96px/1 Fraunces,Georgia,serif;
-  font-variant-numeric:lining-nums;letter-spacing:-.02em;color:var(--lc,var(--gold));opacity:.3;pointer-events:none}
-.vh-card{position:relative;z-index:1;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--lc,var(--gold));border-radius:14px;box-shadow:var(--shadow-card);padding:16px 20px 18px}
+.vh-ch{position:relative}
 .vh-k{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#9c7633;font-weight:600}
-.vh-card h3{margin:4px 0 4px;line-height:1.2;position:relative}
 button.vh-nm{cursor:pointer}.vh-nm{border:0;background:none;padding:0;text-align:left;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:23px;color:var(--walnut);font-variation-settings:"opsz" 72}
 button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);text-underline-offset:4px}
 .vh-facts{font-size:12.5px;color:#7d6b59;line-height:1.55;font-variant-numeric:tabular-nums}
-.vh-txt p,.vh-sib:not(.bk-sib) p{font-family:Literata,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:16.5px;line-height:1.65;margin:.55em 0;color:#2f241c}
-.vh-txt a,.vh-sib:not(.bk-sib) a,.vh-src a,.vh-cx a{color:#8a5a1c;text-decoration:underline;text-underline-offset:2px}
-.vh-txt p.vh-note{font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.5;color:#7d6b59;padding:8px 12px;background:#f6eedf;border-radius:8px}
 .vh-media{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
-/* the portrait as a polaroid: square corners, a white border with a wide bottom for the caption, a slight tilt; above the name on phones */
-.vh-por{float:right;display:block;width:180px;margin:2px 0 14px 22px;padding:8px 8px 0;border:0;border-radius:0;background:#fffdf8;cursor:pointer;
-  box-shadow:0 3px 12px rgba(70,45,20,.22),0 0 0 1px rgba(70,45,20,.07);transform:rotate(1.6deg);transition:transform .2s,box-shadow .2s}
-.vh-por img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;background:#efe9df;border-radius:0}
-.vh-por-c{display:block;min-height:34px;padding:7px 2px 9px;font:italic 12px/1.3 Georgia,serif;color:#6f5f4d;text-align:center}
-.vh-por:hover{transform:rotate(1.6deg) translateY(-2px);box-shadow:0 8px 20px rgba(70,45,20,.26),0 0 0 1px rgba(70,45,20,.07)}
-.vh-por:focus-visible{outline:2px solid #c9a04a;outline-offset:4px}
-@media (max-width:560px){.vh-por{float:none;width:170px;margin:4px auto 18px}}
 .vh-mt{border:0;padding:0;cursor:pointer;width:76px;height:76px;border-radius:8px;overflow:hidden;background:#f1e8d8;box-shadow:0 1px 3px rgba(70,45,20,.2);font:600 14px Inter,system-ui,sans-serif;color:#7d6b59}
 .vh-mt img{width:100%;height:100%;object-fit:cover;display:block}
 .vh-mt:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(70,45,20,.25)}
-.vh-tg{margin:16px 0 6px;padding:4px 16px 12px;border-radius:12px;background:#f5eddf;border:1px solid #e6d6b8}
-.vh-tg>.vh-k{margin:12px 0 2px}
-.vh-tg p{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:15.5px;line-height:1.62;margin:.45em 0;color:#2f241c}
-.vh-fig{margin:12px 0 6px}
-.vh-fk{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#9c7633;margin:0 0 6px}
-.vh-fimg{border:0;padding:0;display:block;width:100%;background:#ece2cf;border-radius:8px;cursor:zoom-in;overflow:hidden}
-.vh-fimg img{display:block;width:100%;max-height:380px;object-fit:contain}
-.vh-fig figcaption{font-size:12.5px;line-height:1.5;color:#6b5a48;margin-top:6px}
-.vh-fig figcaption span{display:block;margin-top:2px;font-style:italic}
-.vh-fig figcaption a,.vh-ev a{color:#8a5a1c;text-decoration:underline;text-underline-offset:2px}
+.vh-ev a{color:#8a5a1c;text-decoration:underline;text-underline-offset:2px}
 .vh-ev{list-style:none;margin:4px 0 0;padding:0}
 .vh-ev li{display:flex;gap:12px;padding:7px 0;border-top:1px dashed #e0cfb0;font-size:14px;line-height:1.5;color:#3b2a20}
 .vh-ev li:first-child{border-top:0}
@@ -494,10 +469,10 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .vh-opt{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border-radius:10px;border:1px solid var(--line);background:#fffdf8;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s;font-family:Inter,system-ui,sans-serif}
 .vh-opt:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(70,45,20,.16);border-color:#cdb58a}
 .vh-opt.rec{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(220,181,106,.22)}
-.vh-face{display:grid;place-items:center;height:210px;flex:none;overflow:hidden;border-radius:9px 9px 0 0;background:#2b1f17}
+.vh-face{display:grid;place-items:center;height:250px;flex:none;overflow:hidden;border-radius:9px 9px 0 0;background:#2b1f17}
 .vh-face img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:sepia(.35);transition:filter .6s,transform .8s cubic-bezier(.2,.7,.2,1)}
 .vh-opt:hover .vh-face img{filter:none;transform:scale(1.03)}
-.vh-fy{position:relative}.vh-fy::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,31,23,.12) 20%,rgba(43,31,23,.86))}.vh-fy i{position:absolute;z-index:1;left:16px;bottom:12px}
+.vh-face{position:relative}.vh-fy:not(:has(.bk-plate))::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,31,23,.12) 20%,rgba(43,31,23,.86))}.vh-fy>i{position:absolute;z-index:1;left:16px;bottom:12px}.vh-face .bk-plate{gap:0;padding:8px}.vh-face .bk-plate i{font-size:68px;line-height:1}.vh-face .bk-plate::before{inset:10px;outline:0}
 .vh-face i{font:600 68px/1 Fraunces,Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:-.02em;color:color-mix(in srgb,var(--fc,var(--gold)) 45%,#f3e6cf)}
 .vh-ot{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px;flex:1}
 .vh-opt .tease{font:400 16px/1.5 Literata,"Iowan Old Style",Palatino,Georgia,serif;color:#3b2a20;margin:6px 0 4px}
@@ -508,39 +483,51 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .vh-star{position:absolute;z-index:1;right:12px;top:-10px;background:var(--gold2);color:var(--walnut);font:700 10.5px/1 Inter,system-ui,sans-serif;padding:4px 8px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .vh-took{margin-top:18px;font-size:14px;color:#7d6b59;text-align:center}
 .vh-link{border:0;background:none;padding:0;color:#8a5a1c;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font:inherit}
-.vh-end{margin-top:18px;padding:16px;border:1.5px dashed #cdb58a;border-radius:12px;text-align:center;background:#fbf5ea}
+.vh-end{margin:40px auto 0;max-width:760px;padding:16px;border:1.5px dashed #cdb58a;border-radius:12px;text-align:center;background:#fbf5ea}
 .vh-end p{margin:6px 0 10px;font-size:14.5px;color:#3b2a20}.vh-end p.sm{font-size:13px;color:#7d6b59;margin-bottom:8px}
 .vh-end .vh-alts,.vh-end .vh-acts{justify-content:center;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.vh-new .vh-card,.vh-new .bk-cover{animation:vhIn .5s ease-out both}
+.vh-new .bk-cover{animation:vhIn .5s ease-out both}
 @keyframes vhIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.vh-new .vh-card,.vh-new .bk-cover{animation:none}}
+@media (prefers-reduced-motion:reduce){.vh-new .bk-cover{animation:none}}
 @media (max-width:560px){
   .topband .tabs{max-width:100%;min-width:0}.topband .tabs>[role=tablist]{max-width:100%;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}.topband .tabs>[role=tablist]::-webkit-scrollbar{display:none}
   .topband .tabs>[role=tablist]>[role=tab]{padding:7px 6px;font-size:13px;flex:none}
   .vh-head,.vh-route{padding-left:0}.vh-head h2{font-size:25px}
-  .vh-ch{padding-left:40px}.vh-dot{left:-12px;font-size:62px}
-  .vh-card{padding:14px 14px 16px}.vh-nm{font-size:20px}.vh-txt p,.vh-sib:not(.bk-sib) p{font-size:16px}
-  .vh-fork{margin-left:-34px}.bk .vh-fork{margin-left:0}
+  .vh-nm{font-size:20px}
   .vh-fork .opts,.vh-fork.one .opts{grid-template-columns:minmax(0,1fr);gap:16px}
-  .vh-opt{flex-direction:row}.vh-face{width:104px;height:auto;min-height:132px;border-radius:9px 0 0 9px}.vh-face i{font-size:40px}.vh-fy i{left:0;right:0;bottom:12px;text-align:center}.vh-ot{padding:12px 14px 14px;min-width:0}
+  .vh-opt{flex-direction:row}.vh-face{width:104px;height:auto;min-height:132px;border-radius:9px 0 0 9px}.vh-face i,.vh-face .bk-plate i{font-size:40px}.vh-fy>i{left:0;right:0;bottom:12px;text-align:center}.vh-ot{padding:12px 14px 14px;min-width:0}
   .vh-route{padding-left:6px;padding-right:10px}
 }
 .vh-evl{display:block;margin-top:3px;font-size:13px;color:#7a6050}
 /* ===== BOEK (a story as a small book) ===== */
-.vh>.vh-ch.bk{padding:0;margin:34px 0 76px}
-.vh-ch.bk,.bk-sib{--bk-soft:#6f5b47;--bk-gold:#8f6420;color:#2f241c}
+.vh-ch.bk{margin:34px 0 76px}
+.vh-ch.bk{--bk-soft:#6f5b47;--bk-gold:#8f6420;color:#2f241c}
 .bk-b{container-type:inline-size}
 .bk-cover{background:#2b1f17;color:#f6ead6;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:min(620px,82svh);box-shadow:0 14px 40px rgba(50,30,10,.2)}
 .bk-pic{position:relative;overflow:hidden;min-height:0}
 .bk-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:sepia(.35) contrast(1.02)}
+.bk-pf{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+/* no portrait: another picture with the year on it; a record is darker, so it reads as handwriting on a cover and not as a page to read */
+.bk-pic.akte img,.vh-face.akte img{object-position:0 0;filter:sepia(.7) brightness(.72) contrast(1.05)}
 .vh-new .bk-pic img{animation:bkZoom 9s ease-out both}
 @keyframes bkZoom{from{transform:scale(1.08)}to{transform:none}}
-.bk-by{position:absolute;left:0;right:0;bottom:0;margin:0;padding:52px 20px 14px;font:400 14px/1.4 Literata,Georgia,serif;color:#f6ead6;background:linear-gradient(transparent,rgba(25,16,10,.8) 45%,rgba(25,16,10,.92))}
+.bk-by{position:absolute;left:0;right:0;bottom:0;padding:52px 20px 14px;font:400 14px/1.4 Literata,Georgia,serif;color:#f6ead6;background:linear-gradient(transparent,rgba(25,16,10,.8) 45%,rgba(25,16,10,.92));pointer-events:none}
+.bk-by p{margin:0}.bk-by small{font-size:.93em;opacity:.85}
+.bk-by i,.bk-plate i{display:block;font:600 clamp(76px,19cqw,168px)/.86 Fraunces,Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:-.045em;color:color-mix(in srgb,var(--lc,var(--gold)) 38%,#f8ecd6)}
+.bk-by i{margin:0 0 12px -.04em;font-size:clamp(68px,14cqw,128px)}
+/* the plate for someone without any picture: the year (else the place) like the title page of an old book */
+.bk-plate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;
+  background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--fc,var(--lc,var(--gold))) 34%,#3a2a1f),#251a13)}
+.bk-plate::before{content:"";position:absolute;inset:18px;border:1px solid rgba(246,234,214,.26);outline:1px solid rgba(246,234,214,.13);outline-offset:-6px;border-radius:3px;pointer-events:none}
+.bk-plate.pl i{font-size:clamp(38px,8cqw,76px);line-height:1.04;letter-spacing:-.02em;max-width:92%;text-wrap:balance;overflow-wrap:anywhere}
+.bk-plate em{font:italic 400 19px/1.3 Literata,Georgia,serif;color:#dcc7a5}
 .bk-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:44px clamp(22px,4.6vw,56px)}
 .bk-rel{font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--gold2)}
 .bk-t h3{font:600 clamp(38px,calc(66cqw/var(--n)),84px)/1.02 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:10px 0 14px;color:inherit;overflow-wrap:anywhere}
 .bk-full{font:400 16px/1.45 Literata,Georgia,serif;color:#d9c3a0;margin:0}.bk-full .aka{color:inherit}.bk-full .nw{white-space:nowrap}
 .bk-full .vh-lnk{color:#a58c68}.bk-full .vh-lnk:hover,.bk-full .vh-lnk:focus-visible{color:#2b1f17;background:#e3c07c}
+/* a short booklet: a lower cover, so the page itself starts in sight */
+.bk-cover.klein{min-height:min(400px,56svh)}.bk-cover.klein .bk-t{padding-block:30px}.bk-full+.bk-go{margin-top:24px}
 .bk-hook{font:italic 400 clamp(20px,2.2vw,24px)/1.45 Fraunces,Georgia,serif;margin:26px 0 28px;max-width:24em}
 .bk-go{border:0;cursor:pointer;color:#2b1f17;background:#e3c07c;font:500 17px/1.2 Literata,Georgia,serif;padding:13px 24px;border-radius:999px;transition:transform .2s}
 .bk-go:hover{transform:translateY(-2px)}
@@ -560,17 +547,22 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .bk-h h4{font:600 clamp(31px,5vw,48px)/1.08 Fraunces,Georgia,serif;text-wrap:balance;margin:8px 0 12px;color:var(--walnut)}
 .bk-ch>p{font:400 19px/1.7 Literata,"Iowan Old Style",Palatino,Georgia,serif;margin:0 auto 1.05em;color:#2f241c;hanging-punctuation:first}
 .bk-ch>p.eerste::first-letter{font:600 3.5em/.8 Fraunces,Georgia,serif;float:left;padding:.07em .1em 0 0;color:var(--bk-gold)}
-.bk-ch>p a{color:var(--bk-gold);text-decoration:underline;text-underline-offset:3px}
-.bk-ch>figure{margin:36px auto;max-width:860px}.bk-ch>figure.smal{max-width:610px}.bk-ch>figure.klein{max-width:340px}
+.bk-ch>p b{font-weight:inherit}.bk-ch>p a{color:var(--bk-gold);text-decoration:underline;text-underline-offset:3px}
+.bk-ch>p.vh-mw{margin-top:1.4em}.bk-ch>.bk-note{font-size:16px;line-height:1.6;color:var(--bk-soft)}
+.bk-ch>figure{margin:36px auto;max-width:860px}.bk-ch>figure.knip .bk-f{aspect-ratio:8/5}.bk-ch>figure.knip .bk-f img{height:100%;object-fit:cover;object-position:50% 0}
+.bk-ch>figure.vh-map{max-width:480px}.bk-ch .vh-map figcaption small{display:block}.bk-ch>figure.smal{max-width:610px}.bk-ch>figure.klein{max-width:340px}
 .bk-f{position:relative;display:block;width:100%;padding:0;border:0;background:none;overflow:hidden;border-radius:4px;box-shadow:0 10px 34px rgba(50,30,10,.16);cursor:zoom-in}
 .bk-f img{display:block;width:100%;height:auto}
 @media (max-width:560px){.regel .bk-f img{height:68px;object-fit:cover;object-position:7% 50%}}
 .vh figcaption small{font-size:.86em;opacity:.8}
 .bk-ch figcaption{font:400 15px/1.5 Literata,Georgia,serif;color:var(--bk-soft);margin:12px auto 0;max-width:610px}
 .bk-ch figcaption a{color:var(--bk-gold);text-decoration:underline;text-underline-offset:2px}
+/* what happened around that time: years in the margin, under the chapter's own text */
+.bk-tijd{margin-top:38px;border-top:1px solid var(--line);padding-top:14px}.bk-tijd h5,.bk-src h5{font:400 15px/1.4 Literata,Georgia,serif;color:var(--bk-soft);margin:0 0 8px}
+.bk-tijd .vh-ev li{font:400 17px/1.55 Literata,Georgia,serif;border-top:0;padding:6px 0}.bk-tijd .vh-ev li b{font:600 17px/1.55 Fraunces,Georgia,serif;color:var(--bk-gold);min-width:52px}.bk-tijd .vh-ev a{font-size:14px;color:var(--bk-gold)}
+.bk-src .vh-link{font:400 15px/1.4 Literata,Georgia,serif;padding:10px 0}
 .bk-stift{position:absolute;background:#f1c75c;mix-blend-mode:multiply;opacity:.75;transform-origin:left;border-radius:3px;transform:rotate(-.4deg)}
 .bk-src{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
-.bk-src h5{font:400 15px/1.4 Literata,Georgia,serif;color:var(--bk-soft);margin:0 0 8px}
 .bk-src ul{list-style:none;margin:0;padding:0}.bk-src li+li{border-top:1px solid var(--line)}
 .bk-src li>*{display:flex;align-items:center;gap:14px;width:100%;padding:9px 0;text-align:left;font:400 16px/1.35 Literata,Georgia,serif;color:#2f241c;background:none;border:0;text-decoration:none}
 .bk-src button{cursor:pointer}
@@ -591,7 +583,7 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .bk-sc{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:center;max-width:662px;margin:0 auto;padding:14px;border-radius:12px;background:linear-gradient(160deg,#fbf2df,#f5e7cb);border:1px solid #e3c98f}
 .bk-sc .vh-face{height:168px;border-radius:3px 6px 6px 3px;box-shadow:0 6px 16px rgba(50,30,10,.25)}
 .bk-sib .bk-sc p{font:400 16px/1.5 Literata,Georgia,serif;margin:6px 0 12px}
-.bk-in{--w:min(1000px,100vw - 90px);--sh:29px;margin:22px 0 0 calc((100% - var(--w))/2 - var(--sh));width:var(--w)}.bk .bk-in{--sh:0px}.bk-in .bk-cover{margin-bottom:0}
+.bk-in{--w:min(1000px,100vw - 90px);margin:22px 0 0 calc((100% - var(--w))/2);width:var(--w)}.bk-in .bk-cover{margin-bottom:0}
 .bk-end{text-align:center;margin-top:44px}
 /* small movements, only on the chapter you just opened */
 .bk-anim .op{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}.bk-anim .op.in{opacity:1;transform:none}
@@ -610,13 +602,14 @@ button.vh-nm:hover{text-decoration:underline;text-decoration-color:var(--gold2);
 .bk-vel.groot{display:block}.bk-vel.groot img{max-width:none;max-height:none;width:max(180%,1100px);cursor:zoom-out}
 .bk-vel i{position:absolute;background:#f1c75c;mix-blend-mode:multiply;opacity:.5;border-radius:3px;pointer-events:none}
 @media (max-width:760px){
-  .vh>.vh-ch.bk{margin:22px 0 60px}
+  .vh-ch.bk{margin:22px 0 60px}
   .bk-cover{grid-template-columns:minmax(0,1fr);grid-template-rows:min(50svh,440px) auto;border-radius:10px;min-height:0}
+  .bk-cover.klein{grid-template-rows:min(34svh,280px) auto}.bk-by i{font-size:84px}.bk-plate i{font-size:108px}.bk-plate.pl i{font-size:52px}
   .bk-t{padding:26px 20px 32px}.bk-t h3{font-size:clamp(36px,calc(150cqw/var(--n)),64px)}.bk-hook{margin:18px 0 22px}
-  .bk-ch>p{font-size:18px}.bk-ch>:not(figure),.bk-warn,.bk-more .bk-mi{padding-inline:8px}.bk-ch>figure{margin-block:28px}
+  .bk-ch>p{font-size:18px}.bk-ch>:not(figure),.bk-ch figcaption,.bk-warn,.bk-more .bk-mi{padding-inline:8px}.bk-ch>figure{margin-block:28px}
   .bk-more>summary{padding-inline:8px}.bk-bar{gap:10px}
 }
-@media (max-width:560px){.bk-sib{margin-left:-34px!important}.bk .bk-sib{margin-left:0!important}.bk-in{width:auto;margin-inline:0}.bk-sc{grid-template-columns:92px minmax(0,1fr);gap:14px;padding:12px}.bk-sc .vh-face{height:128px;width:auto;min-height:0}}
+@media (max-width:560px){.bk-in{width:auto;margin-inline:0}.bk-sc{grid-template-columns:92px minmax(0,1fr);gap:14px;padding:12px}.bk-sc .vh-face{height:128px;width:auto;min-height:0}}
 @media (prefers-reduced-motion:reduce){.vh-new .bk-pic img{animation:none}.bk *,.bk *::before,.bk-sib *,.vh-opt,.vh-opt *{transition:none!important}}
 
 
@@ -835,7 +828,6 @@ body.fsx-on{overflow:hidden}
 .vh-map svg{border-radius:6px;box-shadow:0 2px 10px rgba(60,40,20,.18)}
 .vh-map figcaption{font-size:13px;opacity:.8;margin-top:6px}
 .vh-map figcaption small{display:block;font-size:11px;opacity:.75}
-.vh-txt .vh-map{margin:14px 0}
 .sw .sw-fig img{display:block;width:100%;height:auto;max-height:52dvh;object-fit:cover}
 .sw .sw-cap{font-size:13px;line-height:1.4;opacity:.9;margin-top:10px}
 .sw .sw-cap b{display:block;font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.2;margin-bottom:4px}
@@ -1640,9 +1632,23 @@ Object.assign(I18N.en,{v_verhaal:"Story",
  vh_special:"Remarkable relative",vh_tg_life:"Life in {plaats}",vh_tg_events:"Around that time",vh_adopt_big:"{fn} was not the biological {rel} of {child}. {Hij} took {child} as {zijn} own and was {czijn} {papa} in every way. From here on we follow the family {child} grew up in.",vh_adopt:"raised as own child",vh_adopt_par:"raised {child} as {zijn} own",vh_papa_v:"dad",vh_papa_m:"mum",vh_sib_M:"{Zijn} brother",vh_sib_F:"{Zijn} sister",vh_sib_X:"{Zijn} sibling",vh_sources:"Sources",vh_kw:" · Ahnentafel number {k}"});
 
 Object.assign(I18N.nl,{bk_go:"Begin te lezen",bk_len:"{Nw} korte hoofdstukken, ongeveer {m} lezen",bk_min1:"een minuut",bk_min:"{m} minuten",bk_len1:"Eén kort hoofdstuk",bk_ch:"Hoofdstuk {n}",bk_chs:"Hoofdstukken",bk_src:"Zo weten we dit",bk_read:"lees",bk_whole:"Bekijk de hele bron",bk_big:"Bekijk groot",
- bk_more:"Feiten, zekerheid, foto's en bronnen bij {fn}",bk_arch:"Bij het archief",bk_close:"Sluiten",bk_prev:"Vorige",bk_next:"Volgende",bk_sib_go:"Lees {zijn} verhaal",bk_sib_x:"Sluit {zijn} verhaal",bk_back:"Terug naar {name}",bk_rel:"{rel} van {root}"});
+ bk_more:"Feiten, zekerheid, foto's en bronnen bij {fn}",bk_arch:"Bij het archief",bk_close:"Sluiten",bk_prev:"Vorige",bk_next:"Volgende",bk_sib_go:"Lees {zijn} verhaal",bk_sib_x:"Sluit {zijn} verhaal",bk_back:"Terug naar {name}",bk_rel:"{rel} van {root}",
+ bk_b_p:"Geboren in {place}",bk_b_d:"Geboren {date}",bk_d_p:"Overleden in {place}",bk_d_d:"Overleden {date}",bk_f_n:"{Nw} kinderen",bk_f_M:"Vader van {child}",bk_f_F:"Moeder van {child}",bk_f_X:"Ouder van {child}",bk_f_m:"Getrouwd met {partner}",bk_f_j:"Werk",
+ bk_l_1:"Een leven in {place}",bk_l_f:"Een gezin in {place}",bk_l_2:"Van {a} naar {b}",bk_l_0:"Wat we weten",bk_last:"De laatste jaren",bk_per:"{a} tot {b}",bk_perO:"{a} tot na {b}",bk_s_b:"geboren in {x}",bk_s_d:"overleden in {x}",
+ bk_rank:"{Hij} was het {ord} van de {nw} kinderen van {a} en {b} die we kennen.",bk_oneof:"{Hij} was een van de {nw} kinderen van {a} en {b} die we kennen.",bk_ord:"oudste|tweede|derde|vierde|vijfde|zesde|zevende|achtste|negende|tiende|elfde|twaalfde",bk_young:"jongste",
+ bk_lost:"Toen {hij} {n} was, overleed {zijn} {rel}.",bk_lostC:"Toen {hij} ongeveer {n} was, overleed {zijn} {rel}.",bk_lost0:"Voordat {hij} één jaar was, overleed {zijn} {rel}.",bk_wage:"{Hij} was toen een jaar of {n}.",
+ bk_yN:"Niet alle kinderen werden volwassen: {list}.",bk_yi:"{name} werd {n} jaar",bk_yi0:"{name} overleed als baby",bk_y1:"{name} werd {n} jaar oud.",bk_y0:"{name} overleed als baby.",
+ bk_wd:"{partner} overleed in {y}.",bk_after:"{Hij} leefde daarna nog {n} jaar.",bk_after1:"{Hij} leefde daarna nog een jaar.",bk_surv:"{partner} leefde daarna nog {n} jaar.",bk_surv1:"{partner} leefde daarna nog een jaar.",bk_abt:"ongeveer {n}",bk_kidat:"{child} werd geboren in {place}.",bk_par:"{Hij} was de {rel} van {child}.",bk_ouder:"ouder",bk_t_kids:"{Hij} kreeg {nw} kinderen die we kennen.",
+ bk_more1:"Nog één stuk staat bij de feiten",bk_moreN:"Nog {n} stukken staan bij de feiten"});
 Object.assign(I18N.en,{bk_go:"Start reading",bk_len:"{Nw} short chapters, about {m}",bk_min1:"a minute",bk_min:"{m} minutes",bk_len1:"One short chapter",bk_ch:"Chapter {n}",bk_chs:"Chapters",bk_src:"How we know this",bk_read:"read",bk_whole:"See the whole record",bk_big:"See it large",
- bk_more:"Facts, certainty, photos and sources for {fn}",bk_arch:"At the archive",bk_close:"Close",bk_prev:"Previous",bk_next:"Next",bk_sib_go:"Read {zijn} story",bk_sib_x:"Close {zijn} story",bk_back:"Back to {name}",bk_rel:"{rel} of {root}"});
+ bk_more:"Facts, certainty, photos and sources for {fn}",bk_arch:"At the archive",bk_close:"Close",bk_prev:"Previous",bk_next:"Next",bk_sib_go:"Read {zijn} story",bk_sib_x:"Close {zijn} story",bk_back:"Back to {name}",bk_rel:"{rel} of {root}",
+ bk_b_p:"Born in {place}",bk_b_d:"Born {date}",bk_d_p:"Died in {place}",bk_d_d:"Died {date}",bk_f_n:"{Nw} children",bk_f_M:"Father of {child}",bk_f_F:"Mother of {child}",bk_f_X:"Parent of {child}",bk_f_m:"Married to {partner}",bk_f_j:"Work",
+ bk_l_1:"A life in {place}",bk_l_f:"A family in {place}",bk_l_2:"From {a} to {b}",bk_l_0:"What we know",bk_last:"The last years",bk_per:"{a} to {b}",bk_perO:"{a} to after {b}",bk_s_b:"born in {x}",bk_s_d:"died in {x}",
+ bk_rank:"{Hij} was the {ord} of the {nw} children of {a} and {b} that we know of.",bk_oneof:"{Hij} was one of the {nw} children of {a} and {b} that we know of.",bk_ord:"eldest|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth",bk_young:"youngest",
+ bk_lost:"When {hij} was {n}, {zijn} {rel} died.",bk_lostC:"When {hij} was about {n}, {zijn} {rel} died.",bk_lost0:"Before {hij} was one, {zijn} {rel} died.",bk_wage:"{Hij} was about {n} at the time.",
+ bk_yN:"Not all the children grew up: {list}.",bk_yi:"{name} lived to be {n}",bk_yi0:"{name} died as a baby",bk_y1:"{name} lived to be {n}.",bk_y0:"{name} died as a baby.",
+ bk_wd:"{partner} died in {y}.",bk_after:"{Hij} lived another {n} years.",bk_after1:"{Hij} lived another year.",bk_surv:"{partner} lived another {n} years.",bk_surv1:"{partner} lived another year.",bk_abt:"about {n}",bk_kidat:"{child} was born in {place}.",bk_par:"{Hij} was the {rel} of {child}.",bk_ouder:"parent",bk_t_kids:"{Hij} had {nw} children that we know of.",
+ bk_more1:"One more record is with the facts",bk_moreN:"{n} more records are with the facts"});
 
 /* rijkste spoor: per stap telt wat er over die persoon bekend is (datums, plaatsen, eigen verhaal of een broer/zus met verhaal),
    gewogen naar hoe zeker de relatie is. Opgeteld over het hele spoor, dus verder terug telt mee. "fout" telt niet als aanbeveling. */
@@ -1704,8 +1710,6 @@ function vhParas(s){return String(s).split(/\n\s*\n/).map(x=>x.trim()).filter(Bo
 function vhScans(p){return new Set((Array.isArray(p.verhaal_beelden)?p.verhaal_beelden:[]).map(b=>b&&b.scan).filter(Boolean))}
 function vhScanItems(clip,scan,t){let m=null;for(const q of P){m=mediaList(q).find(x=>x.bestand===scan);if(m)break}
   return [{bestand:clip,titel:t}].concat(scan?[m||{bestand:scan,titel:t}]:[])}
-function vhFig(b){const t=lab(b.titel)||"";return `<figure class="vh-fig">${b.soort?`<div class="vh-fk">${slEsc(vhKind(b))}</div>`:""}<button type="button" class="vh-fimg" data-tgimg="${slEsc(b.bestand)}" data-tgt="${slEsc(t)}"${b.scan?` data-scan="${slEsc(b.scan)}"`:""} title="${slEsc(t)}"><img loading="lazy" src="${slEsc(b.bestand)}" alt="${slEsc(t)}"></button><figcaption><b>${slEsc(t)}</b>${b.maker?" · "+slEsc(b.maker):""}${b.datering?" · "+slEsc(b.datering):""}${b.bron?` · <a href="${slEsc(b.bron[1])}" target="_blank" rel="noopener">${slEsc(b.bron[0])}</a>`:""}${b.bijschrift?`<span>${slEsc(lab(b.bijschrift))}</span>`:""}</figcaption></figure>`}
-function vhBeelden(p){const a=p.verhaal_beelden;return Array.isArray(a)?a.filter(b=>b&&b.bestand).map(vhFig).join(""):""}
 function vhParaList(s){return String(s).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)}
 /* story images next to the right paragraph: "alinea" (1-based) wins; otherwise the year from "datering" or a clear word (6+ letters) from title/caption
    that occurs in a paragraph; otherwise spread evenly. Returns per image the index of the paragraph it follows. */
@@ -1756,15 +1760,6 @@ function vhTgPieces(html){const d=document.createElement("div");d.innerHTML=html
 /* stable sort on year; an item without a year stays right after the one before it */
 function vhSortByYear(items){let prev=-Infinity;items.forEach((it,j)=>{it._o=j;it._y=it.y!=null&&isFinite(it.y)?it.y:prev;prev=it._y});
   return items.sort((a,b)=>a._y-b._y||a._o-b._o)}
-/* render zeitgeist pieces as one box (consecutive events share one "Around that time" list) */
-function vhTgBox(pcs){if(!pcs.length)return"";let html="",evOpen=false;
-  for(const x of pcs){if(x.type==="ev"){if(!evOpen){html+=`<div class="vh-k">${slEsc(x.head||_t("vh_tg_events"))}</div><ul class="vh-ev">`;evOpen=true}html+=x.html;continue}
-    if(evOpen){html+="</ul>";evOpen=false}
-    html+=x.type==="life"?`<div class="vh-k">${slEsc(x.head)}</div>${x.html}`:x.html}
-  if(evOpen)html+="</ul>";return `<section class="vh-tg">${html}</section>`}
-/* an own story as html: paragraphs with their images in between */
-function vhStoryHtml(p){const paras=vhParaList(lab(p.verhaal)),imgs=(Array.isArray(p.verhaal_beelden)?p.verhaal_beelden:[]).filter(b=>b&&b.bestand),slot=vhImgSlots(paras,imgs);
-  return paras.map((x,k)=>`<p>${vhMd(x)}</p>`+imgs.filter((b,j)=>slot[j]===k).map(vhFig).join("")).join("")}
 function vhSources(p){const b=p.verhaal_bronnen;if(!Array.isArray(b)||!b.length)return"";
   return `<div class="vh-src"><span>${_t("vh_sources")}:</span> ${b.map(x=>Array.isArray(x)?(x[1]?`<a href="${slEsc(x[1])}" target="_blank" rel="noopener">${slEsc(x[0]||x[1])}</a>`:slEsc(x[0])):slEsc(x)).join(" · ")}</div>`}
 function vhList(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+_t("listAnd")+a[a.length-1]}
@@ -1996,38 +1991,177 @@ function vhMapEl(p,it){if(it.trip){const T=mapTripText(p,it);return `<figure cla
    data-bh = a chapter to scroll to, data-bs = "chapter:source" (bkView), data-bf = a picture on its own (mediaView), data-bo = open/close a sibling's book */
 const BK={WPM:190,TEASE:170};
 function bkHas(p){const b=p&&p.boek;return !!(b&&Array.isArray(b.hoofdstukken)&&b.hoofdstukken.length)}
-function bkMinutes(b){const n=b.hoofdstukken.reduce((m,h)=>m+String(lab(h.tekst)).split(/\s+/).length,0);const k=Math.max(1,Math.round(n/BK.WPM));return k<2?_t("bk_min1"):_t("bk_min",{m:k})}
+function bkMinutes(b){const n=b.hoofdstukken.reduce((m,h)=>m+(h.w!=null?h.w:bkWords(lab(h.tekst))),0);const k=Math.max(1,Math.round(n/BK.WPM));return k<2?_t("bk_min1"):_t("bk_min",{m:k})}
 function bkWh(x){return Array.isArray(x.afm)?` width="${+x.afm[0]}" height="${+x.afm[1]}"`:""}
-/* the face of someone at a fork: the cover of their book, else their portrait, else the year they were born */
-function vhFace(q){const p=P[q],o=bkHas(p)&&p.boek.omslag,por=!o&&!p.living?portraitOf(mediaList(p).filter(mediaIsImg)):null,src=o?o.bestand:por&&por.bestand;
-  const im=!src&&!p.living&&(p.verhaal_beelden||[]).find(b=>b&&b.bestand&&!SW_PAPER.test(b.soort||"")&&!/\bis niet\b|\bis not\b/i.test(lab(b.bijschrift)||"")); /* no portrait: a picture from the story, dark and with the year on it, so nobody takes it for a portrait; never one whose caption says it is somebody else ("this is not him") */
-  return `<span class="vh-face${im?" vh-fy":""}" aria-hidden="true">${im?`<img loading="lazy" src="${slEsc(im.bestand)}" alt=""><i>${slEsc(String(p.by||"?"))}</i>`:src?`<img loading="lazy" src="${slEsc(src)}" alt=""${o&&o.pos?` style="object-position:${slEsc(o.pos)}"`:""}>`:`<i>${p.living&&!p.by?"":slEsc(String(p.by||"?"))}</i>`}</span>`}
+/* the face of someone at a fork or as a brother or sister: the same picture as on the cover of their book, small */
+function vhFace(q){const o=bkFace(q),y=o.jaar;return `<span class="vh-face${o.src&&!y&&!o.akte?"":" vh-fy"}${o.akte?" akte":""}" aria-hidden="true">${o.src?`<img loading="lazy" src="${slEsc(o.src)}" alt=""${o.pos?` style="object-position:${slEsc(o.pos)}"`:""}>${y?`<i>${slEsc(y)}</i>`:""}`:bkPlate(q)}</span>`}
 /* one line about someone: the teaser of their book, else the hook of their cards or the first sentence(s) of their story */
-function vhTease(q){const p=P[q];if(p.living)return"";const b=bkHas(p)?lab(p.boek.kaart)||lab(p.boek.haak):"";if(b)return b;
-  const t=vhHas(p)?(vhParaList(swCardText(p))[0]||"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\*+/g,""):"";if(t.length<=BK.TEASE)return t;
-  const cut=t.slice(0,BK.TEASE),m=cut.match(/^[\s\S]*[.!?](?=\s)/);return m&&m[0].length>40?m[0]:cut.replace(/\s+\S*$/,"")+"…"}
+function vhTease(q,max){const p=P[q],TEASE=max||BK.TEASE;if(p.living)return"";const b=bkHas(p)?lab(p.boek.kaart)||lab(p.boek.haak):"";if(b)return b;
+  if(!vhHas(p)){const pr=vhPro(p);return [Array.isArray(p.beroep)&&p.beroep.length?_t("vh_job",Object.assign({jobs:p.beroep.join(_t("vh_jobLater"))},pr)):"",!p.levend&&p.ch.length>1?_t("bk_t_kids",Object.assign({nw:vhNum(p.ch.length)},pr)):""].filter(Boolean).join(" ")}
+  const t=vhHas(p)?(vhParaList(swCardText(p))[0]||"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\*+/g,""):"";if(t.length<=TEASE)return t;
+  const cut=t.slice(0,TEASE),m=cut.match(/^[\s\S]*[.!?](?=\s)/);return m&&m[0].length>40?m[0]:cut.replace(/\s+\S*$/,"")+"…"}
 function bkFig(x,h){const im=`<img src="${slEsc(x.bestand)}" alt="${slEsc(lab(x.alt))}"${bkWh(x)} loading="lazy">`+(Array.isArray(x.stift)?`<i class="bk-stift" style="left:${x.stift[0]*100}%;top:${x.stift[1]*100}%;width:${x.stift[2]*100}%;height:${x.stift[3]*100}%"></i>`:"");
   return `<figure class="op${x.maat?" "+slEsc(x.maat):""}"><button type="button" class="bk-f" ${x.bron?`data-bs="${h}:${x.bron-1}" aria-label="${_t("bk_whole")}"`:`data-bf="${slEsc(x.bestand)}" aria-label="${_t("bk_big")}"`}>${im}</button>${x.bijschrift||x.maker?`<figcaption>${vhMd(lab(x.bijschrift)||"")}${x.maker?` <small>${slEsc(lab(x.maker))}</small>`:""}</figcaption>`:""}</figure>`}
 function bkSrc(x,h,j){const tx=`<span><b>${slEsc(lab(x.titel))}</b>${x.waar?`<small>${slEsc(lab(x.waar))}</small>`:""}</span>`;
   return `<li>${x.bestand?`<button type="button" data-bs="${h}:${j}"><img src="${slEsc(x.mini||x.bestand)}" alt="" width="64" height="46" loading="lazy">${tx}</button>`:x.url?`<a href="${slEsc(x.url)}" target="_blank" rel="noopener"><i aria-hidden="true">${_t("bk_read")}</i>${tx}</a>`:`<div><i aria-hidden="true">–</i>${tx}</div>`}</li>`}
 function vhLnkBtn(i){const p=P[i],t=slEsc(_t("vh_link",{name:p.n}));return p.living?"":`<button type="button" class="vh-lnk" data-lnk="${i}" title="${t}" aria-label="${t}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>`}
+/* ----- a booklet for everyone: whoever has no book of their own gets the same form, made from what the data says (dates, places, children, records,
+   zeitgeist, or an older story in "verhaal"). Someone we know little about simply gets a short one. bkAuto returns the same shape as "boek", with
+   ready html per chapter; BK_NOW keeps them for this drawing (person index → booklet), bkOf gives anyone's book. */
+const BKA={STORY:130,MINW:26,MINWF:7,SRC:5,LINKS:4,CUT:180,CAP:170,CHILD:12}; /* words per chapter of an older story · a chapter of its own needs MINW words, or MINWF with a picture · records and links under a chapter · longest link text and cover caption · "died young" = under CHILD */
+let BK_NOW=new Map();
+function bkOf(i){return bkHas(P[i])?P[i].boek:BK_NOW.get(i)||null}
+const bkWords=t=>String(t).split(/\s+/).filter(Boolean).length;
+/* a person's records (scans) and, with refs, the sources that are only named ([title, url]; m = null): the title up to the first ": " is what it is ("Baptism Leiden 11-1-1643"), the rest what it says; k = b(irth) m(arriage) d(eath);
+   own = about this person's own birth, marriage or death (by the year), not a child's record that hangs here too */
+const BKD={b:/(^|\s)(doop|dope|gedoopt|geboort|geboren|baptis|birth|christen)/,m:/(^|\s)(huwelijk|trouw|ondertrouw|getrouwd|marriage|banns|wedding)/,d:/(^|\s)(overl|begra|dodenboek|death|buri|died)/};
+function bkMarr(p){const F=(p.woon_feiten||[]).filter(x=>x[2]==="huwelijk"||x[2]==="ondertrouw"),seen=new Set();
+  return F.filter(x=>x[2]==="huwelijk"||!F.some(y=>y[2]==="huwelijk"&&y[4]===x[4])).sort((a,b)=>(a[0]||9e3)-(b[0]||9e3)).filter(x=>{const k=x[4]!=null?x[4]:"y"+x[0];return !seen.has(k)&&seen.add(k)})}
+function bkDocs(p,skip,refs){const my=bkMarr(p).map(x=>x[0]).filter(Boolean),ky=(p.ch||[]).map(k=>P[k].by).filter(Boolean),k1=ky.length?Math.min(...ky):null;
+  const media=mediaList(p).filter(m=>mediaIsImg(m)&&!/^(foto|photo)$/i.test(m.soort||"")&&!(skip&&skip.has(m.bestand))).map(m=>[mediaName(m),m]);
+  return media.concat((refs||[]).map(x=>Array.isArray(x)?[String(x[0]||x[1]||""),null,x[1]]:[String(x),null,""]).filter(x=>x[0])).map(([t,m,url],j)=>{const c=t.indexOf(": "),head=c>0&&c<120?t.slice(0,c):t,rest=c>0&&c<120?t.slice(c+2):"",w=NORM(head).slice(0,40),Y=v=>v.replace(/\b\d{4}\s*[-–]\s*\d{4}\b/g," ").match(/\b1[0-9]\d\d\b|\b20\d\d\b/g);
+    const ys=Y(head)||Y(t),y=ys?+ys[0]:null,k=BKD.m.test(w)?"m":BKD.b.test(w)?"b":BKD.d.test(w)?"d":"";
+    const own=y!=null&&(k==="b"?!!p.by&&Math.abs(y-p.by)<=1:k==="d"?!!p.dy&&Math.abs(y-p.dy)<=1:k==="m"?(my.length?my.some(q=>Math.abs(q-y)<=1):k1!=null&&y<=k1+1&&y>=k1-12):false);
+    return {j,k,y,own,head,rest:vhCap(rest),m,url}})}
+/* a picture in a chapter; b = {src, alt, afm, cap (html), small (html), attr (of the button), crop, stand} */
+function bkPic(b){const r=Array.isArray(b.afm)&&b.afm[1]?b.afm[0]/b.afm[1]:null,tall=r!=null&&r<1.05; /* a tall record: only its top, a tap shows it whole; a tall picture: smaller */
+  return `<figure class="op ${b.crop&&tall?"smal knip":tall?"klein":b.crop&&r>2.4?"":"smal"}"><button type="button" class="bk-f" ${b.attr} aria-label="${_t("bk_big")}"><img src="${slEsc(b.src)}" alt="${slEsc(b.alt||"")}"${Array.isArray(b.afm)?` width="${+b.afm[0]}" height="${+b.afm[1]}"`:""} loading="lazy"></button>${b.cap||b.small?`<figcaption>${b.cap||""}${b.small?` <small>${b.small}</small>`:""}</figcaption>`:""}</figure>`}
+const bkLink=b=>b.bron?` · <a href="${slEsc(b.bron[1])}" target="_blank" rel="noopener">${slEsc(b.bron[0])}</a>`:"";
+function bkStoryPic(b){const t=lab(b.titel)||"",c=lab(b.bijschrift)||"",paper=SW_PAPER.test(b.soort||"");
+  return bkPic({src:b.bestand,alt:t,afm:b.afm,crop:paper,attr:`data-tgimg="${slEsc(b.bestand)}" data-tgt="${slEsc(t)}"${b.scan?` data-scan="${slEsc(b.scan)}"`:""}`,cap:slEsc(c||t),small:[c?slEsc(t):"",slEsc(b.maker||""),slEsc(b.datering||"")].filter(Boolean).join(" · ")+bkLink(b)})}
+function bkDocPic(d){return bkPic({src:d.m.bestand,alt:d.head,afm:d.m.afm,crop:true,attr:`data-bf="${slEsc(d.m.bestand)}"`,cap:slEsc(d.rest||d.head),small:d.rest?slEsc(d.head):""})}
+/* everything we can say about someone without a story, in sentences by moment: b = birth and childhood, f = work, marriage and children, d = the end, n = a note;
+   the template's own sentences (swSentences) plus a few that follow from dates in the tree. e = [year, sentence] about wars and times lived through */
+function bkFacts(i,child,flags){const p=P[i],pr=vhPro(p),fn=vhFn(p),T=(k,v)=>_t(k,Object.assign({fn,Fn:fn},pr,v||{})),s=swSentences(i,child,flags),b=[],f=[],d=[],e=[],job=[],f2=[],lv=p.levend||p.living;
+  const about=(A,n)=>A&&A.exact?vhNum(n):_t("bk_abt",{n:vhNum(n)});let age=[];
+  s.b.forEach((x,k)=>{const key=s.bk[k];if(key==="vh_job")job.push(x);else if(/^vh_age/.test(key))age.push(x);else if(key!=="vh_begin")b.push(x)});
+  if(p.living)return {b,f,d,e,job,n:[],un:""};
+  const ado=q=>{const c=certOf(i,q);return !!(c&&c[3]&&!/^(biologisch|biological)$/i.test(c[3]))};
+  /* which child, of how many; only with both parents known (an only child: the parent's page says so) */
+  if(child!=null&&!lv&&p.f>=0&&p.m>=0&&!ado(p.f)&&!ado(p.m)){const all=vhByBirth(P[p.f].ch.filter(j=>P[j].m===p.m)),n=all.length,k=all.indexOf(i),V={a:vhFn(P[p.f]),b:vhFn(P[p.m]),nw:vhNum(n)};
+    const known=all.every(j=>P[j].by)&&all.every((j,x)=>j===i||P[j].by!==p.by||(vhYMD(P[j].bdate)&&vhYMD(p.bdate))),ord=_t("bk_ord").split("|");
+    if(n>1)b.push(known&&k<ord.length?T("bk_rank",Object.assign(V,{ord:k===n-1?_t("bk_young"):ord[k]})):T("bk_oneof",V))}
+  if(!lv&&p.by)[[p.f,"father"],[p.m,"mother"]].filter(([q])=>q>=0&&P[q].dy&&(!p.dy||p.dy>P[q].dy)).map(([q,r])=>({r,A:vhAge(p.bdate,P[q].ddate,p.by,P[q].dy),y:P[q].dy})).filter(x=>x.A&&x.A.n<18&&(x.A.n>0||x.A.n===0&&x.A.exact)).sort((x,z)=>x.y-z.y)
+    .forEach(x=>b.push(T(x.A.n===0?"bk_lost0":x.A.exact?"bk_lost":"bk_lostC",{n:x.A.n,rel:_t(x.r)})));
+  const mar=lv?[]:bkMarr(p),mt=mar.map(x=>{const q=x[4]!=null&&x[4]>=0?P[x[4]]:null,n=p.by&&x[0]?x[0]-p.by:0,o={When:mapWhen({y:x[0],d:x[5]||"",k:x[2]}),place:mapPlace(x[1]),partner:q?String(q.n).replace(/\s*['‘’(][^'‘’)]*['‘’)]\s*/g," ").replace(/\s+/g," ").trim():""}; /* the first time with the whole name */
+    return T(x[2]==="ondertrouw"&&q?"mw_bann":q?"mw_marr":"mw_marr0",o)+(n>=14&&n<90?" "+T("bk_wage",{n}):"")});
+  if(mt.length)f.push(mt[0]);
+  const c0=child!=null?P[child]:null,mv=c0&&p.bplac&&c0.bplac?T("vh_movePlace",{p1:vhPlace(p.bplac),p2:vhPlace(c0.bplac),child:vhFn(c0)}):null; /* the first chapter says where they came from already */
+  const kd=s.k.map(x=>x===mv?T("bk_kidat",{child:vhFn(c0),place:vhPlace(c0.bplac)}):x);f.push(...(p.ch.length>1?kd.concat(age):age.concat(kd)));
+  if(c0&&!age.length&&!kd.length)f.push(T("bk_par",{rel:_t(p.x==="F"?"mother":p.x==="M"?"father":"bk_ouder"),child:vhFn(c0)}));f2.push(...mt.slice(1),...s.f);
+  /* the start person has no "child we came through": all children, by partner */
+  if(child==null&&p.ch.length){const g=new Map();vhByBirth(p.ch).forEach(k=>{const q=P[k].f===i?P[k].m:P[k].f;g.set(q,(g.get(q)||[]).concat(k))});
+    g.forEach((ks,q)=>f.push(ks.length===1&&q>=0?_t("vh_kids1"+(lv?"_living":""),{Child:vhFn(P[ks[0]]),fn,partner:vhFn(P[q])}):T((q>=0?"vh_kidsN":"vh_kidsSolo")+(lv?"_living":""),{partner:q>=0?vhFn(P[q]):"",nw:vhNum(ks.length),list:vhNames(ks)})))}
+  if(!lv){const yg=vhByBirth(p.ch).map(k=>({q:P[k],A:P[k].by&&P[k].dy?vhAge(P[k].bdate,P[k].ddate,P[k].by,P[k].dy):null})).filter(x=>x.A&&x.A.n>=0&&x.A.n<BKA.CHILD&&(x.A.exact||x.A.n===0)),base=x=>x.A.n===0;
+    if(yg.length===1)f2.push(T(base(yg[0])?"bk_y0":"bk_y1",{name:vhFn(yg[0].q),n:yg[0].A.n}));
+    else if(yg.length){const it=yg.slice(0,5).map(x=>T(base(x)?"bk_yi0":"bk_yi",{name:vhFn(x.q),n:x.A.n}));f2.push(T("bk_yN",{list:yg.length>5?it.join(", ")+_t(yg.length===6?"vh_kidsMore1":"vh_kidsMore",{n:vhNum(yg.length-5)}):vhList(it)}))}
+    /* husband or wife who died before or after */
+    if(p.dy){const sp=(p.sp||[]).filter(q=>P[q].dy).sort((x,z)=>P[x].dy-P[z].dy),bef=sp.filter(q=>P[q].dy<p.dy),aft=sp.filter(q=>P[q].dy>p.dy),yrsTo=(k,q,a,z,ya,yz)=>{const A=vhAge(a,z,ya,yz);return A&&A.n>=1?T(A.n===1&&A.exact?k+"1":k,{partner:vhFn(P[q]),n:about(A,A.n)}):""};
+      bef.forEach((q,x)=>{d.push(T("bk_wd",{partner:vhFn(P[q]),y:P[q].dy}));if(x===bef.length-1)d.push(yrsTo("bk_after",q,P[q].ddate,p.ddate,P[q].dy,p.dy))});
+      d.push(...s.d);if(aft.length===1)d.push(yrsTo("bk_surv",aft[0],p.ddate,P[aft[0]].ddate,p.dy,P[aft[0]].dy))}
+    else if(s.dk.some(k=>k!=="vh_died_unknown"))d.push(...s.d)}
+  const un=!d.length&&s.d.length?s.d.join(" "):"";
+  s.e.forEach(x=>e.push([x.includes(_t("e_ww2"))?1940:x.includes(_t("e_ww1"))?1914:null,x]));
+  return {b,f,f2,d:d.filter(Boolean),e,job,n:s.n,un}}
+const bkPer=(a,z)=>a==null?"":z==null||a===z?String(a):_t("bk_per",{a,b:z});
+/* the towns of a life, in time (each once); last = the last one they lived in */
+function bkTowns(p){const L=[];const put=(pl,y)=>{const c=mapParts(pl).length?mapName(pl):"";if(c)L.push([y!=null?y:9e3,pl,c])};
+  put(p.bplac,p.by||0);(p.woon||[]).forEach(w=>put(w[0],w[1]));(p.ch||[]).forEach(k=>{if(P[k].bplac)put(P[k].bplac,P[k].by)});put(p.dplac,p.dy||9e4);
+  L.sort((x,z)=>x[0]-z[0]);const out=[];L.forEach(x=>{if(!out.some(o=>NORM(o[2])===NORM(x[2])))out.push(x)});out.last=L[L.length-1];return out}
+/* the line under the name: work, and from where to where */
+function bkSubOf(p){if(p.living)return"";const y=(d,v)=>{const x=vhDate(d);return x?(x.exact?x.bare.match(/\d{3,4}$/)?.[0]||v:x.t):v||""},a=[p.bplac?mapName(p.bplac):"",y(p.bdate,p.by)].filter(Boolean).join(" "),z=[p.dplac?mapName(p.dplac):"",y(p.ddate,p.dy)].filter(Boolean).join(" ");
+  const cm=(pl,v)=>[pl?mapName(pl):"",v].filter(Boolean).join(", ");let l=a&&z?a+" – "+z:a?_t(p.bplac?"bk_s_b":"bk_b_d",{x:cm(p.bplac,y(p.bdate,p.by)),date:a}):z?_t(p.dplac?"bk_s_d":"bk_d_d",{x:cm(p.dplac,y(p.ddate,p.dy)),date:z}):"";
+  if(!l){const T=bkTowns(p),ys=bkMarr(p).map(x=>x[0]).concat(p.ch.map(k=>P[k].by)).filter(Boolean);l=[T.length?T[0][2]:"",ys.length?bkPer(Math.min(...ys),Math.max(...ys)):""].filter(Boolean).join(", ")}
+  return [Array.isArray(p.beroep)&&p.beroep.length?vhCap(p.beroep.slice(0,3).join(", ")):"",vhCap(l)].filter(Boolean).join(" · ")}
+/* what stands on the cover, and at the fork: the portrait, else a picture from the story or from their time, else a record in their own hand and time,
+   else a plate with the year. {src, afm, jaar (a big year on it, so nobody takes it for a portrait), cap, akte} */
+function bkFace(i,tg){const p=P[i],o=bkHas(p)&&p.boek.omslag,yr=p.living||!p.by?"":String(p.by);if(o&&o.bestand)return {src:o.bestand,pos:o.pos,cap:o.bijschrift?vhMd(lab(o.bijschrift)):"",alt:lab(o.alt)};
+  if(p.living)return {jaar:""};const ml=mediaList(p).filter(mediaIsImg),por=portraitOf(ml);if(por)return {src:por.bestand,cap:por.titel?slEsc(por.titel):"",alt:mediaName(por),m:por};
+  const pic=b=>{const t=lab(b.titel)||"",c=lab(b.bijschrift)||"",m=[t,b.maker,b.datering].filter(Boolean).join(" · ");return {src:b.bestand,jaar:yr,alt:t,b,cap:`${c&&c.length<=BKA.CAP?slEsc(c)+" ":""}<small>${slEsc(m)}</small>`}};
+  const im=(p.verhaal_beelden||[]).find(b=>b&&b.bestand&&!SW_PAPER.test(b.soort||"")&&!/\bis niet\b|\bis not\b/i.test(lab(b.bijschrift)||""));if(im)return pic(im); /* never one whose caption says it is somebody else ("this is not him") */
+  if(tg&&tg.length)return Object.assign(pic(tg[0]),{tg:tg[0]});
+  const D0=bkDocs(p),d=D0.find(x=>x.own&&x.k==="b")||D0.find(x=>x.own)||D0[0];if(d)return {src:d.m.bestand,jaar:yr,akte:1,cap:slEsc(d.head),alt:d.head};
+  return {jaar:yr}}
+/* the plate for someone without any picture: the year, else the place, else their initial, set like the title page of an old book */
+function bkPlate(i,big){const p=P[i],pl=[p.bplac,p.dplac,(p.woon||[])[0]&&p.woon[0][0]].find(Boolean),y=p.living?"":p.by||"",t=y||(big&&pl?mapName(pl):"")||vhFn(p).slice(0,1);
+  return `<span class="bk-plate${y||String(t).length<2?"":" pl"}"><i>${slEsc(String(t))}</i>${big&&y&&pl?`<em>${slEsc(mapName(pl))}</em>`:""}</span>`}
+function bkAuto(i,child,o){const p=P[i],tg=(o.tg||[]).slice(),mev=o.mev||[],face=bkFace(i,tg),story=vhHas(p);let C=[];
+  const cutT=v=>v.length>BKA.CUT?v.slice(0,BKA.CUT).replace(/\s+\S*$/,"")+"…":v,src=d=>d.m?{bestand:d.m.bestand,titel:d.head,waar:d.rest}:{titel:cutT(d.head),waar:cutT(d.rest),url:d.url};
+  /* named sources come after the scans; not the ones we have as a scan (same kind, same year), and an index of a whole period only when there is nothing else */
+  const all=bkDocs(p,vhScans(p),story?p.verhaal_bronnen:(p.bronnen||[]).filter(x=>Array.isArray(x)&&x[1])),has=all.filter(x=>x.m),ref=all.filter(x=>!x.m&&!(x.k&&x.y&&has.some(d=>d.k===x.k&&d.y===x.y))&&!(x.y&&has.some(d=>d.y===x.y&&NORM(d.head).split(" ")[0]===NORM(x.head).split(" ")[0]))),docs=has.concat(story||!all.some(x=>x.m||x.y)?ref:ref.filter(x=>x.y)),W=x=>x.items.reduce((n,t)=>n+(t.x?bkWords(t.x):0),0);
+  const pcs=vhTgPieces(o.tgHtml||""),cover=b=>face.src===b;
+  if(story){ /* an older story: its paragraphs in chapters of about BKA.STORY words, cut where time jumps */
+    const ps=vhParaList(lab(p.verhaal)),py=vhParaYears(ps,p),im=(Array.isArray(p.verhaal_beelden)?p.verhaal_beelden:[]).filter(b=>b&&b.bestand),slot=vhImgSlots(ps,im),n=Math.max(1,Math.round(ps.reduce((a,x)=>a+bkWords(x),0)/BKA.STORY)),goal=ps.reduce((a,x)=>a+bkWords(x),0)/n;
+    const mj=mev.map(e=>mapPara(mapFirst(e),ps,p));let cur=null,acc=0,left=goal*n;
+    ps.forEach((x,k)=>{const w=bkWords(x);if(!cur||(acc>=goal*.7&&left>=goal*.5&&(acc+w/2>=goal||(py[k]||0)-(py[k-1]||0)>=8))){cur={k:"s",y:py[k],items:[],docs:[]};C.push(cur);acc=0}
+      acc+=w;left-=w;cur.items.push({x,p:1});cur.y1=py[k];
+      mev.filter((e,j)=>mj[j]===k).forEach(e=>cur.items.push({map:e}));im.filter((b,j)=>slot[j]===k&&!cover(b.bestand)).forEach(b=>cur.items.push({html:bkStoryPic(b),pic:1}))});
+    mev.filter((e,j)=>mj[j]<0).forEach(e=>{const c=at(e.y);if(!mapFirst(e).trip&&!e.trip&&!mapCapText(e))c.items.push({x:mapWhy(p,e),p:1});c.items.push({map:e})});
+    const lo=p.by?p.by-1:0,hi=(p.dy||(p.by?p.by+100:3000))+1,used=new Set(),tw=bkTowns(p).map(x=>x[2]).concat((p.verhaal_plekken||[]).map(x=>mapName(x.plaats)));
+    C.forEach((c,k)=>{const t=c.items.filter(x=>x.p).map(x=>x.x).join(" "),N=NORM(t),ys=(t.match(/\b1[4-9]\d\d\b|\b20\d\d\b/g)||[]).map(Number).filter(y=>y>=lo&&y<=hi);c.a=ys.length?Math.min(...ys):null;c.z=ys.length?Math.max(...ys):null;
+      const born=k===0&&p.by&&c.a!=null&&c.a<=p.by&&p.bplac&&N.includes(NORM(mapName(p.bplac))),town=born?mapName(p.bplac):tw.find(x=>!used.has(NORM(x))&&N.includes(NORM(x)))||"",end=k&&k===C.length-1&&p.dy&&c.z>=p.dy,per=bkPer(c.a,c.z);
+      if(town)used.add(NORM(town));const lst=end&&c.z-c.a<=20;c.titel=born?_t("bk_b_p",{place:town}):lst?_t("bk_last"):town||per||vhFn(p);c.waar=c.titel===per?"":[lst?town:"",per].filter(Boolean).join(", ")});}
+  else{const F=bkFacts(i,child,o.flags),ky=p.ch.map(k=>P[k].by).filter(Boolean),my=bkMarr(p).map(x=>x[0]).filter(Boolean),f0=Math.min(...my,...ky),f1=Math.max(...my,...ky);
+    const seg=(k,y,ps)=>({k,y,docs:[],items:ps.filter(a=>a.length).map(a=>({x:a.join(" "),p:1}))}),b=seg("b",p.by?p.by-.4:-1,[F.b]),f=seg("f",isFinite(f0)?f0:p.by?p.by+25:0,[F.job.concat(F.f),F.f2||[]]),d=seg("d",p.dy||9e3,[F.d]);
+    C=[b,f,d];F.e.forEach(([y,x])=>{const c=y==null?f:y<f.y&&f.items.length?b:p.dy&&d.items.length&&y>=(isFinite(f1)?f1:0)?d:f.items.length?f:b;const t=c.items;if(!t.length)t.push({x,p:1});else if(c===d)t[0].x=x+" "+t[0].x;else t[t.length-1].x+=" "+x});
+    C=C.filter(c=>c.items.length);if(!C.length)C=[b];
+    const seq=(y,k)=>{const h=q=>C.find(c=>c.k===q);if(k&&h(k))return h(k);if(y==null)return h("f")||C[C.length-1];return (y<f.y&&h("b"))||(p.dy&&y>=p.dy&&y<=p.dy+1&&h("d"))||h("f")||C[C.length-1]};
+    mev.forEach(e=>{const m=mapFirst(e),names=c=>NORM(c.items.map(x=>x.x||"").join(" ")).includes(NORM(mapName(m.t.n)));let c=seq(e.y,!e.trip&&m.t.k==="b"?"b":!e.trip&&p.dplac&&mapDeathOnly(p,m)?"d":"");
+      if(!names(c))c=C.find(names)||c;const said=names(c); /* the part that names the place, so no sentence is said twice */
+      if(!said&&!e.trip&&!mapCapText(e))c.items.push({x:mapWhy(p,e),p:1});c.items.push({map:e})});
+    docs.forEach(x=>{const c=seq(x.y,x.own?{b:"b",m:"f",d:"d"}[x.k]:"");x.c=c;c.docs.push(x)});
+    /* the best record of each part as a picture, once per trail */
+    C.forEach(c=>{const x=c.docs.filter(x=>x.m&&!o.seen.has(x.m.bestand)&&(x.own||c.k==="f"&&!(p.dy&&x.y>p.dy))).sort((u,v)=>v.own-u.own||(c.k==="f")*((v.k==="m")-(u.k==="m"))||(u.y||9e3)-(v.y||9e3))[0];if(x){o.seen.add(x.m.bestand);const k=c.items.findIndex(t=>t.p);c.items.splice(k+1,0,{html:bkDocPic(x),pic:1})}});
+    if(F.n.length)C[0].items.push({html:F.n.map(x=>`<p class="bk-note op">${slEsc(x)}</p>`).join("")});
+    /* a part with too little to say joins its neighbour */
+    const ok=c=>{const w=W(c);return w>=BKA.MINW||(w>=BKA.MINWF&&c.items.some(t=>t.pic||t.map))};
+    for(let g=0;g<3&&C.length>1;g++){const k=C.findIndex(c=>!ok(c));if(k<0)break;const a=k&&(C[k].k==="d"||k===C.length-1)?k-1:k,x=C[a],z=C[a+1];C.splice(a,2,{k:x.k+z.k,y:x.y,items:x.items.concat(z.items),docs:x.docs.concat(z.docs)})}
+    if(F.un)C[C.length-1].items.push({x:F.un,p:1});
+    const bd=vhDate(p.bdate),dd=vhDate(p.ddate),T=bkTowns(p),kids=vhByBirth(p.ch),yr=(d,v)=>v?(d&&!d.exact?d.t:String(v)):"",lv=p.levend||p.living,
+      perO=(a,z,o)=>o&&!p.dy&&a!=null&&z!=null&&z>a?_t("bk_perO",{a,b:z}):bkPer(a,z); /* born in …, last seen in …: "1725 to after 1767" */
+    C.forEach(c=>{const fam=p.ch.length>1?_t("bk_f_n",{Nw:vhCap(vhNum(p.ch.length))}):p.ch.length?_t("bk_f_"+(p.x==="M"||p.x==="F"?p.x:"X"),{child:vhFn(P[p.ch[0]])}):p.sp&&p.sp.length?_t("bk_f_m",{partner:vhFn(P[p.sp[0]])}):F.job.length?_t("bk_f_j"):"";
+      if(c.k==="b"){c.titel=p.bplac?_t("bk_b_p",{place:mapName(p.bplac)}):bd?_t("bk_b_d",{date:bd.t}):_t("bk_l_0");c.waar=p.bplac&&bd?bd.t.replace(/^(op|on|in) /,""):""}
+      else if(c.k==="d"){c.titel=p.dplac?_t("bk_d_p",{place:mapName(p.dplac)}):dd?_t("bk_d_d",{date:dd.t}):_t("bk_last");c.waar=p.dplac&&dd?dd.t.replace(/^(op|on|in) /,""):""}
+      else if(lv&&(bd||p.bplac)){c.titel=p.bplac?_t("bk_b_p",{place:mapName(p.bplac)}):_t("bk_b_d",{date:bd.t});c.waar=p.bplac&&bd?bd.t.replace(/^(op|on|in) /,""):""} /* someone living has no "to" year */
+      else if(C.length===1&&T.length){c.titel=NORM(T[0][2])!==NORM(T.last[2])?_t("bk_l_2",{a:T[0][2],b:T.last[2]}):_t(!p.bplac&&kids.length?"bk_l_f":p.dplac||kids.some(k=>P[k].bplac)||my.length?"bk_l_1":"bk_b_p",{place:T[0][2]});c.waar=p.by&&p.dy?bkPer(p.by,p.dy):isFinite(f0)?perO(p.by||f0,Math.max(f1,p.dy||0),p.by):yr(bd,p.by)}
+      else{c.titel=fam||(bd?_t("bk_b_d",{date:bd.t}):_t("bk_l_0"));const a=c.k[0]==="b"&&p.by?p.by:isFinite(f0)?f0:null,z=/d$/.test(c.k)&&p.dy?p.dy:isFinite(f1)?f1:null,q=kids.map(k=>P[k].bplac).find(Boolean)||(bkMarr(p)[0]||[])[1];c.waar=[q?mapName(q):"",perO(a,z,c.k[0]==="b"&&p.by&&C.length===1)].filter(Boolean).join(", ")}})}
+  /* a chapter by year (the last one that has begun) */
+  function at(y){let c=C[0];for(const x of C)if(y!=null&&x.y!=null&&x.y<=y)c=x;return c}
+  if(story)docs.forEach(x=>{(x.y==null?C[C.length-1]:C.find(c=>c.a!=null&&x.y>=c.a&&x.y<=c.z)||at(x.y)).docs.push(x)});
+  /* life in the place where they lived: a chapter of its own, with its pictures; events by year */
+  const life=pcs.filter(x=>x.type==="life");let ch=C;
+  if(life.length){ch=C.slice();for(const L of life){const T=vhTG(),pl=(T.plaatsen||[]).find(q=>String(q.id)===L.ref[0]),Lv=pl&&pl.leven[L.ref[1]];
+      const c={k:"L",y:L.y,titel:L.head,waar:lab(pl.naam)+", "+bkPer(Lv.van,Lv.tot),tgp:L.ref[0],van:Lv.van,tot:Lv.tot,items:[{html:L.html.replace(/<p>/g,'<p class="op">').replace('<p class="op">','<p class="op eerste">')}],docs:[]};
+      let k=ch.findIndex(x=>x.k!=="L"&&x.y!=null&&L.y!=null&&x.y>L.y);if(k<1)k=story||ch.length<2?ch.length:1;if(C.length===1)k=ch.length;ch.splice(k,0,c)}}
+  tg.forEach(b=>{if(cover(b.bestand))return;const pc=pcs.find(x=>x.type==="img"&&x.html.includes(slEsc(b.bestand))),tp=pc&&pc.el.dataset.tgp,c=ch.find(x=>x.k==="L"&&x.tgp===tp&&(b.jaar==null||b.jaar>=x.van-5&&b.jaar<=x.tot+5))||at(b.jaar),v=Object.assign({},b,{soort:""});
+    c.items.push({html:bkStoryPic(v),pic:1})});
+  const ev=pcs.filter(x=>x.type==="ev"),L1=ch.find(x=>x.k==="L"),by=new Map();ev.forEach(x=>{const c=story?at(x.y):L1||C[C.length-1];by.set(c,(by.get(c)||"")+x.html)});
+  by.forEach((h,c)=>c.items.push({html:`<div class="bk-tijd op"><h5>${_t("vh_tg_events")}</h5><ul class="vh-ev">${h}</ul></div>`}));
+  /* maps in the order they are read, each from the one before it */
+  mapChain(ch.flatMap(c=>c.items.filter(x=>x.map).map(x=>x.map)),p);
+  let rest=0;const H=ch.map((c,k)=>{let first=true;const by=(u,v)=>(u.y||9e3)-(v.y||9e3)||u.j-v.j,ds=c.docs.slice().sort((u,v)=>v.own-u.own||by(u,v)),sh=ds.filter(x=>x.m).slice(0,BKA.SRC).sort(by).concat(ds.filter(x=>!x.m).slice(0,BKA.LINKS).sort(by));rest+=ds.length-sh.length;
+    return {titel:c.titel,waar:c.waar,w:c.items.reduce((n,t)=>n+(t.x?bkWords(t.x):bkWords(String(t.html||"").replace(/<figure[\s\S]*?<\/figure>/g,"").replace(/<[^>]+>/g," "))),0),bronnen:sh.map(src),
+      html:c.items.map(t=>{if(t.map)return vhMapEl(p,t.map);if(t.html)return t.html;const e=first&&t.x.length>210;first=false;return `<p class="op${e?" eerste":""}">${story?vhMd(t.x):slEsc(t.x)}</p>`}).join("")}});
+  const last=C.length?ch.indexOf(C[C.length-1]):H.length-1;H[last].rest=rest;
+  const hk=story?vhTease(i,240):"",hook=hk&&!NORM(vhParaList(lab(p.verhaal))[0]).replace(/\*/g,"").startsWith(NORM(hk).slice(0,40))?hk:""; /* no line on the cover that the first page repeats */return {auto:1,face,sub:bkSubOf(p),haak:story?hook:"",klein:H.length<3&&!(story&&hook),hoofdstukken:H}}
 /* cover, chapter bar and chapters of one person; rel = the line above the name, warn = a note that must stay in sight (a weaker link, adoption) */
-function bkHtml(i,rel,warn){const p=P[i],b=p.boek,fn=vhFn(p),o=b.omslag,H=b.hoofdstukken,n=H.length;
-  return `<div class="bk-b" data-bi="${i}"><header class="bk-cover"><div class="bk-pic">${o&&o.bestand?`<img src="${slEsc(o.bestand)}" alt="${slEsc(lab(o.alt))}"${o.pos?` style="object-position:${slEsc(o.pos)}"`:""}>${o.bijschrift?`<p class="bk-by">${vhMd(lab(o.bijschrift))}</p>`:""}`:""}</div>
+function bkHtml(i,rel,warn){const p=P[i],b=bkOf(i),fn=vhFn(p),o=b.auto?b.face:bkFace(i),H=b.hoofdstukken,n=H.length;
+  const pic=o.src?`<button type="button" class="bk-pf" data-bf="${slEsc(o.src)}" aria-label="${_t("bk_big")}"><img src="${slEsc(o.src)}" alt="${slEsc(o.alt||"")}"${o.pos?` style="object-position:${slEsc(o.pos)}"`:""}></button>${o.jaar||o.cap?`<div class="bk-by">${o.jaar?`<i>${slEsc(o.jaar)}</i>`:""}${o.cap?`<p>${o.cap}</p>`:""}</div>`:""}`:bkPlate(i,true);
+  return `<div class="bk-b" data-bi="${i}"><header class="bk-cover${b.klein?" klein":""}"><div class="bk-pic${o.akte?" akte":""}">${pic}</div>
     <div class="bk-t"><div class="bk-rel">${rel}</div><h3 style="--n:${Math.max(6,...fn.split(/\s+/).map(x=>x.length))}">${slEsc(fn)}</h3><p class="bk-full">${slEsc(p.n).replace(/\S+$/,"")}<span class="nw">${slEsc(p.n).match(/\S+$/)}${akaHtml(p)?"":vhLnkBtn(i)}</span>${akaHtml(p)?akaHtml(p)+vhLnkBtn(i):""}${b.sub?`<br>${slEsc(lab(b.sub))}`:""}</p>
-      ${b.haak?`<p class="bk-hook">${vhMd(lab(b.haak))}</p>`:""}<button type="button" class="bk-go" data-bh="0">${_t("bk_go")}</button><small>${n===1?_t("bk_len1"):_t("bk_len",{Nw:vhCap(vhNum(n)),m:bkMinutes(b)})}</small></div></header>
+      ${b.haak?`<p class="bk-hook">${vhMd(lab(b.haak))}</p>`:""}${n>1||!b.klein?`<button type="button" class="bk-go" data-bh="0">${_t("bk_go")}</button>`:""}<small>${n===1?_t("bk_len1"):_t("bk_len",{Nw:vhCap(vhNum(n)),m:bkMinutes(b)})}</small></div></header>
     ${warn?`<div class="bk-warn">${warn}</div>`:""}
-    <div class="bk-bar"><b data-nm="${slEsc(fn)}">${slEsc(fn)}</b><nav aria-label="${_t("bk_chs")}">${H.map((h,j)=>{const t=slEsc(_t("bk_ch",{n:j+1})+": "+lab(h.titel));return `<button type="button" data-bh="${j}" aria-label="${t}" title="${t}"></button>`}).join("")}</nav></div>
-    ${H.map((h,j)=>{const ps=vhParaList(lab(h.tekst)),im=(h.beelden||[]).filter(x=>x&&x.bestand),at=k=>im.filter(x=>Math.max(0,Math.min(ps.length,x.alinea==null?ps.length:+x.alinea))===k).map(x=>bkFig(x,j)).join("");
-      return `<section class="bk-ch" data-h="${j}"><header class="bk-h op"><span>${_t("bk_ch",{n:j+1})}</span><h4>${slEsc(lab(h.titel))}</h4>${h.waar?`<span class="bk-w">${slEsc(lab(h.waar))}</span>`:""}</header>${at(0)}${ps.map((x,k)=>`<p class="op${k?"":" eerste"}">${vhMd(x)}</p>${at(k+1)}`).join("")}
-        ${h.bronnen&&h.bronnen.length?`<div class="bk-src"><h5>${_t("bk_src")}</h5><ul>${h.bronnen.map((x,k)=>bkSrc(x,j,k)).join("")}</ul></div>`:""}</section>`}).join("")}</div>`}
+    ${n>1?`<div class="bk-bar"><b data-nm="${slEsc(fn)}">${slEsc(fn)}</b><nav aria-label="${_t("bk_chs")}">${H.map((h,j)=>{const t=slEsc(_t("bk_ch",{n:j+1})+": "+lab(h.titel));return `<button type="button" data-bh="${j}" aria-label="${t}" title="${t}"></button>`}).join("")}</nav></div>`:""}
+    ${H.map((h,j)=>{let tx=h.html;if(tx==null){const ps=vhParaList(lab(h.tekst)),im=(h.beelden||[]).filter(x=>x&&x.bestand),at=k=>im.filter(x=>Math.max(0,Math.min(ps.length,x.alinea==null?ps.length:+x.alinea))===k).map(x=>bkFig(x,j)).join("");tx=at(0)+ps.map((x,k)=>`<p class="op${k?"":" eerste"}">${vhMd(x)}</p>${at(k+1)}`).join("")}
+      return `<section class="bk-ch" data-h="${j}"><header class="bk-h op">${n>1?`<span>${_t("bk_ch",{n:j+1})}</span>`:""}<h4>${slEsc(lab(h.titel))}</h4>${h.waar?`<span class="bk-w">${slEsc(lab(h.waar))}</span>`:""}</header>${tx}
+        ${h.bronnen&&h.bronnen.length?`<div class="bk-src"><h5>${_t("bk_src")}</h5><ul>${h.bronnen.map((x,k)=>bkSrc(x,j,k)).join("")}</ul>${h.rest?`<button type="button" class="vh-link" data-bm="1">${_t(h.rest===1?"bk_more1":"bk_moreN",{n:h.rest})}</button>`:""}</div>`:""}</section>`}).join("")}</div>`}
 /* the small movements: everything with .op comes in when it gets into view; without an observer or with reduced motion it is just there */
 function bkMove(el){if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   el.classList.add("bk-anim");const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});el.querySelectorAll(".op").forEach(e=>io.observe(e))}
 /* which chapter are you in: the bar of every book on the page (also a sibling's) */
 function bkBars(w,top){w.querySelectorAll(".bk-b").forEach(b=>{const r=b.getBoundingClientRect();b.style.setProperty("--bk-top",top+"px");if(r.bottom<0||r.top>innerHeight)return;
   let c=-1;b.querySelectorAll(".bk-ch").forEach((s,j)=>{if(s.getBoundingClientRect().top<innerHeight*.5)c=j});if(b._c===c)return;b._c=c;
-  b.querySelectorAll(".bk-bar nav button").forEach((x,j)=>x.classList.toggle("on",j<=c));const t=b.querySelector(".bk-bar b"),h=P[+b.dataset.bi].boek.hoofdstukken[c];t.textContent=t.dataset.nm+(h?" · "+lab(h.titel):"")})}
+  b.querySelectorAll(".bk-bar nav button").forEach((x,j)=>x.classList.toggle("on",j<=c));const t=b.querySelector(".bk-bar b");if(!t)return;const h=bkOf(+b.dataset.bi).hoofdstukken[c];t.textContent=t.dataset.nm+(h?" · "+lab(h.titel):"")})}
 /* a record at full size, with the lines the chapter rests on marked; items = the sources of one chapter that have an image */
 function bkView(items,k){let d=$("bkDlg");
   if(!d){d=document.createElement("dialog");d.id="bkDlg";document.body.appendChild(d);
@@ -2042,13 +2176,13 @@ function bkView(items,k){let d=$("bkDlg");
     if(vel.classList.toggle("groot"))vel.scrollTo(x*im.offsetWidth-(e.clientX-v.left),y*im.offsetHeight-(e.clientY-v.top));mark()};
   d.querySelector("[data-x]").onclick=()=>d.close();d.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>show(k+ +b.dataset.d));
   show(k);if(!d.open)d.showModal();mark()}
-/* a brother or sister with a book: their cover small; the book itself opens in place (state.vh.sib = the one that is open) */
+/* a brother or sister with a story: their cover small; the book itself opens in place (state.vh.sib = the one that is open) */
 function bkSibHtml(j,i,open){const p=P[i],q=P[j],t=vhTease(j),rl=_t(q.x==="M"?"vh_sib_M":q.x==="F"?"vh_sib_F":"vh_sib_X",vhPro(p));
   return `<aside class="vh-sib bk-sib" data-j="${j}"><div class="bk-sc">${vhFace(j)}<div><div class="vh-k">✦ ${_t("vh_special")}</div><h4><span>${slEsc(rl)}</span> <button type="button" class="vh-nm" data-sib="${j}:${i}">${slEsc(q.n)}</button> <small>${slEsc(yrs(q))}</small></h4>
     ${t?`<p>${slEsc(t)}</p>`:""}<button type="button" class="btn" data-size="sm" data-bo="${j}:${i}" aria-expanded="${!!open}">${_t(open?"bk_sib_x":"bk_sib_go",vhPro(q))}</button></div></div><div class="bk-in"${open?"":" hidden"}>${open?bkSibIn(j,i):""}</div></aside>`}
-function bkSibIn(j,i){const p=P[i],q=P[j];return bkHtml(j,slEsc(_t(q.x==="M"?"vh_sib_M":q.x==="F"?"vh_sib_F":"vh_sib_X",vhPro(p))+" · "+vhFn(p)),"")+`<div class="bk-end"><button type="button" class="btn" data-variant="outline" data-bo="${j}:${i}">${slEsc(_t("bk_back",{name:vhFn(p)}))}</button></div>`}
+function bkSibIn(j,i){const p=P[i],q=P[j];if(!bkOf(j))BK_NOW.set(j,bkAuto(j,null,{seen:new Set()}));return bkHtml(j,slEsc(_t(q.x==="M"?"vh_sib_M":q.x==="F"?"vh_sib_F":"vh_sib_X",vhPro(p))+" · "+vhFn(p)),"")+`<div class="bk-end"><button type="button" class="btn" data-variant="outline" data-bo="${j}:${i}">${slEsc(_t("bk_back",{name:vhFn(p)}))}</button></div>`}
 function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
-  const S=vhState(),path=S.path,root=P[path[0]],rfn=vhFn(root),flags={dtb:false},tgSeen=new Set(),mapMS={seen:[],here:null};tgSeen.assign=vhAssignImages(path.filter(i=>!bkHas(P[i])));
+  const S=vhState(),path=S.path,root=P[path[0]],rfn=vhFn(root),flags={dtb:false},tgSeen=new Set(),mapMS={seen:[],here:null},docSeen=new Set();tgSeen.assign=vhAssignImages(path.filter(i=>!bkHas(P[i])));BK_NOW=new Map();
   const w=document.createElement("div");w.className="vh";
   const route=path.map((i,k)=>`<button type="button" class="vh-rc" data-k="${k}">${slEsc(vhFn(P[i]))}</button>`).join('<span class="vh-ra">›</span>');
   w.innerHTML=`<div class="vh-head"><h2>${slEsc(_t("vh_title",{name:rfn}))}</h2><p>${_t("vh_intro")}</p>
@@ -2072,35 +2206,12 @@ function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
         big=`<div class="vh-warn" style="--cc:${CERT[st]||CERT["niet gecheckt"]}"><b>${key==="fout"?"⚠":"?"}</b><div><p>${_t("vh_c_"+key+"_big",{fn:slEsc(vhFn(p)),rel,child:slEsc(vhFn(P[child]))})}</p></div></div>`;
       certHtml=`<div class="vh-ct">${certBlock(i,child,{adopt:!adopt})}</div>`}
     const facts=[p.bdate||p.bplac?`° ${[p.bdate,p.bplac].filter(Boolean).map(slEsc).join(" · ")}`:"",p.ddate||p.dplac?`† ${[p.ddate,p.dplac].filter(Boolean).map(slEsc).join(" · ")}`:""].filter(Boolean).join("<br>");
-    const own=vhHas(p),book=bkHas(p); /* a book brings its own time and place: the zeitgeist waits for the next person, the maps go into the fold */
-    const tpl=vhTemplate(i,child,flags);
-    const tgHtml=book?"":vhTijdgeest(i,tgSeen),mev=mapTrips(p,mapEvents(p,mapMS));let body;const mTok=e=>"\u0001M"+mev.indexOf(e)+"\u0001";
-    if(book)body=mev.map(e=>(e.trip||mapCapText(e)?"":`<div class="vh-txt"><p class="vh-mw">${slEsc(mapWhy(p,e))}</p></div>`)+mTok(e)).join("");
-    else if(own){/* one timeline: paragraphs (with their images) and zeitgeist pieces sorted by year */
-      const paras=vhParaList(lab(p.verhaal)),pimgs=(Array.isArray(p.verhaal_beelden)?p.verhaal_beelden:[]).filter(b=>b&&b.bestand),slot=vhImgSlots(paras,pimgs),py=vhParaYears(paras,p);
-      /* the map right after the paragraph that names the place someone moved to; no such paragraph: by the year of the move */
-      /* maps: right after the paragraph that names the new place (mapPara), else at the year of that moment */
-      const mj=mev.map(e=>mapPara(mapFirst(e),paras,p));
-      const items=paras.map((x,j)=>({type:"p",y:py[j],html:`<p>${vhMd(x)}</p>`+mev.filter((e,k)=>mj[k]===j).map(mTok).join("")+pimgs.filter((b,k)=>slot[k]===j).map(vhFig).join("")}))
-        .concat(mev.filter((e,k)=>mj[k]<0).map(e=>({type:"p",y:e.y,html:(e.trip||mapCapText(e)?"":`<p class="vh-mw">${slEsc(mapWhy(p,e))}</p>`)+mTok(e)})),vhTgPieces(tgHtml));
-      body="";let run=[],tg=[];const flush=()=>{if(run.length){body+=`<div class="vh-txt">${run.join("")}</div>`;run=[]}if(tg.length){body+=vhTgBox(tg);tg=[]}};
-      for(const it of vhSortByYear(items)){if(it.type==="p"){if(tg.length)flush();run.push(it.html)}else{if(run.length){body+=`<div class="vh-txt">${run.join("")}</div>`;run=[]}tg.push(it)}}
-      flush();body+=`<div class="vh-txt">${vhSources(p)}</div>`}
-    else{const P1=g=>g&&g.length?`<p>${slEsc(g.join(" "))}</p>`:"";
-      /* every map right after a sentence that names its place and says why: the birthplace map after the birth text (which names it),
-         the place of death after the death sentence, every other place (homes from "woon") with a sentence of its own (mapWhy) */
-      const bc=mapCo(p.bplac),born=e=>!e.trip&&(e.y==null||p.by==null||e.y<=p.by)&&bc&&mapSame(bc,e.t)&&NORM(tpl.g1.join(" ")).includes(NORM(mapName(e.t.n))),died=e=>!e.trip&&!born(e)&&p.dplac&&tpl.nd&&mapDeathOnly(p,e);
-      const why=e=>(e.trip||mapCapText(e)?"":`<div class="vh-txt"><p class="vh-mw">${slEsc(mapWhy(p,e))}</p></div>`)+mTok(e);
-      const g2a=tpl.g2.slice(0,tpl.nd),g2b=tpl.g2.slice(tpl.nd),dm=mev.filter(died).map(mTok).join(""),note=tpl.note.map(n=>`<p class="vh-note">${slEsc(n)}</p>`).join("");
-      body=`<div class="vh-txt">${P1(tpl.g1)}${note}</div>${mev.filter(born).map(mTok).join("")}${tgHtml}${mev.filter(e=>!born(e)&&!died(e)).map(why).join("")}`
-        +(dm?`<div class="vh-txt">${P1(g2a)}</div>${dm}<div class="vh-txt">${P1(g2b)}</div>`:`<div class="vh-txt">${P1(tpl.g2)}</div>`)}
-    /* maps in the order they are shown, each from the map before it (mapChain) */
-    if(mev.length){mapChain([...body.matchAll(/\u0001M(\d+)\u0001/g)].map(m=>mev[+m[1]]),p);body=body.replace(/\u0001M(\d+)\u0001/g,(_,k)=>vhMapEl(p,mev[+k]))}
-    /* broers/zussen met een eigen verhaal */
-    const sibs=vhSibs(i).filter(j=>vhHas(P[j])),sibB=sibs.filter(j=>bkHas(P[j])).map(j=>bkSibHtml(j,i,S.sib===j)).join("");
-    const sib=sibs.filter(j=>!bkHas(P[j])).map(j=>{const q=P[j],ppr=vhPro(p);
-      const rl=_t(q.x==="M"?"vh_sib_M":q.x==="F"?"vh_sib_F":"vh_sib_X",ppr);
-      return `<aside class="vh-sib" data-j="${j}"><div class="vh-k">✦ ${_t("vh_special")}</div><h4><span>${slEsc(rl)}</span> <button type="button" class="vh-nm" data-sib="${j}:${i}">${slEsc(q.n)}</button> <small>${slEsc(yrs(q))}</small></h4>${vhStoryHtml(q)}${vhSources(q)}</aside>`}).join("");
+    /* a written book brings its own time and place: the zeitgeist waits for the next person, the maps go into the fold; everyone else gets a booklet (bkAuto) */
+    const book=bkHas(p),mev=mapTrips(p,mapEvents(p,mapMS));let body="";
+    if(book)body=mapChain(mev,p).map(e=>(e.trip||mapCapText(e)?"":`<p class="vh-mw">${slEsc(mapWhy(p,e))}</p>`)+vhMapEl(p,e)).join("");
+    else{const tgHtml=vhTijdgeest(i,tgSeen);BK_NOW.set(i,bkAuto(i,child,{tg:tgSeen.assign.get(i),tgHtml,mev,flags,seen:docSeen}))}
+    /* brothers and sisters with a story of their own */
+    const sibB=vhSibs(i).filter(j=>vhHas(P[j])).map(j=>bkSibHtml(j,i,S.sib===j)).join("");
     /* afslag */
     let fork="";
     const par=parentsOf(i),best=vhBest(i);
@@ -2121,28 +2232,22 @@ function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
           <div class="vh-acts"><button type="button" class="btn" data-size="sm" data-variant="outline" data-a="restart">↺ ${_t("vh_restart")}</button></div></div>`}}
     else{const nxt=path[k+1],alt=par.find(q=>q!==nxt);
       fork=`<div class="vh-took">${_t("vh_took",Object.assign({rel:p.f===nxt?_t("father"):_t("mother")},vhPro(p)))}${alt!=null?` <button type="button" class="vh-link" data-alt="${k}:${alt}">${slEsc(_t("vh_alt",Object.assign({rel:p.f===alt?_t("father"):_t("mother"),name:vhFn(P[alt])},vhPro(p))))}</button>`:""}</div>`}
-    const scans=vhScans(p),imgs=(typeof mediaList==="function"&&!p.living)?mediaList(p).filter(m=>mediaIsImg(m)&&!scans.has(m.bestand)):[];
-    const por=portraitOf(imgs),thumbs=imgs.filter(m=>m!==por);
-    const yr=p.by||(p.bdate?vhDate(p.bdate)?.bare?.match(/\d{3,4}/)?.[0]:"")||"?";
-    const ch=document.createElement("section");ch.className="vh-ch"+(book?" bk":"")+(last&&k?" vh-new":"");ch.dataset.k=k;ch.style.setProperty("--lc",lc);
-    const thumbsHtml=(ts,max)=>ts.length?`<div class="vh-media">${ts.slice(0,max).map(m=>`<button type="button" class="vh-mt" data-mj="${imgs.indexOf(m)}" title="${slEsc(mediaName(m))}"><img loading="lazy" src="${slEsc(m.bestand)}" alt=""></button>`).join("")}${ts.length>max?`<button type="button" class="vh-mt more" data-mj="${imgs.indexOf(ts[max])}">+${ts.length-max}</button>`:""}</div>`:"",
-      factsHtml=facts?`<div class="vh-facts">${facts}</div>`:"";
-    if(book){const rel=(k===0?_t("vh_step0"):_t("bk_rel",{rel:vhCap(vhRelWord(k,p.x)),root:slEsc(rfn)}))+(k&&adoptSet(path[0]).has(i)?" · "+_t("ks_fam_adopt"):"");
-      ch.innerHTML=liveNoteHtml(p)+bkHtml(i,rel,big)+`<details class="bk-more"><summary>${slEsc(_t("bk_more",{fn:vhFn(p)}))}</summary><div class="bk-mi"><div class="vh-k">${relLabel}</div>${factsHtml}${thumbsHtml(imgs,8)}${ownSrcHtml(p)}${certHtml}${body}${sib}</div></details>${sibB}${fork}`}
-    else ch.innerHTML=`<div class="vh-dot" aria-hidden="true">${p.living&&!p.by?"":slEsc(String(yr))}</div>
-      <article class="vh-card">${por?`<button type="button" class="vh-por" data-mj="${imgs.indexOf(por)}" title="${slEsc(mediaName(por))}"><img src="${slEsc(por.bestand)}" alt="${slEsc(mediaName(por))}"><span class="vh-por-c">${por.titel?slEsc(por.titel):""}</span></button>`:""}<div class="vh-k">${relLabel}</div>
-      <h3><span class="vh-nm">${slEsc(p.n)}</span>${akaHtml(p)}${vhLnkBtn(i)}</h3>
-      ${factsHtml}${thumbsHtml(thumbs,4)}${liveNoteHtml(p)+ownSrcHtml(p)}${big}${certHtml}${body}${sib}</article>${sibB}${fork}`;
+    const imgs=p.living?[]:mediaList(p).filter(mediaIsImg);
+    const ch=document.createElement("section");ch.className="vh-ch bk"+(last&&k?" vh-new":"");ch.dataset.k=k;ch.style.setProperty("--lc",lc);
+    const thumbs=imgs.length?`<div class="vh-media">${imgs.slice(0,8).map((m,j)=>`<button type="button" class="vh-mt" data-mj="${j}" title="${slEsc(mediaName(m))}"><img loading="lazy" src="${slEsc(m.bestand)}" alt=""></button>`).join("")}${imgs.length>8?`<button type="button" class="vh-mt more" data-mj="8">+${imgs.length-8}</button>`:""}</div>`:"",
+      rel=(k===0?_t("vh_step0"):_t("bk_rel",{rel:vhCap(vhRelWord(k,p.x)),root:slEsc(rfn)}))+(k&&adoptSet(path[0]).has(i)?" · "+_t("ks_fam_adopt"):"");
+    ch.innerHTML=liveNoteHtml(p)+bkHtml(i,rel,big)+(p.living&&!certHtml?"":`<details class="bk-more"><summary>${slEsc(_t("bk_more",{fn:vhFn(p)}))}</summary><div class="bk-mi"><div class="vh-k">${relLabel}</div>${facts?`<div class="vh-facts">${facts}</div>`:""}${thumbs}${ownSrcHtml(p)}${book?"":vhSources(p)}${certHtml}${body}</div></details>`)+sibB+fork;
     if(last)bkMove(ch);
-    ch.querySelectorAll(".vh-mt,.vh-por").forEach(b=>b.onclick=()=>mediaView(imgs,+b.dataset.mj));
-    ch.querySelectorAll(".vh-fimg").forEach(b=>b.onclick=()=>mediaView(vhScanItems(b.dataset.tgimg,b.dataset.scan,b.dataset.tgt),0));
+    ch.querySelectorAll(".vh-mt").forEach(b=>b.onclick=()=>mediaView(imgs,+b.dataset.mj));
     w.appendChild(ch)});
   /* events */
   w.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.lnk!=null){vhCopyLink(b,+b.dataset.lnk)}
     else if(b.dataset.bh!=null){vhScrollTo(b.closest(".bk-b").querySelector(`.bk-ch[data-h="${b.dataset.bh}"]`))}
-    else if(b.dataset.bs){const [h,j]=b.dataset.bs.split(":").map(Number),src=P[+b.closest(".bk-b").dataset.bi].boek.hoofdstukken[h].bronnen,it=src.filter(x=>x.bestand);bkView(it,Math.max(0,it.indexOf(src[j])))}
+    else if(b.dataset.bs){const [h,j]=b.dataset.bs.split(":").map(Number),src=bkOf(+b.closest(".bk-b").dataset.bi).hoofdstukken[h].bronnen,it=src.filter(x=>x.bestand);bkView(it,Math.max(0,it.indexOf(src[j])))}
+    else if(b.dataset.tgimg){mediaView(vhScanItems(b.dataset.tgimg,b.dataset.scan,b.dataset.tgt),0)}
     else if(b.dataset.bf){mediaView([{bestand:b.dataset.bf,titel:b.querySelector("img").alt}],0)}
+    else if(b.dataset.bm){const m=b.closest(".vh-ch").querySelector(".bk-more");m.open=true;vhScrollTo(m)}
     else if(b.dataset.bo){const [j,a]=b.dataset.bo.split(":").map(Number),el=b.closest(".bk-sib"),bx=el.querySelector(".bk-in"),op=bx.hidden,btn=el.querySelector(".bk-sc [data-bo]");
       S.sib=op?j:null;bx.innerHTML=op?bkSibIn(j,a):"";bx.hidden=!op;btn.textContent=_t(op?"bk_sib_x":"bk_sib_go",vhPro(P[j]));btn.setAttribute("aria-expanded",op);if(op)bkMove(bx);vhScrollTo(op?bx:el)}
     else if(b.dataset.go!=null){vhGo(path.concat(+b.dataset.go),path.length)}
@@ -2155,7 +2260,7 @@ function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
       while(n++<60){const q=vhBest(cur);if(q<0||seen.has(q))break;np.push(q);seen.add(q);cur=q}
       vhGo(np,Math.min(path.length,np.length-1))}});
   /* the route bar and the chapter bars follow where you are */
-  if(path.length>1||w.querySelector(".bk-b,.bk-sib")){let raf=0;const upd=()=>{raf=0;if(!w.isConnected){removeEventListener("scroll",onS);return}
+  {let raf=0;const upd=()=>{raf=0;if(!w.isConnected){removeEventListener("scroll",onS);return}
       const r=w.querySelector(".vh-route");bkBars(w,r?r.offsetHeight:0);
       let cur=0;w.querySelectorAll(".vh-ch").forEach(c=>{if(c.getBoundingClientRect().top<innerHeight*.4)cur=+c.dataset.k});
       w.querySelectorAll(".vh-rc").forEach(b=>{const on=+b.dataset.k===cur;if(on!==b.classList.contains("on")){b.classList.toggle("on",on);
@@ -2616,7 +2721,7 @@ function mapDetail(t,others,near){const km=t.prec==="land"?MAP.LAND_KM:t.prec===
   pts.forEach(q=>s+=mapDot(q.x,q.y));s+=mapLabels(pts,taken);
   if(t.prec==="plaats")s+=mapPin(x,y)+mapPlaceLabel(x,y,mapName(t.n),true);
   else s+=mapLabel(x,y,mapName(t.n),{size:17,bold:1});
-  if(km<MAP.OVER_KM)s+=mapInset(t,km,[[x,y],[x+60,y-8]].concat(pts.map(q=>[q.x,q.y])));
+  if(km<MAP.OVER_KM)s+=mapInset(t,km,[[x,y],[x+60,y-8]].concat(pts.flatMap(q=>[[q.x,q.y],[q.x+70,q.y]])));
   return mapSvg(s+mapFrame(MAP.W,MAP.H),mapName(t.n))}
 /* the middle of two places on the globe (for the centre of a globe and a great circle) */
 function mapSlerp(a,b,t){const r=Math.PI/180,v=q=>[Math.cos(q.lat*r)*Math.cos(q.lon*r),Math.cos(q.lat*r)*Math.sin(q.lon*r),Math.sin(q.lat*r)],A=v(a),B=v(b);

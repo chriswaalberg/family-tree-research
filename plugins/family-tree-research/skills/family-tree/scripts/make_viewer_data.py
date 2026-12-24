@@ -1443,7 +1443,7 @@ def main():
         os.makedirs(a.media_map, exist_ok=True)
         gdir = os.path.dirname(os.path.abspath(a.gedcom))
         bases = [a.media_basis] if a.media_basis else [gdir, os.path.dirname(gdir)]
-        gebruikt, gekopieerd = set(), {}  # existing copies are overwritten
+        gebruikt, gekopieerd, maten = set(), {}, {}  # existing copies are overwritten
         for p in people:
             houden = []
             for m in p.get("media", []):
@@ -1462,6 +1462,8 @@ def main():
                         print(f"  note: large file ({groot//1_000_000} MB): {b}")
                 p["_media_orig"][b] = "media/" + gekopieerd[pad]
                 m = dict(m, bestand="media/" + gekopieerd[pad]); n_kop += 1
+                if pad not in maten: maten[pad] = image_size(os.path.join(a.media_map, gekopieerd[pad]))
+                if maten[pad]: m["afm"] = maten[pad]  # so a page with this picture keeps its place while it loads
                 houden.append(m)
             if houden: p["media"] = houden
             else: p.pop("media", None)

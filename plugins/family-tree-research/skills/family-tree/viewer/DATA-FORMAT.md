@@ -75,7 +75,8 @@ Each item: `{"bestand": "media/grandma-1950.jpg", "titel": "Grandma Riet, 1950",
 
 - `bestand`: path next to `index.html` (e.g. `media/…`), an `https://` address or a `data:` URL.
 - `titel`: caption. Without it the viewer shows the file name.
-- `portret`: `true` for the person's portrait (made by `make_viewer_data.py` from `_PRIM Y` under the `OBJE`, which Ancestry, Family Tree Maker and RootsMagic also write, or from the `portrait` column of media.csv). The Story view shows the portrait as a polaroid at the top right of the person's block (above the name on phones), with `titel` as its caption; Cards uses it on the intro card. Without `portret` the first `foto` is the portrait. Other photos and documents stay small thumbnails.
+- `portret`: `true` for the person's portrait (made by `make_viewer_data.py` from `_PRIM Y` under the `OBJE`, which Ancestry, Family Tree Maker and RootsMagic also write, or from the `portrait` column of media.csv). The Story view puts the portrait on the cover of the person's booklet; Cards uses it on the intro card. Without `portret` the first `foto` is the portrait. Other photos and documents illustrate the chapters, open from the records under them, or stay small thumbnails in the fold under the last chapter.
+- `afm`: `[width, height]` of the file in pixels, added by `make_viewer_data.py` when it copies the media (`--media-dir`, needs Pillow). The page keeps the picture's place free while it loads. Optional.
 - `soort`: `foto` (photo), `scan` or `document`. It decides how ▶ Swipe shows the item: only a `foto` becomes the portrait on a person's first card; a `scan`, `document` or item without `soort` is never used as a picture there, only as a small "view document" button that opens it large. Elsewhere `soort` is informational.
 
 Images (`.jpg`, `.png`, `.gif`, `.webp`, …) appear as thumbnails in the detail panel; a click opens them large, with arrows to the next one. Other files (e.g. `.pdf`) appear as a link. For a living person with `"levenden_tonen": false` the viewer shows no media.
@@ -181,13 +182,13 @@ A sibling with their own story appears as "Remarkable relative" with the ancesto
 
 ### A story as a book (`boek`)
 
-With a `boek` (input key `boek` or `book`) the Story view shows this person as a small book instead of one long text: a cover, a bar that says which chapter you are in, short chapters with their images, and under each chapter "How we know this" with the records it rests on. What the viewer adds by itself (the generated facts, certainty, maps, zeitgeist, own sources) folds up under the last chapter. The trail doesn't change: after the book the reader chooses father or mother, as with everybody else. Cards keep using `verhaal_kaarten` and `verhaal_beelden`.
+In the Story view everybody has the same form: a cover, one or more short chapters with their images, and under each chapter "How we know this" with the records it rests on. Without a story the viewer makes the booklet itself from the facts, the media, the own sources (`bronnen`) and the zeitgeist, often one chapter long; an older story (`verhaal`) is cut into chapters of about 130 words, with its images and maps where they were. Nothing needs to be stored for that. A person who gets a `boek` (input key `boek` or `book`) has written chapters instead. What the viewer adds by itself (the generated facts, certainty, maps, zeitgeist, own sources) folds up under the last chapter. The trail doesn't change: after the book the reader chooses father or mother, as with everybody else. Cards keep using `verhaal_kaarten` and `verhaal_beelden`.
 
 English and Dutch keys both work in the input; `make_viewer_data.py` stores the Dutch ones.
 
 | English | Dutch (stored) | Meaning |
 |---|---|---|
-| `cover` | `omslag` | `{"file" or "scan", "alt", "position", "caption"}`; `position` (`pos`) is the part that must stay in sight, like CSS object-position: `"70% 30%"`. Without a cover the book opens on its colour only. |
+| `cover` | `omslag` | `{"file" or "scan", "alt", "position", "caption"}`; `position` (`pos`) is the part that must stay in sight, like CSS object-position: `"70% 30%"`. Without a cover the viewer picks one, as for everybody: the portrait, a picture from the story or the zeitgeist, one of their own records with the year on it, or a plate with the year. |
 | `subtitle` | `sub` | One line under the name: occupation, place, years. |
 | `hook` | `haak` | One or two sentences on the cover: a concrete moment from the story. |
 | `teaser` | `kaart` | Optional. The line on the small card, where the reader chooses this parent or meets this brother or sister. Without it the hook is used. |
