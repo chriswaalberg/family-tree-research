@@ -2,6 +2,7 @@
 
 The main changes from 0.9.38 on; every version is in the git history (`git log --oneline`).
 
+- **0.9.136** — Story: the year of birth stands big on every cover, also on a written book and on a portrait (it was missing there). Not for people who are still living.
 - **0.9.135** — Story: the cover no longer says how many chapters someone has. It only says roughly how long the reading takes, and nothing when there is one chapter.
 - **0.9.134** — Story also opens for a start person without known parents. Their booklet now shows; before, the page only said nothing was found yet.
 - **0.9.133** — **What does that old record say?** A scan can carry its transcription (`transcript` column in `media.csv`: the text, or a `.txt` file). Opened large, the text stands next to the image, under it on a phone, and can be hidden; also when you open a record from Story. Thanks to Yofi-FR. **A real guide to France** in sources.md: departmental archives, decennial tables, INSEE deaths file, Grand Mémorial, Republican calendar, military records of the two World Wars, what is open when, how to ask town halls, archives and local genealogical societies for what isn't online, and how not to get blocked. Thanks to Yofi-FR. **Stories as books, everywhere:** the instructions now explain the book form first (they still described the older plain text in places), the build names longer stories that aren't a book yet so Claude can offer to rewrite them, and an image in a chapter can say after which card it comes in Insta (`card`).
