@@ -1117,7 +1117,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.133",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.134",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2201,8 +2201,8 @@ function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
   const S=vhState(),path=S.path,root=P[path[0]],rfn=vhFn(root),flags={dtb:false},tgSeen=new Set(),mapMS={seen:[],here:null},docSeen=new Set();tgSeen.assign=vhAssignImages(path.filter(i=>!bkHas(P[i])));BK_NOW=new Map();
   const w=document.createElement("div");w.className="vh";
   const route=path.map((i,k)=>`<button type="button" class="vh-rc" data-k="${k}">${slEsc(vhFn(P[i]))}</button>`).join('<span class="vh-ra">›</span>');
-  w.innerHTML=`<div class="vh-head"><h2>${slEsc(_t("vh_title",{name:rfn}))}</h2><p>${_t("vh_intro")}</p>
-    <div class="vh-acts"><button type="button" class="btn" data-size="sm" data-a="auto">★ ${_t("vh_auto")}</button>${path.length>1?`<button type="button" class="btn" data-size="sm" data-variant="outline" data-a="restart">${_t("vh_restart")}</button>`:""}</div></div>
+  w.innerHTML=`<div class="vh-head"><h2>${slEsc(_t("vh_title",{name:rfn}))}</h2>${parentsOf(path[0]).length?`<p>${_t("vh_intro")}</p>`:""}
+    <div class="vh-acts">${parentsOf(path[0]).length?`<button type="button" class="btn" data-size="sm" data-a="auto">★ ${_t("vh_auto")}</button>`:""}${path.length>1?`<button type="button" class="btn" data-size="sm" data-variant="outline" data-a="restart">${_t("vh_restart")}</button>`:""}</div></div>
     ${path.length>1?`<nav class="vh-route" aria-label="${_t("vh_route")}">${route}<button type="button" class="vh-tree" data-a="tree" title="${_t("ln_btn_t")}"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 48 48"><path d="M24 40V22M24 31l-8-7M24 27l8-7M16 24l-5-4M32 20l5-4M24 22v-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>${_t("ln_btn")}</span></button></nav>`:""}`;
   const LCv=lineCert(path[0]),lineRk=x=>{const s=LCv.line(x);return s?lcRank(s):LC_RANK.length};
   path.forEach((i,k)=>{const p=P[i],child=k?path[k-1]:null,code=vhCode(path,k),last=k===path.length-1;
@@ -4633,7 +4633,7 @@ function render(){
   const stage=$("stage");stage.innerHTML="";{const sh=$("slsheet");if(sh)sh.remove()}
   $("legend").style.display="";$("hint").textContent="";
   const noAnc=!parentsOf(state.root).length;
-  if(noAnc&&v!=="familie"&&v!=="lijst"&&v!=="nazaten"&&v!=="netwerk"&&v!=="raadsels"){stage.appendChild(emptyState(v));$("legend").style.display="none"}
+  if(noAnc&&v!=="verhaal"&&v!=="familie"&&v!=="lijst"&&v!=="nazaten"&&v!=="netwerk"&&v!=="raadsels"){stage.appendChild(emptyState(v));$("legend").style.display="none"}
   else{
   if(v==="lijst"){stage.appendChild(drawLijst());$("legend").style.display="none"}
   if(v==="raadsels"){stage.appendChild(drawRaadsels());$("legend").style.display="none"}
