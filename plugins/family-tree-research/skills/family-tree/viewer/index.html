@@ -1117,7 +1117,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.135",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.136",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -2086,9 +2086,9 @@ function bkSubOf(p){if(p.living)return"";const y=(d,v)=>{const x=vhDate(d);retur
   if(!l){const T=bkTowns(p),ys=bkMarr(p).map(x=>x[0]).concat(p.ch.map(k=>P[k].by)).filter(Boolean);l=[T.length?T[0][2]:"",ys.length?bkPer(Math.min(...ys),Math.max(...ys)):""].filter(Boolean).join(", ")}
   return [Array.isArray(p.beroep)&&p.beroep.length?vhCap(p.beroep.slice(0,3).join(", ")):"",vhCap(l)].filter(Boolean).join(" · ")}
 /* what stands on the cover, and at the fork: the portrait, else a picture from the story or from their time, else a record in their own hand and time,
-   else a plate with the year. {src, afm, jaar (a big year on it, so nobody takes it for a portrait), cap, akte} */
-function bkFace(i,tg){const p=P[i],o=bkHas(p)&&p.boek.omslag,yr=p.living||!p.by?"":String(p.by);if(o&&o.bestand)return {src:o.bestand,pos:o.pos,cap:o.bijschrift?vhMd(lab(o.bijschrift)):"",alt:lab(o.alt)};
-  if(p.living)return {jaar:""};const ml=mediaList(p).filter(mediaIsImg),por=portraitOf(ml);if(por)return {src:por.bestand,cap:por.titel?slEsc(por.titel):"",alt:mediaName(por),m:por};
+   else a plate with the year. {src, afm, jaar (the year of birth, big on every cover; never for someone living), cap, akte} */
+function bkFace(i,tg){const p=P[i],o=bkHas(p)&&p.boek.omslag,yr=p.living||!p.by?"":String(p.by);if(o&&o.bestand)return {src:o.bestand,jaar:yr,pos:o.pos,cap:o.bijschrift?vhMd(lab(o.bijschrift)):"",alt:lab(o.alt)};
+  if(p.living)return {jaar:""};const ml=mediaList(p).filter(mediaIsImg),por=portraitOf(ml);if(por)return {src:por.bestand,jaar:yr,cap:por.titel?slEsc(por.titel):"",alt:mediaName(por),m:por};
   const pic=b=>{const t=lab(b.titel)||"",c=lab(b.bijschrift)||"",m=[t,b.maker,b.datering].filter(Boolean).join(" · ");return {src:b.bestand,jaar:yr,alt:t,b,cap:`${c&&c.length<=BKA.CAP?`<span>${slEsc(c)} </span>`:""}<small>${slEsc(m)}</small>`}};
   const im=(p.verhaal_beelden||[]).find(b=>b&&b.bestand&&!SW_PAPER.test(b.soort||"")&&!/\bis niet\b|\bis not\b/i.test(lab(b.bijschrift)||""));if(im)return pic(im); /* never one whose caption says it is somebody else ("this is not him") */
   if(tg&&tg.length)return Object.assign(pic(tg[0]),{tg:tg[0]});
