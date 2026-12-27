@@ -751,8 +751,6 @@ body.fsx-on{overflow:hidden}
 .rd-more>summary{cursor:pointer;font-size:13.5px;color:var(--walnut2);padding:8px 6px}
 .rd-weak{font-size:13px;color:#6f6359}.rd-weak .lc-top>b{display:none}
 @media(max-width:560px){.rd-h{font-size:25px}.rd-m{grid-template-columns:30px minmax(0,1fr);gap:0 10px;padding:14px 12px 12px 8px}.rd-n{font-size:26px}.rd-m h3{font-size:19px}.rd-e{grid-template-columns:9px minmax(0,1fr);gap:2px 10px}.rd-e i{align-self:start;margin-top:6px}.rd-e .rd-w{grid-column:2;text-align:left}}
-@media(max-width:560px){.modes .m-mys span{display:none}.modes .m-mys{padding:6px 8px}.modes .m-mys svg{width:19px;height:19px}
-  .modes .m-mys{flex:0 0 auto}}
 /* ===== LIJST (List) */
 .ls{max-width:980px;margin:0 auto;padding:4px 0 30px}
 .ls-bar{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding:14px 12px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -1019,6 +1017,98 @@ body.lv-quiet,body.lv-quiet #stage *{scrollbar-width:none}
 .lv-chg{animation:lvChg 1.6s ease-in-out both}
 @keyframes lvChg{25%{opacity:.7}50%{opacity:1}75%{opacity:.8}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.lv-pop,.lv-chg,.lv-new,.lv-focus,.lv-dot,.lv-fi,g.lv-focus>rect,g.lv-new>rect,.lv-new::after,.lv-wip::after{animation:none!important}}
+/* ===== FINER DETAILS (0.9.137): type, switches, edges, press, hit areas, open and close. Last in the file and with :root in front, so it wins from the rules above ===== */
+html:root{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* --- text --- */
+:root :is(h1,h2,h3,h4,.et,.ls-n,.rl b){text-wrap:balance}
+:root :is(#summary,.vh-head p,.kt-h p,.rd-i,.rd-k,.rd-hl,figcaption,.vh-facts,.vh-cx,.hint,.ct,.tease){text-wrap:pretty}
+:root :is(.ls-count,.ls-d,.ls-y,.ls-l2,.ds-count,.kt-yr b,.kt-yr span,.fc .y,.gsl-thumb,.ls-k,.rd-p span,#summary){font-variant-numeric:tabular-nums lining-nums}
+:root .rd-t p{font-family:Literata,"Iowan Old Style",Palatino,Georgia,serif}
+:root .nobr{white-space:nowrap}
+:root .ls-rel{color:#8a5a1c}
+:root .kbd{background:rgba(255,240,215,.1);color:#e6d6bb!important;border-color:rgba(255,240,215,.22)!important}
+:root #legend{color:#5f5042}:root #legend>span{color:#5f5042}
+:root #legend i:not([style*="border:2px"]),:root .kt-leg i:not(.ring){box-shadow:inset 0 0 0 1px rgba(42,30,23,.28)}
+/* --- switches: one pill that slides to the chosen button (pillSync) --- */
+:root :is(.modes,[role=tablist],.ls-seg){position:relative;isolation:isolate}
+:root .pill{display:block;position:absolute;left:0;top:0;z-index:-1;pointer-events:none;border-radius:var(--r,9px);background:var(--tb,var(--parch2));box-shadow:0 1px 2px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.12);transition:translate .32s cubic-bezier(.3,1.25,.5,1),width .32s cubic-bezier(.3,1.25,.5,1)}
+:root .pill.still{transition:none}
+:root .pill[hidden]{display:none}
+:root .modes .mode{transition:color .18s ease-out,background-color .18s ease-out,scale .12s ease-out}
+:root .modes.has-pill .mode[aria-pressed=true]{background:none;box-shadow:none}
+:root .topband .tabs>[role=tablist]>[role=tab]{transition:color .18s ease-out,background-color .18s ease-out,scale .12s ease-out}
+:root .topband .tabs>.has-pill[role=tablist]>[role=tab][aria-selected=true]{background:none;box-shadow:none}
+:root .ls-seg{--r:7px;--tb:var(--walnut2);overflow:visible;padding:3px;gap:2px;height:40px;background:#fffdf8}
+:root .ls-seg.dirseg{height:40px}
+:root .ls-seg button{position:relative;border-radius:7px;transition:color .18s ease-out,background-color .18s ease-out,scale .12s ease-out}
+:root .ls-seg button+button{border-left:0}
+:root .ls-seg.has-pill button[aria-pressed=true]{background:none}
+/* --- frames inside frames: outer radius = inner radius + padding --- */
+:root .stage{border-radius:22px}:root .stage>.fam,:root .stage .fam.dsfam,:root .nwk{border-radius:10px}
+:root #stage.fsx,:root #stage.fsx .fam,:root #stage.fsx .nwk{border-radius:0}
+:root .fammap canvas{border-radius:6px}
+:root .langsw{border-radius:10px;padding:3px;gap:2px;height:36px;box-sizing:border-box}:root .langsw button{border-radius:7px;height:28px;position:relative;transition:opacity .15s,background-color .15s,scale .12s}
+/* --- pictures: a thin neutral edge --- */
+:root :is(.vh-mt img,.bk-f img,.bk-src img,.bk-sc .vh-face img,.vh-opt .vh-face img,.bk-cover .bk-pic img,.mth img,.sheet img){outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
+:root .bk-cover .bk-pic img{outline-color:rgba(255,255,255,.1)}
+/* --- press --- */
+:root :is(.btn,.chip,.bk-go,.vh-tree,.linebar button,.rd-p,.ls-tog,.fbt,.vh-mt,.sw-x,.sw-pp,.sw-nav,.rp-list button,.rp-search,.vh-rc,#bkDlg button){transition-property:color,background-color,border-color,box-shadow,opacity,transform,translate,scale;transition-duration:.15s;transition-timing-function:ease-out}
+:root :is(.btn,.chip,.mode,[role=tab],.ls-seg button,.langsw button,.bk-go,.linebar button,.rd-p,.ls-tog,.vh-mt,.sw-x,.sw-pp,.sw-nav,.vh-rc,#bkDlg button):active:not(:disabled){scale:.96}
+:root :is(.rp-list button,.rp-search,.fc:not(.ghost),.vh-opt):active{scale:.985}
+:root .fc{transition:box-shadow .18s ease-out,border-color .18s ease-out,scale .12s ease-out}
+/* --- list: see which row you are on --- */
+:root .ls-r{transition:background-color .12s ease-out;border-radius:0}
+:root .ls-r .ls-d{transition:background-color .12s ease-out,border-color .12s ease-out}
+:root .ls-r:active{background:#efe2ca}
+:root .rd-e{transition:background-color .12s ease-out}
+@media(hover:hover){:root .ls-r:hover{background:#f7edda}:root .ls-r:active{background:#efe2ca}:root .ls-r:hover .ls-d{background:var(--paper);border-color:#cdb58a}:root .rd-e:hover{background:#f7edda}}
+/* --- hit areas: 40 px or more, without overlap --- */
+:root :is(.rd-p,.famctl .btn,.vh-lnk,.dsbar>.btn,.langsw button,.made a,.vh-acts .btn,.nw-card){position:relative}
+:root :is(.rd-p,.dsbar>.btn,.langsw button,.made a,.vh-acts .btn)::after{content:"";position:absolute;inset:-6px 0}
+:root .rd-pp .rd-p::after{inset:-8px -2px}
+:root :is(.modes .mode,.ls-seg button)::after{content:"";position:absolute;inset:-4px 0}:root .modes .mode{position:relative}:root .rd-pp{gap:16px 8px;margin:6px 0 12px}
+:root p.made a::after,:root footer.made a::after{inset:-14px -6px}
+:root .vh-lnk::after{content:"";position:absolute;inset:-11px -9px}
+:root .famctl{gap:4px}:root .famctl .btn{width:40px;height:40px}
+:root .famctl .btn::after{content:"";position:absolute;inset:-2px}
+:root .sw .sw-x,:root .sw .sw-pp{width:44px;height:44px;margin:-5px}
+:root .sw .sw-pp{margin-right:0}
+:root :is(.ls-q,.ls-tog,.ls .ls-lzs,.kt-play,.kt-spd .select){height:40px}
+:root .kt-r{height:40px;margin:-8px 0}
+:root .topband .sbtn{height:40px}:root .langsw{height:40px}:root .langsw button{height:32px;min-width:40px}
+:root .modes .mode{min-height:36px;padding-block:0;box-sizing:border-box}
+:root .topband .tabs>[role=tablist]>[role=tab]{min-height:36px;padding-block:0}
+:root .topband .vh-pick{height:44px;padding-block:0;border-radius:12px}
+/* --- play and pause: the sign fades over (ppSet) --- */
+:root .pp{font-size:0!important;position:relative}
+:root .pp::before,:root .pp::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;background:currentColor;transition:opacity .2s ease-out,scale .2s ease-out,filter .2s ease-out}
+:root .pp::before{margin-left:-8px;-webkit-mask:var(--pl) center/contain no-repeat;mask:var(--pl) center/contain no-repeat}
+:root .pp::after{-webkit-mask:var(--pa) center/contain no-repeat;mask:var(--pa) center/contain no-repeat}
+:root .pp{--pl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 3.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8a.8.8 0 0 0-1.2.7z'/%3E%3C/svg%3E");--pa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Crect x='4' y='3' width='3.6' height='12' rx='1'/%3E%3Crect x='10.4' y='3' width='3.6' height='12' rx='1'/%3E%3C/svg%3E")}
+:root .pp[data-st=play]::after,:root .pp[data-st=pause]::before{opacity:0;scale:.25;filter:blur(4px)}
+/* --- open softly, close faster --- */
+html:root .drawer[data-closing],html:root .drawer[data-closing]::backdrop,html:root .drawer[data-closing]>*{transition-duration:.22s;transition-timing-function:ease-in}
+html:root .rootdlg,html:root #mediaDlg{transition:opacity .15s ease-in,translate .15s ease-in,scale .15s ease-in,display .15s allow-discrete,overlay .15s allow-discrete;opacity:0;translate:0 6px}
+html:root .rootdlg{scale:.98}
+html:root .rootdlg[open],html:root #mediaDlg[open]{opacity:1;translate:0 0;scale:1;transition-duration:.24s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+@starting-style{html:root .rootdlg[open]{opacity:0;translate:0 12px;scale:.97}html:root #mediaDlg[open]{opacity:0;translate:0 12px}}
+html:root .stage.view-in{animation:viewIn .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:.25;translate:0 8px}}
+/* --- phone --- */
+@media(max-width:700px){
+  :root :is(.ls-q,.ls .ls-lzs,.topband .vh-pick,.kt-spd .select,.legwrap .select){font-size:16px}
+  :root .topband .sbtn{width:40px}
+  :root .topband .brand{position:relative}:root .tools{position:absolute;right:0;top:0}:root .topband h1{padding-right:136px}
+  :root .ls-qw{flex-basis:180px}:root .ls-seg button{padding-inline:10px}:root .ls-tog{padding-inline:10px}
+  :root .famctl .btn{width:40px;height:40px}
+  :root .legwrap .select{height:40px}
+}
+@media(max-width:560px){
+  :root .modes .mode{flex:1 1 auto;min-height:48px;padding:0;font-size:11px;letter-spacing:-.01em;gap:4px}
+  :root .modes .m-mys{flex:1 1 auto;padding:0}:root .modes .m-mys span{display:inline}:root .modes .m-mys svg{width:16px;height:16px}
+  :root .topband .tabs>[role=tablist]>[role=tab]{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){:root .pill,:root .pp::before,:root .pp::after{transition:none}:root *:active{scale:none!important}html:root .stage.view-in{animation:none}html:root .rootdlg,html:root #mediaDlg{transition:none;translate:none;scale:none}}
 </style>
 </head>
 <body>
@@ -1117,7 +1207,7 @@ en:{loading:"Loading family tree…",loadError:"Could not load the family tree (
  notFound:"Not found yet",emptyTitle:"Not found yet",emptyBody:"No parents have been found for {name} yet. Once parents are in the tree, there is more to see here.",emptyPeople:"This tree has no people yet."}};
 let LANG="en";
 /* plugin version, shown in the footer; bump together with plugin.json and SKILL.md (see CLAUDE.md, "Releasing") */
-const PLUGIN_VERSION="0.9.136",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
+const PLUGIN_VERSION="0.9.137",PLUGIN_URL="https://github.com/chriswaalberg/family-tree-research";
 function _t(k,v){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.nl[k]!=null?I18N.nl[k]:k);if(v){for(const x in v){if((x==="place"||x==="plaats")&&isWater(v[x]))s=waterPrep(s,"{"+x+"}");s=s.split("{"+x+"}").join(v[x])}}return s}
 /* A sea or ocean as a place: "op de Noordzee" / "in the North Sea", never "in Noordzee" (also "naar de", "to the"). */
 const WATER_RE=/^(noord|zuider|oost|wadden|java|banda|flores|arafura|ijs)zee$|^(?!.*\b(aan|bij|on|by)\s+(zee|sea)$).+\s(zee|oceaan|ijszee|sea|ocean)$/i;
@@ -1182,8 +1272,8 @@ const tip=$("tip");
 /* beroep(en) in de persoonsdetails */
 function jobLine(p){return Array.isArray(p.beroep)&&p.beroep.length?`<div class="ln"><span class="mut">${_t("occ")}:</span> ${slEsc(p.beroep.join(_t("vh_jobLater")))}</div>`:""}
 function showTip(e,i,extra){const p=P[i];let h=`<b>${p.n}</b><br>`;
-  if(p.bdate||p.bplac)h+=`<span class="mut">° </span>${p.bdate||""}${p.bplac?" · "+p.bplac:""}<br>`;
-  if(p.ddate||p.dplac)h+=`<span class="mut">† </span>${p.ddate||""}${p.dplac?" · "+p.dplac:""}<br>`;
+  if(p.bdate||p.bplac)h+=`<span class="mut">° </span>${dtShow(p.bdate)}${p.bplac?" · "+p.bplac:""}<br>`;
+  if(p.ddate||p.dplac)h+=`<span class="mut">† </span>${dtShow(p.ddate)}${p.dplac?" · "+p.dplac:""}<br>`;
   if(Array.isArray(p.beroep)&&p.beroep.length)h+=`<span class="mut">${_t("occ")}: </span>${slEsc(p.beroep.join(_t("vh_jobLater")))}<br>`;
   if(extra)h+=extra;
   h+=`<span class="mut">${_t("tipClick")}</span>`;
@@ -1510,7 +1600,7 @@ function ownSrcHtml(p){const b=Array.isArray(p&&p.bronnen)?p.bronnen.filter(x=>A
   const it=x=>x[1]?`<a href="${slEsc(x[1])}" target="_blank" rel="noopener">${slEsc(x[0]||host(x[1]))}</a>`:slEsc(x[0]);
   if(b.length===1)return `<div class="own-src"><b>${_t("src_one")}</b> ${it(b[0])}</div>`;
   return `<details class="own-src"><summary>${_t("src_n",{n:b.length})}</summary><ul>${b.map(x=>`<li>${it(x)}</li>`).join("")}</ul></details>`}
-function slLink(s){return slEsc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">link</a>`)}
+function slLink(s){return slEsc(s).replace(/https?:\/\/[^\s<]+|\b\d{1,2}-\d{1,2}-\d{4}\b/g,u=>u[0]==="h"?`<a href="${u}" target="_blank" rel="noopener">link</a>`:`<span class="nobr">${u}</span>`)} /* a date like 20-11-2026 stays on one line */
 function slLine(child,parent){if(parent==null||parent<0)return{stroke:"#ddd4c7",w:1.4,dash:"3 4"};
   if(isAdopt(child,parent))return{stroke:ADOPT_COL,w:4.6,dash:"",inner:"#fffaf1"};
   const c=certOf(child,parent),s=c?c[0]:null;
@@ -1549,7 +1639,7 @@ function slDrawer(){
   const nativeClose=dlg.close.bind(dlg);let timer=null;
   dlg.close=()=>{if(!dlg.open||dlg.dataset.closing)return;navUnwind("sheet");const sh=dlg.firstElementChild;if(sh){sh.style.translate="";sh.style.transition=""}
     if(matchMedia("(prefers-reduced-motion: reduce)").matches){nativeClose();return}
-    dlg.dataset.closing="true";timer=setTimeout(()=>{dlg.removeAttribute("data-closing");nativeClose()},540)};
+    dlg.dataset.closing="true";timer=setTimeout(()=>{dlg.removeAttribute("data-closing");nativeClose()},240)};
   dlg.addEventListener("cancel",e=>{e.preventDefault();dlg.close()});
   let onBack=false,y0=null,dy=0,t0=0;
   dlg.addEventListener("pointerdown",e=>{onBack=e.target===dlg;const sh=dlg.firstElementChild;
@@ -1570,7 +1660,7 @@ function slSheet(i,child,code,base,act){
   const line=(sym,d,pl)=>d||pl?`<div class="ln">${sym} ${[d,pl].filter(Boolean).map(slEsc).join(" · ")}</div>`:"";
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div>
     <header><p class="rel">${rel}${code?_t("genKw",{g:code.length,k:num}):""}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
-    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${certBlock(i,hasChild?child:null)}</section>
+    <section>${line("°",dtShow(p.bdate),p.bplac)}${line("†",dtShow(p.ddate),p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${certBlock(i,hasChild?child:null)}</section>
     <footer>${vhBtn(i)}${famBtn(i)}${dsBtn(i)}${stBtn(i)}${act?`<button type="button" class="btn" data-a="act">${act.label}</button>`:""}${i!==base?`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`:""}<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button></footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
@@ -2221,7 +2311,7 @@ function drawVerhaal(){VH_RICH=null;VH_DEPTH=null;VH_STO=null;
       else if(key==="fout"||(key!=="zeker"&&lineRk(i)>lineRk(child)&&!(P[child].levend||P[child].living)))
         big=`<div class="vh-warn" style="--cc:${CERT[st]||CERT["niet gecheckt"]}"><b>${key==="fout"?"⚠":"?"}</b><div><p>${_t("vh_c_"+key+"_big",{fn:slEsc(vhFn(p)),rel,child:slEsc(vhFn(P[child]))})}</p></div></div>`;
       certHtml=`<div class="vh-ct">${certBlock(i,child,{adopt:!adopt})}</div>`}
-    const facts=[p.bdate||p.bplac?`° ${[p.bdate,p.bplac].filter(Boolean).map(slEsc).join(" · ")}`:"",p.ddate||p.dplac?`† ${[p.ddate,p.dplac].filter(Boolean).map(slEsc).join(" · ")}`:""].filter(Boolean).join("<br>");
+    const facts=[p.bdate||p.bplac?`° ${[dtShow(p.bdate),p.bplac].filter(Boolean).map(slEsc).join(" · ")}`:"",p.ddate||p.dplac?`† ${[dtShow(p.ddate),p.dplac].filter(Boolean).map(slEsc).join(" · ")}`:""].filter(Boolean).join("<br>");
     /* a written book brings its own time and place: the zeitgeist waits for the next person, the maps go into the fold; everyone else gets a booklet (bkAuto) */
     const book=bkHas(p),mev=mapTrips(p,mapEvents(p,mapMS));let body="";
     if(book)body=mapChain(mev,p).map(e=>(e.trip||mapCapText(e)?"":`<p class="vh-mw">${slEsc(mapWhy(p,e))}</p>`)+vhMapEl(p,e)).join("");
@@ -2376,7 +2466,7 @@ function famSheet(i,info){
   if(i!==r)btns.push(`<button type="button" class="btn" data-variant="outline" data-a="root">${_t("makeRoot")}</button>`);
   btns.push(`<button type="button" class="btn" data-variant="ghost" data-a="x">${_t("close")}</button>`);
   dlg.innerHTML=`<div class="sheet"><div class="grab" aria-hidden="true"></div><header><p class="rel">${rel}</p><h2 id="slsheet-t">${slEsc(p.n)}${akaHtml(p)}</h2></header>
-    <section>${line("°",p.bdate,p.bplac)}${line("†",p.ddate,p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${lcHtml(i)}${hasPar?`<div class="ct">${crow(_t("Father"),p.f,cf)}${crow(_t("Mother"),p.m,cm)}</div>`:""}${npHtml(i)}</section><footer>${btns.join("")}</footer></div>`;
+    <section>${line("°",dtShow(p.bdate),p.bplac)}${line("†",dtShow(p.ddate),p.dplac)}${jobLine(p)}${liveNoteHtml(p)+ownSrcHtml(p)}${relHtml(i)}${lcHtml(i)}${hasPar?`<div class="ct">${crow(_t("Father"),p.f,cf)}${crow(_t("Mother"),p.m,cm)}</div>`:""}${npHtml(i)}</section><footer>${btns.join("")}</footer></div>`;
   const go=fn=>{dlg.close();setTimeout(fn,60)};
   dlg.querySelector('[data-a="x"]').onclick=()=>dlg.close();
   const b=a=>dlg.querySelector(`[data-a="${a}"]`);
@@ -3175,7 +3265,7 @@ function swSplit(n,b,c,G,over){const box=b.querySelector(".sw-t,.sw-ev");if(!box
   G.cards.splice(SW.c+1,0,{kind:c.kind,html,k:c.k,len:tmp.textContent.length,cont:true});
   $("sw").querySelector(".sw-bars").innerHTML=G.cards.map(()=>"<i><b></b></i>").join("");swBars()}
 function swBars(){const el=$("sw");if(!el||!SW)return;el.querySelectorAll(".sw-bars b").forEach((b,j)=>b.style.width=(j<SW.c?100:j>SW.c?0:SW.dur?Math.min(100,SW.t/SW.dur*100):100)+"%")}
-function swPP(){const el=$("sw"),b=el.querySelector(".sw-pp"),stop=SW.paused||SW.needScroll;b.textContent=stop?"▶":"❚❚";b.title=_t(stop?"sw_play":"sw_pause");el.classList.toggle("paused",stop||SW.hold)}
+function swPP(){const el=$("sw"),b=el.querySelector(".sw-pp"),stop=SW.paused||SW.needScroll;ppSet(b,stop);b.title=_t(stop?"sw_play":"sw_pause");el.classList.toggle("paused",stop||SW.hold)}
 function swTick(now){if(!SW)return;const dt=SW.last?Math.min(100,now-SW.last):0;SW.last=now;
   const scrolling=SW.scrollAt&&now-SW.scrollAt<2500;
   if(!SW.paused&&!SW.hold&&!SW.needScroll&&!scrolling&&SW.dur&&!document.hidden){SW.t+=dt;if(SW.t>=SW.dur){swStep(1);}}
@@ -4112,7 +4202,7 @@ function drawKaart(){const S=ktState(),r=state.root,w=document.createElement("di
   w.querySelector(".kt-gen").onchange=e=>{stop();S.gen=e.target.checked;ktSave();setRange();drawDots()};
   w.querySelector(".kt-spd select").onchange=e=>{S.speed=e.target.value;ktSave();if(S.play){stop();go()}};
   /* ---- play */
-  let timer=null;const icon=()=>{play.innerHTML=S.play?"❚❚":"▶";play.setAttribute("aria-label",_t(S.play?"kt_pause":"kt_play"))};
+  let timer=null;const icon=()=>{ppSet(play,!S.play);play.setAttribute("aria-label",_t(S.play?"kt_pause":"kt_play"))};
   function stop(){S.play=false;clearTimeout(timer);icon()}
   function go(){S.play=true;icon();const tick=()=>{if(!box.isConnected){S.play=false;return}
       if(S.gen){if(S.g>=maxG)return stop();S.g++}else{const [st]=KT.SPEED[S.speed];if(S.y>=y1)return stop();S.y=Math.min(y1,S.y+st)}
@@ -4611,6 +4701,32 @@ function initGenSlider(){const sl=$("gens"),MIN=3,ticks=sl.querySelector(".gsl-t
   const up=()=>sl.classList.remove("drag");sl.addEventListener("pointerup",up);sl.addEventListener("pointercancel",up);
   sl.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();set(cur()+d)}else if(e.key==="Home"){e.preventDefault();set(MIN)}else if(e.key==="End"){e.preventDefault();set(MAX())}});
   GSL_SHOW=()=>show(cur());show(cur())}
+/* ===== FINER DETAILS: the sliding pill of the switches, the play sign, short dates */
+const PILL={last:new Map(),q:0};
+const PILL_BARS=".modes,.tabs>[role=tablist],.ls-seg",PILL_ON='[aria-pressed="true"],[aria-selected="true"]';
+/* one pill per switch, under the chosen button. A bar that was drawn again starts where its pill was before and slides on.
+   Without a pill (not measured yet) the button keeps its own background: class has-pill */
+function pillSync(){PILL.q=0;
+  const todo=[...document.querySelectorAll(PILL_BARS)].map(g=>{const a=[...g.children].find(b=>b.matches(PILL_ON));
+    return{g,a,t:g.querySelector(":scope>.pill"),p:a&&a.offsetWidth?[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight]:null}});
+  for(const o of todo){const {g,p}=o;let t=o.t;if(!p){if(t){t.hidden=true;t.dataset.p=""}g.classList.remove("has-pill");continue}
+    const k=g.className.replace(/ ?has-pill/,"")+"|"+[...g.children].filter(b=>b.tagName==="BUTTON").map(b=>b.dataset.v||b.textContent.replace(/[↑↓\s]/g,"")).join();
+    const put=q=>{t.style.translate=q[0]+"px "+q[1]+"px";t.style.width=q[2]+"px";t.style.height=q[3]+"px"};
+    if(!t){t=document.createElement("i");t.className="pill";t.setAttribute("aria-hidden","true");g.append(t)}
+    t.hidden=false;g.classList.add("has-pill");if(t.dataset.p===String(p))continue;
+    if(!t.dataset.p){t.classList.add("still");put(PILL.last.get(k)||p);t.offsetWidth;t.classList.remove("still")}
+    put(p);t.dataset.p=String(p);PILL.last.set(k,p)}}
+function pillPlan(){if(!PILL.q)PILL.q=requestAnimationFrame(pillSync)}
+document.addEventListener("click",pillPlan);addEventListener("resize",pillPlan);if(document.fonts)document.fonts.ready.then(pillPlan);
+/* a new view comes in softly; drawing the same view again (opening a branch, a new colour) does not */
+let VIEW_SHOWN=null;
+function viewIn(v){const st=$("stage");if(VIEW_SHOWN!==null&&VIEW_SHOWN!==v){st.classList.remove("view-in");st.offsetWidth;st.classList.add("view-in")}VIEW_SHOWN=v}
+document.addEventListener("animationend",e=>{if(e.animationName==="viewIn")e.target.classList.remove("view-in")});
+function ppSet(b,play){b.classList.add("pp");b.dataset.st=play?"play":"pause";b.textContent=""}
+/* a GEDCOM date on the person cards: "10 NOV 1936" → "10 nov 1936" / "10 Nov 1936", ABT and the like in words; anything else stays as it is */
+const DT_NL={JAN:"jan",FEB:"feb",MAR:"mrt",APR:"apr",MAY:"mei",JUN:"jun",JUL:"jul",AUG:"aug",SEP:"sep",OCT:"okt",NOV:"nov",DEC:"dec",ABT:"rond",EST:"rond",CAL:"rond",BEF:"vóór",AFT:"na",BET:"tussen",AND:"en",FROM:"vanaf",TO:"tot"},
+  DT_EN={ABT:"around",EST:"around",CAL:"around",BEF:"before",AFT:"after",BET:"between",AND:"and",FROM:"from",TO:"until"};
+function dtShow(raw){if(!raw)return"";return String(raw).replace(/\b(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|ABT|EST|CAL|BEF|AFT|BET|AND|FROM|TO)\b/g,m=>LANG==="en"?DT_EN[m]||m[0]+m.slice(1).toLowerCase():DT_NL[m])}
 function render(){
   hideTip(); // the hovered node is removed, so its mouseleave never comes
   if(treeFsOn()&&state.view!=="familie"&&state.view!=="nazaten"&&state.view!=="netwerk"){$("stage").classList.remove("fsx");document.body.classList.remove("fsx-on");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
@@ -4647,7 +4763,7 @@ function render(){
   {const t=$("lcTop"),on=(v==="waaier"||v==="kosmos")&&state.color==="lijnzek";t.innerHTML=on?lcTopHtml(state.root,5):"";t.hidden=!t.innerHTML;lcTopWire(t)}
   }
   $("setbar").hidden=$("legend").style.display==="none"&&$("genWrap").style.display==="none";
-  lineBar();liveDecor();
+  lineBar();liveDecor();viewIn(v);pillPlan();
 
   navPush();
 }
