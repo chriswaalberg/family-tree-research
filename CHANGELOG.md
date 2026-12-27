@@ -2,6 +2,7 @@
 
 The main changes from 0.9.38 on; every version is in the git history (`git log --oneline`).
 
+- **0.9.137** — **Finer details** across the viewer. The dark pill in every switch slides to your choice; play and pause change into each other; views fade in softly and dialogs close faster. Dates in the person cards, the tooltip and the Story facts read "10 Nov 1936" instead of "10 NOV 1936", and never break over two lines. On a phone the header is shorter, every mode has its name below the icon (Mysteries too) and small buttons are easier to hit. Calmer edges, shadows and corners. Nothing moves with reduced motion.
 - **0.9.136** — Story: the year of birth stands big on every cover, also on a written book and on a portrait (it was missing there). Not for people who are still living.
 - **0.9.135** — Story: the cover no longer says how many chapters someone has. It only says roughly how long the reading takes, and nothing when there is one chapter.
 - **0.9.134** — Story also opens for a start person without known parents. Their booklet now shows; before, the page only said nothing was found yet.
